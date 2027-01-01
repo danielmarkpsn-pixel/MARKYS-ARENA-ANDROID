@@ -1,0 +1,41 @@
+name: MARKYS Arena - APK de teste
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LAB_PACKAGE: com.markys.arena.labci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Preparar Android 35 e compilador
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          curl -fsSL --retry 3 https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.38.0/ecj-3.38.0.jar -o "$RUNNER_TEMP/ecj.jar"
+          echo "97c566b120009c203a2fc8b291f4a9adbc171cf1ccb70f06f6b4e1828c00ce8e  $RUNNER_TEMP/ecj.jar" | sha256sum -c -
+          echo "ECJ=$RUNNER_TEMP/ecj.jar" >> "$GITHUB_ENV"
+      - name: Testar jogos e biblioteca
+        run: bash test.sh
+      - name: Compilar e verificar APK
+        run: |
+          bash build.sh
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c 4 MARKYS-Arena-*.apk
+          sha256sum MARKYS-Arena-*.apk >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MARKYS-Arena-APK
+          path: MARKYS-Arena-*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
