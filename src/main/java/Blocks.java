@@ -8,6 +8,26 @@ final class Blocks {
     final int[] cells=new int[64], hand=new int[3];
     final Random random=new Random();
     int score,lines;
+    static final int LIMIT=50;
+    long gems;
+    int streak;
+    boolean won(int goal){return score>=goal&&gems==0;}
+    void stage(int level){
+        Random map=new Random(7919L*level);
+        int count=2+(level-1)/6;
+        for(int i=0;i<count;i++){
+            int p;
+            do{p=map.nextInt(64);}while(cells[p]!=0);
+            gems|=1L<<p;cells[p]=1+i%5;
+        }
+        // No completed row or column on entry.
+        for(int i=0;i<8;i++){
+            for(long lane:new long[]{255L<<(8*i),0x0101010101010101L<<i}){
+                if((lane&gems)==lane){int p=Long.numberOfTrailingZeros(lane);cells[p]=0;gems&=~(1L<<p);}
+            }
+        }
+        deal();
+    }
     Blocks(){deal();}
     void deal(){
         for(int i=0;i<3;i++)hand[i]=random.nextInt(forms.length);
@@ -63,7 +83,9 @@ final class Blocks {
             rows&=~(1<<(i/8));cols&=~(1<<(i%8));
         }
         lines=Integer.bitCount(rows)+Integer.bitCount(cols);
-        for(int i=0;i<64;i++)if(((rows>>(i/8)|cols>>(i%8))&1)!=0)cells[i]=0;
+        for(int i=0;i<64;i++)if(((rows>>(i/8)|cols>>(i%8))&1)!=0){cells[i]=0;gems&=~(1L<<i);}
+        streak=lines==0?0:streak+1;
+        score+=Math.max(0,streak-1)*8;
         score+=forms[type].length+15*lines*lines;
         if(hand[0]+hand[1]+hand[2]==-3)deal();
         return true;

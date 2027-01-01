@@ -15,3 +15,11 @@ with zipfile.ZipFile(sys.argv[1]) as apk, tempfile.TemporaryDirectory() as td:
         assert not missing,(name,missing)
         print(name,len(expected),'API symbols OK')
     for i in range(16):assert apk.getinfo('assets/identify/%s.gz'%i).file_size>0
+    for row in pathlib.Path('native/prebuilt/mame4droid.sha256').read_text().splitlines():
+        digest,name=row.split()
+        data=apk.read('lib/arm64-v8a/'+name)
+        assert hashlib.sha256(data).hexdigest()==digest,name
+        if 'jni' in name:
+            for method in ('init','runT','setPadData','setValue','setValueStr'):
+                assert ('Java_com_seleuco_mame4droid_Emulator_'+method).encode() in data
+        print(name,'ARM64 original OK')

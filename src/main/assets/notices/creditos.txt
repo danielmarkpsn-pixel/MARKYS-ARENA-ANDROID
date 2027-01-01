@@ -88,3 +88,4 @@ Metadados e capas / Metadata and art
 https://github.com/libretro/libretro-database
 https://github.com/libretro-thumbnails
 https://www.gametdb.com/
+MAME4droid • David Valdeita (Seleuco), MAME team. ARM64 • libMAME4droid.so + libmame4droid-jni.so. Licença completa em notices/mame4droid.htm. Uso não comercial.

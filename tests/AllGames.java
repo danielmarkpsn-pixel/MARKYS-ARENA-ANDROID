@@ -39,8 +39,10 @@ class AllGames {
         Pool p=new Pool();p.tap(400,500);p.drag(400,820);p.release();
         for(int i=0;i<2000&&p.rolling;i++)p.tick();
         assert !p.rolling&&p.balls.contains(p.cue)&&p.balls.size()+p.scores[0]+p.scores[1]==8;
-        for(int level=1;level<=24;level++){Sweets candy=new Sweets();candy.stage(level);assert candy.goal==1500+110*(level-1);int left=candy.moves;candy.tap(700,870);assert candy.moves==left+4&&candy.bombs==0;}
-        for(int level=1;level<=12;level++){SpaceAttack pilot=new SpaceAttack();pilot.stage(level);pilot.kills=pilot.goal-1;pilot.charge=6;pilot.foes.add(new float[]{400,200,0});pilot.tap(700,940);assert !pilot.end.isEmpty()&&pilot.kills==pilot.goal;}
+        for(int i=1;i<=Blocks.LIMIT;i++){Blocks b=new Blocks();b.stage(i);assert !b.over()&&b.gems!=0; b.score=2000;assert !b.won(100);}
+        Sweets frost=new Sweets();frost.ice=1L<<8;frost.score=4000;frost.thaw(1L<<7);assert !frost.won();frost.thaw(1L<<9);assert frost.won();
+        for(int level=1;level<=Sweets.LIMIT;level++){Sweets candy=new Sweets();candy.stage(level);assert candy.goal==1500+110*(level-1);int left=candy.moves;candy.tap(700,870);assert candy.moves==left+4&&candy.bombs==0;}
+        for(int level=1;level<=SpaceAttack.LIMIT;level++){SpaceAttack pilot=new SpaceAttack();pilot.stage(level);pilot.kills=pilot.goal-1;pilot.charge=6;pilot.foes.add(new float[]{400,200,0});pilot.tap(700,940);if(level%3==0){assert pilot.duel()&&pilot.end.isEmpty();while(pilot.boss>0){pilot.charge=6;pilot.tap(700,940);}}assert pilot.won()&&!pilot.end.isEmpty()&&pilot.kills==pilot.goal;}
         SpaceAttack sp=new SpaceAttack();sp.tap(2,1);
         for(int i=0;i<10000&&sp.active();i++)sp.tick();assert !sp.end.isEmpty();
         // Pulse button never steers; a drone leaking far away deals no damage.

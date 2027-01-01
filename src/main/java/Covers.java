@@ -42,7 +42,7 @@ final class Covers {
   for(int hop=0;hop<=3;hop++){
    HttpURLConnection c=(HttpURLConnection)new URL(target).openConnection();
    c.setInstanceFollowRedirects(false);c.setConnectTimeout(4000);c.setReadTimeout(8000);
-   c.setRequestProperty("User-Agent","MarkysArenaLab/1.0.8");
+   c.setRequestProperty("User-Agent","MarkysArenaLab/1.0.9");
    try{
     int code=c.getResponseCode();
     if(code>=300&&code<400){

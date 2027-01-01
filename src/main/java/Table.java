@@ -30,7 +30,7 @@ final class Table extends View {
         records=host.getSharedPreferences("records",0);
         d=mode==0?null:new Draughts();b=d==null?new Blocks():null;
         if(mode==0){
-            level=records.getInt("level",1);goal=80+20*(level-1);
+            level=records.getInt("level",1);goal=120+15*(level-1);b.stage(level);
             sound=new android.media.SoundPool.Builder().setMaxStreams(3).build();
             pop=sound.load(host,getResources().getIdentifier("pop","raw",host.getPackageName()),1);
             spark=sound.load(host,getResources().getIdentifier("spark","raw",host.getPackageName()),1);
@@ -49,16 +49,16 @@ final class Table extends View {
                 if(isAttachedToWindow())move(d.computer());
             },480);
         }else{
-            finished=b.score>=goal||b.over();
+            finished=b.won(goal)||b.over();
             int best=Math.max(b.score,records.getInt("blocks",0));
             if(best>records.getInt("blocks",0))records.edit().putInt("blocks",best).apply();
-            status.setText("Fase "+level+"    •    "+b.score+" / "+goal+" pts    •    Melhor "+best);
+            status.setText("Fase "+level+"    •    "+b.score+" / "+goal+" pts   •   Cristais "+Long.bitCount(b.gems)+(b.streak>1?"   ×"+b.streak:""));
         }
         if(finished&&!reported){
             reported=true;post(()->{
-             if(isAttachedToWindow()&&b!=null&&b.score>=goal){
-                 records.edit().putInt("level",level%20+1).apply();
-                 ArenaUI.result(host,"Puzzle Block",level==20?"Campanha concluída":"Vitória",status.getText().toString(),level==20?"Recomeçar":"Próxima fase",()->host.openTable(0),()->host.show(1));return;
+             if(isAttachedToWindow()&&b!=null&&b.won(goal)){
+                 records.edit().putInt("level",level%Blocks.LIMIT+1).apply();
+                 ArenaUI.result(host,"Puzzle Block",level==Blocks.LIMIT?"Campanha concluída":"Vitória",status.getText().toString(),level==Blocks.LIMIT?"Recomeçar":"Próxima fase",()->host.openTable(0),()->host.show(1));return;
              }
              if(isAttachedToWindow())host.finished(d==null?"Puzzle Block":"Damas",d==null?"Fim de jogo":d.winner==3?"Empate":cpu&&d.winner!=1?"Derrota":"Vitória",status.getText().toString(),()->host.openTable(mode));
             });
@@ -112,14 +112,20 @@ final class Table extends View {
         if(u<=0)return;
         ox=(getWidth()-8*u)/2;oy=(getHeight()-height*u)/2;
         if(b!=null){
-            int accent=new int[]{0xff084485,0xff473580,0xff006360,0xff80345a}[(level-1)/5];
+            int accent=new int[]{0xff084485,0xff473580,0xff006360,0xff80345a}[(level-1)/5%4];
             paint.setShader(new RadialGradient(getWidth()*.5f,oy+u*4,u*7,accent,BG,Shader.TileMode.CLAMP));
             c.drawPaint(paint);paint.setShader(null);
         }
         c.translate(ox,oy);
         for(int i=0;i<64;i++){
             float x=i%8*u,y=i/8*u;
-            if(d==null){block(c,x,y,u,palette[b.cells[i]]);continue;}
+            if(d==null){block(c,x,y,u,palette[b.cells[i]]);
+                if((b.gems&(1L<<i))!=0){
+                    c.save();c.rotate(45,x+u/2,y+u/2);
+                    paint.setColor(0xffffd360);c.drawRoundRect(x+.27f*u,y+.27f*u,x+.73f*u,y+.73f*u,u*.07f,u*.07f,paint);
+                    paint.setColor(0xff813455);c.drawRect(x+.36f*u,y+.36f*u,x+.64f*u,y+.64f*u,paint);
+                    paint.setColor(0xfffffff2);c.drawCircle(x+.42f*u,y+.42f*u,u*.08f,paint);c.restore();
+                }continue;}
             paint.setColor(i==selected?0xff007bd1:(i+i/8)%2==0?0xff93b4cc:0xff112846);
             c.drawRect(x,y,x+u,y+u,paint);
             x+=u/2;y+=u/2;

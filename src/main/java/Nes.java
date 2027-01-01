@@ -370,6 +370,9 @@ public class Nes extends Activity {
             vkGeneration=generation;
             prefs.edit().putBoolean("vk.pending."+id,true).commit();
         }
+        return launchDisc(folder,europe);
+    }
+    int launchDisc(File folder,boolean europe)throws Exception{
         return Multi.disc(id,staged.getAbsolutePath(),folder.getAbsolutePath(),europe,vulkan?screen.getHolder().getSurface():null);
     }
     volatile int generation;

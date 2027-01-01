@@ -1,8 +1,14 @@
-# MARKYS Arena Lab 1.0.8
+# MARKYS Arena Lab 1.0.9
 
-## 1.0.8 • Motores internos e capas
+Build experimental ARM64 labci109, instalação separada. As 16 plataformas usam exclusivamente componentes internos. Não há migração automática de pastas, partidas ou configurações de outra instalação. Mantenha a versão anterior durante os testes.
 
-O pacote labci108 instala em paralelo. Dreamcast usa Flycast (CDI e CHD), Nintendo 3DS usa Citra (3DS e 3DSX compatíveis), Nintendo DS usa melonDS (NDS) e arcade usa MAME 2010 (ZIP 0.139 com nome curto). Integrações experimentais. Há alternativas externas no menu Motor. No Android o renderizador de Citra requer OpenGL ES 3.2. Para GDI use o leitor externo. Não há ROMs ou BIOS incluídas. PS2 continua com Play! ou NetherSX2 externo. Builds ARM64 do Libretro são identificados por SHA-256 em native/prebuilt/internal.sha256. Fontes e avisos em Créditos. Esta edição de teste inclui MAME 2010 com restrição de uso comercial. Não publicar como edição monetizada.
+Em MAME, abra Motor. A opção padrão usa libMAME4droid.so e libmame4droid-jni.so originais de mame4droid.zip. A ponte JNI interna usa uma atividade privada do mesmo APK em processo :mame, com vídeo RGB565, áudio PCM, controles e pausa. Use ZIP completo 0.139u1 com nome curto original. Para salvar estados, escolha MAME 2010 antes de abrir a partida. Valide som, COIN, START, pausa, retorno e reabertura em Android ARM64. Licença em src/main/assets/notices/mame4droid.htm. Edição para testes não comerciais.
+
+Wii e GameCube usam Dolphin com perfis MMJR2 opcionais. PS2 usa Play! HLE com catálogo de seriais do NetherSX2. PSP usa PPSSPP. Dreamcast usa Flycast (CDI e CHD), 3DS usa Citra (3DS e 3DSX compatíveis, OpenGL ES 3.2), DS usa melonDS. Os motores de SNES, Mega Drive e N64 permanecem bsnes-mercury, ClownMDEmu e ParaLLEl. Não foram incorporados os executáveis originais dos demais APKs. Sem jogos comerciais ou BIOS.
+
+Após gerar os índices de capas, rode python3 tools/header_index.py PASTA_DOS_ZIPS para acrescentar códigos de cabeçalho do DraStic e pares CRC do N64oid. A correspondência exata do arquivo tem prioridade.
+
+Puzzle Block inclui 50 tabuleiros com cristais e bônus de sequência. Sweet tem 60 fases com gelo e meta de pontos. Space tem 30 setores e 10 encontros com guardiões. Na validação em aparelho, confira a leitura dos objetivos, dificuldade e tempo de cada campanha.
 
 Capas usa primeiro identificadores internos, CRC de cartuchos e de integrantes de ZIP, e o catálogo Libretro. GameTDB é uma alternativa por ID para discos Nintendo. O nome é opcional e as imagens locais têm prioridade. O leitor limita a busca de seriais aos primeiros 4 MiB e a descompactação de ZIP a 32 MiB. Formatos comprimidos sem identificador visível, traduções, hacks e dumps alterados podem exigir associação manual. Para reconstruir os índices, execute tools/index_art.py com Python e msgpack, passando a pasta rdb de libretro/libretro-database e o arquivo metadata/mame2010.xml de libretro/mame2010-libretro. O teste native/nds-test.cpp usa um binário mínimo gerado em diretório temporário com o núcleo Linux.
 ## Integrações da versão 1.0.7
@@ -20,7 +26,7 @@ O APK de teste 1.0.6 usa o pacote com.markys.arena.lab106 para coexistir com 1.0
 
 ## Vulkan experimental
 
-Em GameCube, Wii ou PSP, selecione Motor interno e entre em Gráficos. A escolha é individual e vale na próxima abertura. Em caso de falha de inicialização, reabra com o padrão. PSP usa software por padrão e Dolphin usa OpenGL ES. PS2 continua em OpenGL ES 3.2. Os núcleos internos são libretro, sem reaproveitar APKs externos.
+Em GameCube, Wii ou PSP, entre em Gráficos. A escolha é individual e vale na próxima abertura. Em caso de falha de inicialização, reabra com o padrão. PSP usa software por padrão e Dolphin usa OpenGL ES. PS2 continua em OpenGL ES 3.2. Os núcleos internos são libretro, sem reaproveitar APKs externos.
 
 Testes Linux com Vulkan headless, NDK r27c em ANDROID_NDK_HOME e núcleos x86_64. Execute bash native/test-vulkan.sh CAMINHO_PPSSPP e bash native/test-dolphin-vulkan.sh CAMINHO_DOLPHIN. Os programas sintéticos testam inicialização e apresentação, sem medir desempenho de jogos ou validar drivers Android.
 
@@ -30,7 +36,6 @@ Em Consoles, escolha a plataforma e use Carregar jogo para alternar entre grade,
 
 A saída direta por GPU também está habilitada no Play! para PS2, com opção de cópia pela CPU. O modo interno usa OpenGL ES e HLE sem arquivo de BIOS para PS2, Dolphin libretro para GameCube e Wii e PPSSPP libretro em software ou Vulkan para PSP. O menu de pausa interno abre à direita.
 
-Motor permite selecionar um aplicativo instalado compatível. A Arena envia uma URI de leitura para o jogo escolhido. Abertura direta depende da versão do aplicativo e de suas permissões de arquivos. A opção de configuração abre o aplicativo externo, que gerencia seus próprios controles, BIOS, drivers, gráficos e saves. O registro de jogo recente externo indica que o Android aceitou o pedido de abertura. Não há aplicativos de terceiros, BIOS, jogos comerciais ou chaves de assinatura no repositório.
 
 ## Créditos e licenças
 
@@ -40,7 +45,7 @@ Os núcleos internos são componentes de código aberto da comunidade libretro: 
 
 Requer Java 17 ou 21, compilador ECJ, Android SDK 35 com build-tools 35.0.0, zip, gzip e Bash. Configure ANDROID_HOME e ECJ com os caminhos locais. Aponte TEST_KEY para uma chave de teste local compatível ou use a chave de teste criada pelo script. Não use essa chave para produção. Execute bash test.sh e bash build.sh. A assinatura gerada localmente é diferente da assinatura de laboratório original. As bibliotecas ARM64 de PSP e Dolphin estão compactadas sem perdas em native/prebuilt e são restauradas durante a compilação. O script nativo para recompilar a ponte usa ANDROID_NDK_HOME e bash native/multi-build.sh bridge.
 
-Os testes de lógica e de EGL não garantem desempenho nem inicialização em um dispositivo. Abertura externa, som, ícones e comandos de toque requerem testes em Android.
+Os testes de lógica e de EGL não garantem desempenho nem inicialização em um dispositivo. Som, ícones e comandos de toque requerem testes em Android.
 
 ## Histórico das versões anteriores
 

@@ -15,7 +15,7 @@ public class Main extends Activity {
  static final int BG=0xff05080d, PANEL=0xff101a28, WHITE=0xfff3f8ff, BLUE=0xff009dff, SOFT=0xffacc1d7;
  String[] games={"Snake Attack","Xadrez","Damas","Dominó","Sinuca","Puzzle Block","Sweet Blast","Space Attack"};
  String[] consoles=Identity.title;
- String[] formats={"sfc smc","nes","z64 n64 v64","iso gcm rvz","iso wbfs rvz","chd bin pbp exe","iso cso pbp","iso chd","md gen bin","sms","a26 bin","neo","cdi gdi chd","3ds cci cxi 3dsx","nds","zip"};
+ String[] formats={"sfc smc","nes","z64 n64 v64","iso gcm rvz","iso wbfs rvz","chd bin pbp exe","iso cso pbp","iso chd","md gen bin","sms","a26 bin","neo","cdi chd","3ds 3dsx","nds","zip"};
  String[] tabs={"Início","Clássicos","Consoles","Biblioteca"};
  SharedPreferences prefs;
  LinearLayout root,list;
@@ -296,14 +296,10 @@ public class Main extends Activity {
    consolePair(i,"Carregar jogo",games.size()+" na coleção",()->browse(i),"Diretório de jogos",folderName(Folders.game(i)),()->directory(70+i));
    consolePair(i,"Abrir arquivo",formats[i],()->choose(i),"Atualizar pasta",folder==null?"Vincular pasta":"Procurar novos jogos",()->{if(folder==null)directory(70+i);else{msg("Lendo pasta…");refresh(70+i);}});
    TextView adj=label("AJUSTES",12,Identity.ink[i]);adj.setLetterSpacing(.14f);add(adj);
-   if(Engines.packages(i).length>0){
-    card(Lang.t("Motor")+"   /   "+Engines.label(this,i),Lang.t("Escolher emulador"),v->Engines.options(this,i));
-    if(!Engines.selected(this,i).isEmpty())card(i==7?"BIOS   /   "+Engines.name(i):Engines.label(this,i),Lang.t("Configurar no aplicativo instalado"),v->Engines.settings(this,i));
-    else if(i==7)card("BIOS   /   Play!",Lang.t("HLE sem BIOS externa. Para usar BIOS, escolha NetherSX2."),v->Engines.options(this,i));
-   }
-   if(!Engines.selected(this,i).isEmpty())add(label(Engines.description(this,i),14,SOFT));
+   if(i==15)card("Motor   /   "+Engines.label(this,i),"Escolher motor integrado",v->new AlertDialog.Builder(this).setTitle("MAME").setSingleChoiceItems(new String[]{"MAME4droid · 0.139u1","MAME 2010 · Salvar e carregar"},Engines.direct(this,i)?0:1,(d,k)->{prefs.edit().putBoolean("mame.direct",k==0).apply();d.dismiss();systemMenu(i);}).show());
+   else add(label(Lang.t("Motor")+"   /   "+Engines.label(this,i),14,SOFT));
    if(Identity.hasBios(i))card("Selecionar BIOS",biosDetail(i),v->biosMenu(i));
-   if(Engines.selected(this,i).isEmpty()){
+   {
    if(Performance.gc(i))card("Perfis MMJR2",prefs.getBoolean("mmjr."+i,false)?"Ativos   •   Correções por jogo":"Desativados   •   Vídeo e CPU por jogo",v->openModule(i,"Perfis MMJR2"));
    consolePair(i,"Controles","Toque e gamepad",()->openModule(i,"Controles"),"Geral","Todos os ajustes",()->profile(i));
    consolePair(i,"Gráficos",Performance.gc(i)?"Filtros e shaders":"Filtros de tela",()->openModule(i,"Gráficos"),"Áudio","Motor e latência",()->openModule(i,"Áudio"));
@@ -501,10 +497,12 @@ public class Main extends Activity {
  }
  void profile(int i){new Performance(this,i);}
  void internal(int system,String key,String name){
-  startActivity(new Intent(this,Nes.class).putExtra("name",name).putExtra("system",system).setData(Uri.parse(key)));
+  boolean direct=Engines.direct(this,system);
+  Intent launch=new Intent(this,direct?ArenaMame.class:Nes.class).putExtra("name",name).putExtra("system",system).setData(Uri.parse(key));
+  if(direct)startActivityForResult(launch,415);else startActivity(launch);
  }
  boolean canPlay(int id,String name){
-  if(id>=12)return !Engines.selected(this,id).isEmpty()||Disc.supported(id,name);
+  if(id>=12)return Disc.supported(id,name);
   if(id==6||Identity.gpu(id))return Disc.supported(id,name);
   if(id==11)return bios().exists()&&Disc.supported(id,name);
   if(id==5||id==2)return Disc.supported(id,name);
@@ -514,9 +512,7 @@ public class Main extends Activity {
   String[] data=prefs.getString(key,"").split(":",2);
   int system=Integer.parseInt(data[0]);boolean playable=canPlay(system,data[1]);
   String detail=playable?(Identity.gpu(system)?tuning[system]+" Reserve espaço para a cópia temporária do disco.":"Use Salvar durante a partida e Carregar para retomar."):system==11?"Vincule a BIOS e selecione um cartucho .neo.":"Confira os formatos aceitos  •  "+formats[system];
-  boolean external=!Engines.selected(this,system).isEmpty();
-  if(system>=12)detail=Engines.internal(system)+"   •   "+new String[]{"Use CHD ou CDI. GDI com várias faixas exige o aplicativo externo.","Use 3DS ou 3DSX compatível. Requer OpenGL ES 3.2.","Toque na tela inferior para usar a caneta.","Use ZIP do conjunto 0.139 com o nome curto original. Prefira conjuntos completos."}[system-12];
-  if(external)detail=Engines.description(this,system);
+  if(system>=12)detail=Engines.label(this,system)+"   •   "+new String[]{"Use CHD ou CDI.","Use 3DS ou 3DSX compatível. Requer OpenGL ES 3.2.","Toque na tela inferior para usar a caneta.","Use ZIP do conjunto 0.139 com o nome curto original. Prefira conjuntos completos."}[system-12];
   AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(consoles[system])
    .setMessage(data[1]+"\n\n"+detail)
    .setNegativeButton(Lang.t("Voltar"),null)
@@ -527,7 +523,7 @@ public class Main extends Activity {
       prefs.edit().remove(key).apply();show(3);
     }).show());
   LinearLayout settings=box(false);
-  if(Identity.gpu(system)&&!external){
+  if(Identity.gpu(system)){
    String pref="per."+system+"."+key;
    String[] modes=system!=7&&getPackageManager().hasSystemFeature("android.hardware.vulkan.version")?
      new String[]{"Padrão do console","GPU direta · 60 ms","OpenGL compatível · 160 ms","Vulkan experimental"}:
@@ -538,14 +534,14 @@ public class Main extends Activity {
     prefs.edit().putInt(pref,n).apply();sync.run();d.dismiss();
    }).show());settings.addView(choice);dialog.setView(settings);
   }
-  if(system==4&&!external){
+  if(system==4){
    Switch nc=new Switch(this);nc.setPadding(dp(20),dp(12),dp(20),dp(12));
    nc.setChecked(prefs.getBoolean("wii."+key,false));
    nc.setText(nc.isChecked()?"Wii Remote + Nunchuk":"Wii Classic");
    nc.setOnCheckedChangeListener((v,on)->{nc.setText(on?"Wii Remote + Nunchuk":"Wii Classic");prefs.edit().putBoolean("wii."+key,on).apply();});
    settings.addView(nc);
   }
-  if(playable)dialog.setPositiveButton(external&&Engines.manual(system)?"Abrir aplicativo":Lang.t("Jogar"),(d,w)->Engines.play(this,system,key,data[1]));
+  if(playable)dialog.setPositiveButton(Lang.t("Jogar"),(d,w)->internal(system,key,data[1]));
   dialog.show();
  }
  void choose(int i){
@@ -554,6 +550,7 @@ public class Main extends Activity {
  void msg(String s){Toast.makeText(this,Lang.t(s),Toast.LENGTH_LONG).show();}
  protected void onActivityResult(int r,int code,Intent data){
   super.onActivityResult(r,code,data);
+  if(r==415){if(code==RESULT_OK&&data!=null)prefs.edit().putString("recent.15",data.getDataString()).apply();return;}
   if(r>=300&&r<305){
    if(code==RESULT_FIRST_USER){msg("Modo de compatibilidade");nativeLaunch(games[r-300]);}
    return;
@@ -617,7 +614,7 @@ public class Main extends Activity {
   matchBar(mode==0?"Puzzle Block":"Damas");
   TextView status=label("",16,WHITE);status.setGravity(17);root.addView(status,-1,-2);
   table=new Table(this,status,mode);root.addView(table,new LinearLayout.LayoutParams(-1,0,1));
-  TextView help=label(mode==0?"Arraste da bandeja ou selecione e toque no centro do encaixe.":"Toque na peça e depois no destino azul.",13,SOFT);
+  TextView help=label(mode==0?"Complete linhas ou colunas com cristais. Limpezas seguidas dão bônus.":"Toque na peça e depois no destino azul.",13,SOFT);
   help.setGravity(17);root.addView(help,-1,-2);
   TextView reset=label("Nova partida",15,WHITE);reset.setGravity(17);ArenaUI.style(reset,true);
   reset.setOnClickListener(v->{if(table.finished)openTable(mode);else confirm(()->openTable(mode));});

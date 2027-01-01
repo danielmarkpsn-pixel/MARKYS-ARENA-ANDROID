@@ -8,6 +8,10 @@ class FileArtTest {
  public static void main(String[] args)throws Exception{
   for(int i=0;i<16;i++)assert !db(i).links.isEmpty();
   byte[] b=new byte[1024];
+  byte[] cart=new byte[1024];
+  System.arraycopy("ATIJ".getBytes("US-ASCII"),0,cart,12,4);assert db(14).identify(14,stream(cart))!=null;
+  ByteBuffer.wrap(cart).putInt(0,0x80371240).putInt(16,0x3B941695).putInt(20,0xF90A5EEB);
+  for(int flip:new int[]{0,1,3}){byte[] rom=new byte[1024];for(int k=0;k<1024;k++)rom[k]=cart[k^flip];assert db(2).identify(2,stream(rom)).contains("007");}
   System.arraycopy("RMCE01".getBytes("US-ASCII"),0,b,0,6);
   ByteBuffer.wrap(b).putInt(24,0x5d1c9ea3);
   FileArt wii=db(4);

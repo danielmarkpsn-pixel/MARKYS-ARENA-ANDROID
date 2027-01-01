@@ -98,6 +98,7 @@ final class FileArt {
   }
   CRC32 raw=new CRC32(),body=new CRC32(),normalized=new CRC32();
   int skip=id==0?512:id==1?16:id==11?4096:0,flip=0;
+  String header=null;
   long length=0;byte[] buf=new byte[65536];
   for(;;){
    int n=0,r;
@@ -114,13 +115,17 @@ final class FileArt {
     for(int k=0;k<n;k++)if(k<(k^flip)){byte tmp=buf[k];buf[k]=buf[k^flip];buf[k^flip]=tmp;}
     normalized.update(buf,0,n);
    }
+   if(length==0&&n>=24){
+    if(id==2&&word(buf,0)==0x80371240)header=String.format(Locale.ROOT,"H%08X%08X",word(buf,16),word(buf,20));
+    if(id==14)header="H"+new String(buf,12,4,US_ASCII);
+   }
    length+=n;
    if(length>(id==14?512L:160L)*1024*1024)return null;
   }
   String match=byCrc(raw.getValue());
   if(match==null&&flip>0)match=byCrc(normalized.getValue());
   if(match==null&&skip>0&&length>skip)match=byCrc(body.getValue());
-  return match;
+  return match!=null?match:length>=512&&header!=null?links.get(header):null;
  }
  String gameTdb(){
   if(disc==null)return null;

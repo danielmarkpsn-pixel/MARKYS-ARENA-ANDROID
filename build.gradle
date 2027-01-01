@@ -2,12 +2,13 @@ plugins { id 'com.android.application' version '8.7.3' }
 android {
  namespace 'com.markys.arena'
  compileSdk 35
+ packaging.jniLibs.useLegacyPackaging = true
  defaultConfig {
   applicationId 'com.markys.arena.lab'
   minSdk 26
   targetSdk 35
-  versionCode 27
-  versionName '1.0.8'
+  versionCode 28
+  versionName '1.0.9'
  }
 }
 def coreOutput = layout.buildDirectory.dir('arenaCores')
@@ -18,9 +19,11 @@ tasks.register('unpackArenaCores') {
  doLast {
   def dest = new File(coreOutput.get().asFile, 'arm64-v8a')
   dest.mkdirs()
-  def parts = fileTree("native/prebuilt").matching { include "*.gz.part*" }.files.sort { it.name }
+  ["libmarkys_mame2010.so", "libMAME4droid.so"].each { core ->
+  def parts = fileTree("native/prebuilt").matching { include core + ".gz.part*" }.files.sort { it.name }
   new java.util.zip.GZIPInputStream(new SequenceInputStream(Collections.enumeration(parts.collect { it.newInputStream() }))).withCloseable { stream ->
-   new File(dest, "libmarkys_mame2010.so").withOutputStream { out -> out << stream }
+   new File(dest, core).withOutputStream { out -> out << stream }
+  }
   }
   fileTree('native/prebuilt').matching { include '*.so.gz' }.each { f ->
    new java.util.zip.GZIPInputStream(f.newInputStream()).withCloseable { inp ->

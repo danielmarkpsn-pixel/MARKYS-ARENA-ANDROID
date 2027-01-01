@@ -114,9 +114,9 @@ final class Arcade extends View implements Classic.Surface {
                 if(index==6||index==7){
                     Sweets sw=index==6?(Sweets)game:null;
                     SpaceAttack sp=index==7?(SpaceAttack)game:null;
-                    int level=sw!=null?sw.level:sp.level,limit=sw!=null?24:12;
-                    boolean win=sw!=null?sw.score>=sw.goal:sp.hp>0&&sp.kills>=sp.goal;
-                    String detail="Fase "+level+" / "+limit+"   •   "+(sw!=null?sw.score+" de "+sw.goal+" pontos":sp.kills+" de "+sp.goal+" drones");
+                    int level=sw!=null?sw.level:sp.level,limit=sw!=null?Sweets.LIMIT:SpaceAttack.LIMIT;
+                    boolean win=sw!=null?sw.won():sp.won();
+                    String detail="Fase "+level+" / "+limit+"   •   "+(sw!=null?sw.score+" de "+sw.goal+" pts • Gelo "+Long.bitCount(sw.ice):sp.kills+" de "+sp.goal+" drones"+(sp.boss>0?" • Guardião "+sp.boss:""));
                     if(win)host.prefs.edit().putInt("stage."+index,level%limit+1).apply();
                     play(win?3:4,.9f,win?1.45f:.7f);
                     ArenaUI.result(host,host.games[index],win?(level==limit?"Campanha concluída":"Vitória"):"Derrota",detail,win?(level==limit?"Recomeçar":"Próxima fase"):"Tentar novamente",()->host.openClassic(index),()->host.show(1));

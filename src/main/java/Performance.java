@@ -139,7 +139,7 @@ final class Performance {
   rows=general;
   title("CPU   /   EMULAÇÃO");
   RadioGroup cpu=gc(i)?options(new String[]{"JIT ARM64  •  desempenho","Interpretador com cache  •  diagnóstico lento"},(flags(prefs,i)&256)==0?0:1):null;
-  if(i==7){title("PLAY!   •   OPENGL ES 3.2");label("HLE sem BIOS externa. Para usar BIOS, escolha NetherSX2.",14,Main.SOFT);}else if(cpu==null)label("Processador definido pelo núcleo integrado.",14,Main.SOFT);
+  if(i==7){title("PLAY!   •   OPENGL ES 3.2");label("Este motor integrado usa HLE e dispensa BIOS.",14,Main.SOFT);}else if(cpu==null)label("Processador definido pelo núcleo integrado.",14,Main.SOFT);
   rows=graphics;
   RadioGroup output=null,compilation=null;Switch[] tuning=new Switch[6];
   module("Áudio","Volume, motor de saída e latência");
