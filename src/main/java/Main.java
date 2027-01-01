@@ -31,14 +31,16 @@ public class Main extends Activity {
  }
  TextView label(String s,int size,int color){
   TextView t=new TextView(this);t.setText(Lang.t(s));t.setTextSize(size);t.setTextColor(color);
-  t.setTypeface(Typeface.create("sans-serif-medium",0));t.setGravity(Gravity.CENTER_VERTICAL);
-  t.setPadding(dp(8),dp(7),dp(8),dp(7));return t;
+  t.setTypeface(ArenaUI.font(this));t.setGravity(Gravity.CENTER_VERTICAL);t.setLineSpacing(0,1.12f);
+  t.setPadding(dp(8),dp(4),dp(8),dp(4));return t;
  }
  void add(View v){list.addView(v,new LinearLayout.LayoutParams(-1,-2));}
  void card(String title,String hint,View.OnClickListener click){
-  LinearLayout c=box(false);c.setBackground(fill(PANEL,0xff101e30));c.setPadding(dp(10),dp(6),dp(10),dp(6));
+  LinearLayout c=box(false);GradientDrawable shell=fill(PANEL,0xff101e30);shell.setStroke(dp(1),0xff1e3a5c);
+  c.setBackground(shell);c.setPadding(dp(12),dp(8),dp(12),dp(8));c.setMinimumHeight(dp(56));
   c.addView(label(title,18,WHITE));c.addView(label(hint,13,SOFT));c.setOnClickListener(click);
-  LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(9);list.addView(c,p);
+  ArenaUI.pressable(c);c.setContentDescription(title);
+  LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(8);list.addView(c,p);
  }
  Bitmap brand,art,extra,systems,next,finalpads;
  Bitmap atlas(String name){
@@ -59,7 +61,7 @@ public class Main extends Activity {
    float width=Math.min(getWidth(),getHeight()/ratio),height=width*ratio;
    float l=(getWidth()-width)/2f,t=(getHeight()-height)/2f;
    RectF dest=new RectF(l,t,l+width,t+height);
-   Path mask=new Path();mask.addRoundRect(dest,dp(13),dp(13),Path.Direction.CW);c.clipPath(mask);
+   Path mask=new Path();mask.addRoundRect(dest,dp(12),dp(12),Path.Direction.CW);c.clipPath(mask);
    c.drawBitmap(img,region,dest,brush);
   }
  }
@@ -87,16 +89,20 @@ public class Main extends Activity {
   LinearLayout row=box(true);row.setGravity(Gravity.CENTER_VERTICAL);
   row.addView(new Picture(brand,new Rect(1041,66,1325,136),"Markys Arena Games"),dp(158),dp(50));
   row.addView(new Space(this),new LinearLayout.LayoutParams(0,1,1));
-  TextView language=label(Lang.code().toUpperCase(Locale.ROOT),15,BLUE);language.setMinWidth(dp(44));language.setMinHeight(dp(48));language.setGravity(17);
-  language.setOnClickListener(v->Lang.choose(this));row.addView(language);
-  Symbol search=new Symbol(4,WHITE);search.setContentDescription("Buscar");search.setOnClickListener(v->search());
-  FrameLayout hit=new FrameLayout(this);hit.addView(search,new FrameLayout.LayoutParams(dp(24),dp(24),17));hit.setOnClickListener(v->search());row.addView(hit,dp(48),dp(48));add(row);
+  TextView language=label(Lang.code().toUpperCase(Locale.ROOT),15,BLUE);language.setMinWidth(dp(48));language.setMinHeight(dp(48));language.setGravity(17);
+  language.setOnClickListener(v->Lang.choose(this));ArenaUI.pressable(language);language.setContentDescription("Idioma");row.addView(language);
+  Symbol search=new Symbol(4,WHITE);search.setContentDescription("Buscar");
+  FrameLayout hit=new FrameLayout(this);hit.addView(search,new FrameLayout.LayoutParams(dp(24),dp(24),17));hit.setOnClickListener(v->search());
+  ArenaUI.pressable(hit);hit.setContentDescription("Buscar");row.addView(hit,dp(48),dp(48));add(row);
  }
  void search(){
   EditText query=new EditText(this);query.setHint(Lang.t("Jogo, console ou arquivo"));query.setSingleLine();
+  query.setTextColor(WHITE);query.setHintTextColor(SOFT);query.setTypeface(ArenaUI.font(this));query.setMinHeight(dp(48));
   ListView results=new ListView(this);ArrayList<String> names=new ArrayList<>();ArrayList<Runnable> actions=new ArrayList<>();
   ArrayAdapter<String> items=new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,names);results.setAdapter(items);
-  LinearLayout panel=box(false);panel.addView(query);panel.addView(results,-1,dp(265));
+  results.setDivider(new android.graphics.drawable.ColorDrawable(0xff1e3a5c));results.setDividerHeight(dp(1));
+  LinearLayout panel=box(false);panel.setBackgroundColor(0xff0a1626);panel.setPadding(dp(16),dp(16),dp(16),dp(16));
+  panel.addView(query);panel.addView(results,-1,dp(265));
   AlertDialog dialog=new AlertDialog.Builder(this).setView(panel).setNegativeButton(Lang.t("Voltar"),null).create();
   Runnable filter=()->{
    String q=query.getText().toString().toLowerCase(Locale.ROOT).trim();names.clear();actions.clear();
@@ -116,13 +122,13 @@ public class Main extends Activity {
  }
  String[] aliases={"SNES","NES","N64","GC","Wii","PS1","PSP","PS2","Genesis","SMS","Atari","NeoGeo"};
  LinearLayout signature(int id){
-  LinearLayout line=box(true);line.setGravity(Gravity.CENTER_VERTICAL);line.setPadding(dp(12),dp(10),dp(12),dp(10));
+  LinearLayout line=box(true);line.setGravity(Gravity.CENTER_VERTICAL);line.setPadding(dp(12),dp(12),dp(12),dp(12));
   ImageView symbol=new ImageView(this);
   symbol.setImageResource(getResources().getIdentifier("console_"+id,"drawable",getPackageName()));
   symbol.setContentDescription(consoles[id]);line.addView(symbol,dp(90),dp(90));
   LinearLayout lines=box(false);
-  TextView name=label(consoles[id],24,WHITE);name.setLetterSpacing(.09f);name.setSingleLine();name.setAutoSizeTextTypeUniformWithConfiguration(14,24,1,android.util.TypedValue.COMPLEX_UNIT_SP);name.setTypeface(ArenaUI.font(this));name.setPadding(dp(14),0,0,0);
-  TextView platform=label(formats[id].toUpperCase(Locale.ROOT).replace(" ","  ·  "),12,Identity.ink[id]);platform.setPadding(dp(14),dp(2),0,0);
+  TextView name=label(consoles[id],24,WHITE);name.setLetterSpacing(.09f);name.setSingleLine();name.setAutoSizeTextTypeUniformWithConfiguration(14,24,1,android.util.TypedValue.COMPLEX_UNIT_SP);name.setTypeface(ArenaUI.font(this));name.setPadding(dp(12),0,0,0);
+  TextView platform=label(formats[id].toUpperCase(Locale.ROOT).replace(" ","  ·  "),12,Identity.ink[id]);platform.setPadding(dp(12),dp(4),0,0);platform.setLetterSpacing(.08f);
   lines.addView(name);lines.addView(platform);line.addView(lines,new LinearLayout.LayoutParams(0,-2,1));
   return line;
  }
@@ -131,7 +137,7 @@ public class Main extends Activity {
   for(String key:files())if(prefs.getString(key,"").startsWith(id+":"))count++;
   LinearLayout line=box(true);line.setGravity(Gravity.CENTER_VERTICAL);
   GradientDrawable shell=fill(0xff102d4a,0xff081324);shell.setStroke(dp(1),0xff164369);
-  line.setBackground(shell);line.setPadding(dp(7),dp(7),dp(9),dp(7));
+  line.setBackground(shell);line.setPadding(dp(8),dp(8),dp(8),dp(8));
   Bitmap sheet=artIndex>=8?finalpads:artIndex>=4?next:systems;
   artIndex%=4;
   int size=sheet.getWidth()/2,x=artIndex%2*size,y=artIndex/2*size;
@@ -143,8 +149,8 @@ public class Main extends Activity {
   info.addView(label(count==0?"Importar jogo":count==1?"1 jogo vinculado":count+" jogos vinculados",13,SOFT));
   line.addView(info,new LinearLayout.LayoutParams(0,-2,1));
   line.addView(label("›",26,BLUE));
-  line.setOnClickListener(v->systemMenu(id));
-  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(11);list.addView(line,lp);
+  line.setOnClickListener(v->systemMenu(id));ArenaUI.pressable(line);line.setContentDescription(consoles[id]);
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(12);list.addView(line,lp);
  }
  void directory(int kind){
   Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(1|64|128|(kind==60?2:0));
@@ -231,35 +237,29 @@ public class Main extends Activity {
  void libraryItem(String key,String name,int id,boolean playable){
   String art=Covers.local(this,id,name);
   String hint=consoles[id]+(playable?"  •  ▶  Jogar":"  •  Ver requisitos");
-  LinearLayout row=box(true);row.setGravity(Gravity.CENTER_VERTICAL);row.setBackground(fill(PANEL,0xff101e30));
-  ImageView cover=new ImageView(this);cover.setScaleType(ImageView.ScaleType.CENTER_INSIDE);row.addView(cover,dp(72),dp(88));
-  LinearLayout info=box(false);info.addView(label(name,16,WHITE));info.addView(label(hint,13,SOFT));row.addView(info,new LinearLayout.LayoutParams(0,-2,1));
-  row.setOnClickListener(v->entry(key));add(row);
+  LinearLayout row=box(true);row.setGravity(Gravity.CENTER_VERTICAL);
+  GradientDrawable shell=fill(PANEL,0xff101e30);shell.setStroke(dp(1),0xff1e3a5c);row.setBackground(shell);
+  row.setPadding(dp(8),dp(8),dp(8),dp(8));
+  ImageView cover=new ImageView(this);cover.setScaleType(ImageView.ScaleType.CENTER_INSIDE);cover.setPadding(dp(4),dp(4),dp(4),dp(4));row.addView(cover,dp(72),dp(88));
+  LinearLayout info=box(false);TextView title=label(name,16,WHITE);title.setMaxLines(2);
+  title.setEllipsize(android.text.TextUtils.TruncateAt.END);info.addView(title);info.addView(label(hint,13,SOFT));
+  row.addView(info,new LinearLayout.LayoutParams(0,-2,1));
+  row.setOnClickListener(v->entry(key));ArenaUI.pressable(row);row.setContentDescription(name);
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(8);list.addView(row,lp);
   if(art==null)cover.setImageResource(getResources().getIdentifier("console_"+id,"drawable",getPackageName()));else loadCover(cover,art);
  }
- void loadCover(ImageView cover,String art){
-  io.execute(()->{
-   try{
-    Uri u=Uri.parse(art);BitmapFactory.Options opt=new BitmapFactory.Options();opt.inJustDecodeBounds=true;
-    try(java.io.InputStream in=getContentResolver().openInputStream(u)){BitmapFactory.decodeStream(in,null,opt);}
-    opt.inJustDecodeBounds=false;opt.inSampleSize=1;
-    while(Math.max(opt.outWidth,opt.outHeight)/opt.inSampleSize>320)opt.inSampleSize*=2;
-    try(java.io.InputStream in=getContentResolver().openInputStream(u)){
-     Bitmap b=BitmapFactory.decodeStream(in,null,opt);runOnUiThread(()->cover.setImageBitmap(b));
-    }
-   }catch(Exception ignored){}
-  });
- }
+ void loadCover(ImageView cover,String art){Covers.load(cover,art);}
  int selected=-1;
  void consolePair(int i,String a,String b,Runnable x,String c,String d,Runnable y){
   LinearLayout line=box(true);line.setBaselineAligned(false);
   for(int k=0;k<2;k++){
    LinearLayout item=box(false);item.setGravity(Gravity.CENTER_VERTICAL);
-   item.setPadding(dp(6),dp(5),dp(6),dp(5));
+   item.setPadding(dp(8),dp(8),dp(8),dp(8));item.setMinimumHeight(dp(72));
    GradientDrawable shell=fill(Identity.tint(i,18),0xff081728);shell.setStroke(dp(1),Identity.tint(i,32));item.setBackground(shell);
    TextView head=label(k==0?a:c,16,WHITE);head.setTypeface(ArenaUI.font(this));item.addView(head);
    TextView sub=label(k==0?b:d,13,Identity.ink[i]);sub.setMaxLines(2);sub.setEllipsize(android.text.TextUtils.TruncateAt.END);item.addView(sub);
-   Runnable action=k==0?x:y;item.setOnClickListener(v->action.run());
+   Runnable action=k==0?x:y;item.setOnClickListener(v->action.run());ArenaUI.pressable(item);
+   item.setContentDescription(k==0?a:c);
    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1);lp.setMargins(k==0?0:dp(4),0,k==0?dp(4):0,dp(8));line.addView(item,lp);
   }
   add(line);
@@ -289,13 +289,13 @@ public class Main extends Activity {
   if(!browsing){
    String recent=prefs.getString("recent."+i,"");
    boolean known=games.contains(recent);
-   add(label("ÚLTIMO JOGADO",12,Identity.ink[i]));
+   TextView last=label("ÚLTIMO JOGADO",12,Identity.ink[i]);last.setLetterSpacing(.14f);add(last);
    if(known)libraryItem(recent,prefs.getString(recent,"").split(":",2)[1],i,true);
    else card("Escolher jogo",games.isEmpty()?"Vincule uma pasta ou abra um arquivo":"Abrir coleção   ›",v->browse(i));
-   add(label("BIBLIOTECA",12,Identity.ink[i]));
+   TextView lib=label("BIBLIOTECA",12,Identity.ink[i]);lib.setLetterSpacing(.14f);add(lib);
    consolePair(i,"Carregar jogo",games.size()+" na coleção",()->browse(i),"Diretório de jogos",folderName(Folders.game(i)),()->directory(70+i));
    consolePair(i,"Abrir arquivo",formats[i],()->choose(i),"Atualizar pasta",folder==null?"Vincular pasta":"Procurar novos jogos",()->{if(folder==null)directory(70+i);else{msg("Lendo pasta…");refresh(70+i);}});
-   add(label("AJUSTES",12,Identity.ink[i]));
+   TextView adj=label("AJUSTES",12,Identity.ink[i]);adj.setLetterSpacing(.14f);add(adj);
    if(Engines.packages(i).length>0){
     card(Lang.t("Motor")+"   /   "+Engines.label(this,i),Lang.t("Escolher emulador"),v->Engines.options(this,i));
     if(!Engines.selected(this,i).isEmpty())card(i==7?"BIOS   /   "+Engines.name(i):Engines.name(i)+" ↗",Lang.t("Configurar no aplicativo instalado"),v->Engines.settings(this,i));
@@ -317,9 +317,10 @@ public class Main extends Activity {
   Shelf.render(this,i,games);
  }
  void section(String name,int target){
-  LinearLayout row=box(true);TextView title=label(name,21,WHITE);title.setTypeface(Typeface.DEFAULT,3);
+  LinearLayout row=box(true);row.setGravity(Gravity.CENTER_VERTICAL);TextView title=label(name,21,WHITE);
   row.addView(title,new LinearLayout.LayoutParams(0,-2,1));
-  TextView more=label("Ver todos",14,BLUE);more.setMinHeight(dp(48));more.setOnClickListener(v->show(target));row.addView(more);add(row);
+  TextView more=label("Ver todos",14,BLUE);more.setMinHeight(dp(48));more.setMinWidth(dp(48));more.setGravity(17);
+  more.setOnClickListener(v->show(target));ArenaUI.pressable(more);row.addView(more);add(row);
  }
  void tiles(int first){
   LinearLayout row=box(true);
@@ -333,12 +334,13 @@ public class Main extends Activity {
    h=sheet.getHeight()/3;x=cell%3*w;y=cell/3*h;
    if(first==3){w=sheet.getWidth()/2;h=sheet.getHeight()/2;x=(i-3)%2*w;y=(i-3)/2*h;}
    tile.addView(new Picture(sheet,new Rect(x+6,y+6,x+w-6,y+h-6),titles[index]),-1,-2);
-   TextView title=label(titles[index],first==3?12:14,WHITE);title.setTypeface(ArenaUI.font(this));title.setGravity(17);title.setPadding(0,dp(6),0,dp(6));tile.addView(title);
+   TextView title=label(titles[index],first==3?12:14,WHITE);title.setTypeface(ArenaUI.font(this));title.setGravity(17);title.setPadding(0,dp(8),0,dp(8));tile.addView(title);
    tile.setOnClickListener(v->{
     if(first==3)systemMenu(new int[]{0,8,9}[index-3]);
     else launch(titles[index]);
    });
-   LinearLayout.LayoutParams spec=new LinearLayout.LayoutParams(0,-2,1);spec.setMargins(dp(3),0,dp(3),0);row.addView(tile,spec);
+   ArenaUI.pressable(tile);tile.setContentDescription(titles[index]);
+   LinearLayout.LayoutParams spec=new LinearLayout.LayoutParams(0,-2,1);spec.setMargins(dp(4),0,dp(4),dp(8));row.addView(tile,spec);
   }add(row);
  }
  public void onCreate(Bundle b){
@@ -356,7 +358,7 @@ public class Main extends Activity {
  protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putBoolean("browsing",browsing);b.putInt("selected",selected);b.putInt("pick",pick);b.putInt("page",page);}
  void show(int n){
   arcade=null;table=null;if(board!=null)board.pause();board=null;page=n;root.removeAllViews();
-  ScrollView sc=new ScrollView(this);list=box(false);list.setPadding(dp(12),dp(6),dp(12),dp(18));sc.addView(list);sc.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{int pad=Math.max(dp(12),(r-l-dp(540))/2);if(list.getPaddingLeft()!=pad)list.setPadding(pad,dp(6),pad,dp(18));});
+  ScrollView sc=new ScrollView(this);list=box(false);list.setPadding(dp(16),dp(8),dp(16),dp(24));sc.addView(list);sc.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{int pad=Math.max(dp(16),(r-l-dp(540))/2);if(list.getPaddingLeft()!=pad)list.setPadding(pad,dp(8),pad,dp(24));});
   root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
   header();
   if(n==0||n==1){
@@ -365,7 +367,7 @@ public class Main extends Activity {
     {ratio=.45f;}
     protected void onDraw(Canvas c){
      float w=getWidth(),h=getHeight();
-     Path clip=new Path();clip.addRoundRect(new RectF(0,0,w,h),dp(17),dp(17),Path.Direction.CW);c.clipPath(clip);
+     Path clip=new Path();clip.addRoundRect(new RectF(0,0,w,h),dp(16),dp(16),Path.Direction.CW);c.clipPath(clip);
      c.drawColor(0xff071b3b);
      c.drawBitmap(img,region,new RectF(w-h*1.35f,-.18f*h,w,1.17f*h),brush);
      brush.setShader(new LinearGradient(w*.37f,0,w*.72f,0,0xff071b3b,0x00071b3b,Shader.TileMode.CLAMP));
@@ -375,10 +377,11 @@ public class Main extends Activity {
      brush.setTextSize(w*.086f);brush.setColor(WHITE);
      c.drawText("Puzzle",w*.05f,h*.46f,brush);c.drawText("Block",w*.05f,h*.66f,brush);
      brush.setColor(BLUE);c.drawRoundRect(w*.05f,h*.74f,w*.37f,h*.93f,h*.07f,h*.07f,brush);
-     brush.setTextSize(w*.038f);brush.setColor(WHITE);c.drawText(Lang.t("Jogar"),w*.14f,h*.865f,brush);
+     brush.setTextSize(w*.038f);brush.setColor(WHITE);
+     String play=Lang.t("Jogar");c.drawText(play,w*.05f+(w*.32f-brush.measureText(play))/2f,h*.865f,brush);
     }
    };
-   banner.setOnClickListener(v->launch(games[5]));add(banner);
+   banner.setOnClickListener(v->launch(games[5]));ArenaUI.pressable(banner);add(banner);
    TextView score=label("OFFLINE     /     Recorde   "+getSharedPreferences("records",0).getInt("blocks",0),12,SOFT);score.setGravity(17);add(score);
    if(n==0){
     section("Clássicos",1);tiles(0);
@@ -405,12 +408,16 @@ public class Main extends Activity {
   }else{
    collection(selected);
   }
-  LinearLayout nav=box(true);nav.setBackgroundColor(PANEL);root.addView(nav,-1,-2);
+  LinearLayout nav=box(true);nav.setBackgroundColor(PANEL);nav.setPadding(dp(8),dp(4),dp(8),dp(4));root.addView(nav,-1,-2);
   for(int i=0;i<4;i++){
-   final int id=i;int color=n==i?BLUE:WHITE;
-   LinearLayout item=box(false);item.setGravity(17);item.addView(new Symbol(i,color),dp(26),dp(26));
-   TextView t=label(tabs[i],12,color);t.setPadding(0,dp(3),0,0);t.setGravity(17);item.addView(t);
-   item.setOnClickListener(v->{selected=-1;show(id);});item.setSelected(i==n);nav.addView(item,new LinearLayout.LayoutParams(0,dp(66),1));
+   final int id=i;int color=n==i?BLUE:SOFT;
+   LinearLayout item=box(false);item.setGravity(17);
+   if(n==i){GradientDrawable pill=fill(0xff0d2c52,0xff0a2142);pill.setCornerRadius(dp(12));item.setBackground(pill);}
+   item.addView(new Symbol(i,color),dp(26),dp(26));
+   TextView t=label(tabs[i],12,color);t.setPadding(0,dp(4),0,0);t.setGravity(17);item.addView(t);
+   item.setOnClickListener(v->{selected=-1;show(id);});item.setSelected(i==n);
+   ArenaUI.pressable(item);item.setContentDescription(tabs[i]+(n==i?", selecionado":""));
+   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(64),1);lp.setMargins(dp(4),0,dp(4),0);nav.addView(item,lp);
   }
  }
  Set<String> files(){return GameFiles.select(prefs.getAll());}
@@ -472,9 +479,9 @@ public class Main extends Activity {
   "Arcade MVS · Região EUA ou Europa automática · Imagem 4∶3 · Requer neogeo.zip próprio."
  };
  void credits(){
-  String[] titles={"bsnes-mercury","Nestopia","ParaLLEl N64","Dolphin","PCSX ReARMed","PPSSPP","Play!","ClownMDEmu","Gearsystem","Stella 2014","Geolith"};
-  new AlertDialog.Builder(this).setTitle("Créditos e licenças").setItems(titles,(d,i)->{
-   try(java.io.InputStream in=getAssets().open("notices/"+i+".txt");java.util.Scanner scan=new java.util.Scanner(in,"UTF-8")){
+  String[] titles={Lang.t("Créditos gerais"),"bsnes-mercury","Nestopia","ParaLLEl N64","Dolphin","PCSX ReARMed","PPSSPP","Play!","ClownMDEmu","Gearsystem","Stella 2014","Geolith"};
+  new AlertDialog.Builder(this).setTitle(Lang.t("Créditos e licenças")).setItems(titles,(d,i)->{
+   try(java.io.InputStream in=getAssets().open(i==0?"notices/creditos.txt":"notices/"+(i-1)+".txt");java.util.Scanner scan=new java.util.Scanner(in,"UTF-8")){
     String text=scan.useDelimiter("\\A").next();
     new AlertDialog.Builder(this).setTitle(titles[i]).setMessage(text).setPositiveButton(Lang.t("Fechar"),null).show();
    }catch(Exception e){msg("Aviso indisponível.");}
@@ -566,10 +573,11 @@ public class Main extends Activity {
  Arcade arcade;
  void matchBar(String title){
   LinearLayout strip=box(true);strip.setGravity(Gravity.CENTER_VERTICAL);strip.setBackground(fill(0xff071223,0xff103660));
-  TextView back=label("‹",30,BLUE);back.setGravity(17);back.setOnClickListener(v->onBackPressed());strip.addView(back,dp(48),-1);
+  TextView back=label("‹",30,BLUE);back.setGravity(17);back.setOnClickListener(v->onBackPressed());
+  ArenaUI.pressable(back);back.setContentDescription("Voltar");strip.addView(back,dp(48),-1);
   TextView name=label(title,17,WHITE);name.setTypeface(ArenaUI.font(this));name.setMaxLines(1);name.setAutoSizeTextTypeUniformWithConfiguration(14,24,1,android.util.TypedValue.COMPLEX_UNIT_SP);
   strip.addView(name,new LinearLayout.LayoutParams(0,-2,1));
-  TextView badge=label("MARKYS   /   ARENA",10,0xffffce79);badge.setLetterSpacing(.12f);badge.setTypeface(Typeface.DEFAULT_BOLD);strip.addView(badge);
+  TextView badge=label("MARKYS   /   ARENA",10,0xff66d9ff);badge.setLetterSpacing(.12f);badge.setPadding(dp(8),0,dp(12),0);strip.addView(badge);
   root.addView(strip,-1,dp(54));
  }
  void openClassic(int id){
@@ -594,7 +602,7 @@ public class Main extends Activity {
   footer(reset);
  }
  void footer(TextView v){
-  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(dp(14),dp(6),dp(14),dp(10));root.addView(v,lp);
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(dp(16),dp(8),dp(16),dp(16));root.addView(v,lp);
  }
  void confirm(Runnable action){
   ArenaUI.panel(this,"Partida em andamento","Encerrar partida?","O progresso desta rodada será perdido.","Continuar jogando",this::unpause,"Encerrar",action);
@@ -626,17 +634,25 @@ public class Main extends Activity {
    s.step();if(s.score()>prefs.getInt("best",0))prefs.edit().putInt("best",s.score()).apply();
    if(s.dead){pause();finished("Snake Attack","Fim de jogo",s.score()+" pontos",()->{s=new Snake();toggle();});}else postDelayed(this,Math.max(78,215-s.score()/2));invalidate();
   }
+  boolean swiped;
   public boolean onTouchEvent(MotionEvent e){
-   if(e.getAction()==0){x=e.getX();y=e.getY();}
-   if(e.getAction()==1){
+   if(e.getAction()==0){x=e.getX();y=e.getY();swiped=false;}
+   if(e.getAction()==2){
     float a=e.getX()-x,b=e.getY()-y;
-    if(Math.max(Math.abs(a),Math.abs(b))<dp(12))toggle();
-    else if(!s.dead){s.turn(Math.abs(a)>Math.abs(b)?(a>0?1:-1):(b>0?16:-16));if(!running)toggle();}
-   }return true;
+    // Registra a curva no movimento (antes só no soltar o dedo) e re-arma
+    // a origem, pra dupla curva rápida entrar na fila de 2 do Snake.
+    if(Math.max(Math.abs(a),Math.abs(b))>=dp(12)){
+     swiped=true;
+     if(!s.dead){s.turn(Math.abs(a)>Math.abs(b)?(a>0?1:-1):(b>0?16:-16));if(!running)toggle();}
+     x=e.getX();y=e.getY();
+    }
+   }
+   if(e.getAction()==1&&!swiped)toggle();
+   return true;
   }
   protected void onDraw(Canvas c){
    float w=getWidth()/2f,h=getHeight()/2f,u=Math.max(1,Math.min(w*2-dp(24),h*2-dp(52))/16);
-   p.setTextAlign(Paint.Align.CENTER);p.setTextSize(dp(16));p.setColor(WHITE);
+   p.setTextAlign(Paint.Align.CENTER);p.setTextSize(dp(16));p.setColor(WHITE);p.setTypeface(ArenaUI.font(Main.this));
    c.drawText("Pontos  "+s.score()+"     /     Recorde  "+prefs.getInt("best",0),w,h-8*u-dp(10),p);
    c.translate(w-8*u,h-8*u);
    for(int i=0;i<256;i++){
@@ -646,7 +662,10 @@ public class Main extends Activity {
     if(i==s.food&&!s.body.contains(i)){p.setColor(0xffff6a92);c.drawCircle(a+u/2,b+u/2,u*.35f,p);}
    }
    if(!running){
-    p.setColor(0xed05080d);c.drawRect(0,6*u,16*u,10*u,p);p.setColor(BLUE);p.setTextSize(Math.min(dp(19),u));
+    p.setColor(0xed0a1626);c.drawRoundRect(u,6*u,15*u,10*u,dp(16),dp(16),p);
+    p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1));p.setColor(0xff2c5178);
+    c.drawRoundRect(u,6*u,15*u,10*u,dp(16),dp(16),p);p.setStyle(Paint.Style.FILL);
+    p.setColor(WHITE);p.setTextSize(Math.min(dp(19),u));
     c.drawText(s.dead?(s.body.size()==256?"Vitória!":"Fim de jogo")+" • Reiniciar":"Toque para jogar",8*u,8.3f*u,p);
    }
   }

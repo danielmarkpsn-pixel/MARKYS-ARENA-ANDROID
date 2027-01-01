@@ -16,6 +16,7 @@ final class Multi {
     static native void close();
 
     static byte[] cartridge(int id,byte[] data) throws java.io.IOException {
+        if(data==null||data.length==0)throw new java.io.IOException("Arquivo vazio ou ilegível");
         int n=data.length;
         if(id==0&&n%32768==512)data=java.util.Arrays.copyOfRange(data,512,n);
         n=data.length;

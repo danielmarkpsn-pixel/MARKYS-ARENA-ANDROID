@@ -17,7 +17,7 @@ class Pool extends Classic {
         balls.add(cue);
         for(int i=0;i<7;i++)balls.add(new Ball(400+(i%3-1)*53,190+i/3*50,i+1));
     }
-    void tap(int x,int y){if(!rolling){aiming=true;originX=x;originY=y;drag(x,y);}}
+    void tap(int x,int y){if(!rolling&&end.isEmpty()){aiming=true;originX=x;originY=y;drag(x,y);}}
     void drag(int x,int y){
         if(!aiming)return;
         dx=originX-x;dy=originY-y;
@@ -25,7 +25,7 @@ class Pool extends Classic {
     }
     void release(){
         if(!aiming)return;aiming=false;
-        if(Math.hypot(dx,dy)<16)return;
+        if(Math.hypot(dx,dy)<26)return;
         cue.u=dx/19;cue.v=dy/19;rolling=true;scored=scratch=false;
     }
     boolean active(){return rolling;}
@@ -42,8 +42,8 @@ class Pool extends Classic {
             }
             if(b.x<86||b.x>714){b.x=Math.max(86,Math.min(714,b.x));b.u*=-.88f;}
             if(b.y<102||b.y>898){b.y=Math.max(102,Math.min(898,b.y));b.v*=-.88f;}
-            b.u*=.982f;b.v*=.982f;
-            if(Math.hypot(b.u,b.v)<.12)b.u=b.v=0;else moving=true;
+            b.u*=.978f;b.v*=.978f;
+            if(Math.hypot(b.u,b.v)<.2)b.u=b.v=0;else moving=true;
         }
         for(int i=0;i<balls.size();i++)for(int j=0;j<i;j++){
             Ball a=balls.get(i),b=balls.get(j);
@@ -58,11 +58,13 @@ class Pool extends Classic {
             rolling=false;
             if(scratch){
                 cue.u=cue.v=0;cue.y=730;
+                boolean placed=false;
                 for(cue.x=400;cue.x<=1600;cue.x+=60){
                     float x=120+(cue.x-400)%600,y=730-60*((int)(cue.x-400)/600);
                     boolean ok=true;for(Ball b:balls)if(Math.hypot(x-b.x,y-b.y)<50)ok=false;
-                    if(ok){cue.x=x;cue.y=y;break;}
+                    if(ok){cue.x=x;cue.y=y;placed=true;break;}
                 }
+                if(!placed){cue.x=400;cue.y=730;}
                 balls.add(cue);
             }
             if(scores[turn]>=4)end="Jogador "+(turn+1)+" venceu";

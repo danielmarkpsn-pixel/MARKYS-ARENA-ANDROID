@@ -66,11 +66,43 @@ final class Draughts {
         if(b/8==(side==1?0:7))cells[b]=side*2;
         side=-side;refresh();
     }
+    Draughts copy(){
+        Draughts d=new Draughts();
+        d.cells=cells.clone();d.side=side;d.quiet=quiet;d.winner=winner;
+        d.history=new HashMap<>();d.legal=d.options(-1);
+        return d;
+    }
+    int material(int who){
+        int total=0;
+        for(int c:cells)if(c!=0&&Math.abs(c)<=2)
+            total+=(c*who>0?1:-1)*(Math.abs(c)==2?3:1);
+        return total;
+    }
+    void applyFull(Move move){
+        int who=side;
+        for(Move m:legal)if(m.from==move.from&&m.to==move.to&&m.count==move.count){play(m);break;}
+        while(winner==0&&side==who&&!legal.isEmpty())play(legal.get(0));
+    }
     Move computer(){
-        Move choice=null;double best=-1000;
+        Move choice=null;double best=-100000;
         for(Move m:legal){
-            double value=m.count*10+(Math.abs(cells[m.from])==1&&m.to/8==7?6:0)
-                -Math.abs(m.to%8-3.5)*.25+Math.random();
+            Draughts after=copy();
+            after.applyFull(m);
+            double value;
+            if(after.winner==side)value=10000;
+            else if(after.winner==-side)value=-10000;
+            else{
+                // One reply deep: if the opponent has a capture, assume the
+                // best one happens, so the CPU stops hanging pieces for free.
+                if(!after.legal.isEmpty()&&after.legal.get(0).count>0){
+                    Draughts reply=after.copy();
+                    reply.applyFull(reply.legal.get(0));
+                    after=reply;
+                }
+                value=after.material(side)*10
+                    +(Math.abs(cells[m.from])==1&&(m.to/8==0||m.to/8==7)?4:0)
+                    -Math.abs(m.to%8-3.5)*.25+Math.random()*.5;
+            }
             if(value>best){choice=m;best=value;}
         }
         return choice;

@@ -35,12 +35,12 @@ final class Engines {
   String p=selected(m,i);
   if(p.isEmpty()){options(m,i);return;}
   Intent launch=m.getPackageManager().getLaunchIntentForPackage(p);
-  if(launch==null){options(m,i);return;}
-  try{m.startActivity(launch);}catch(RuntimeException ex){m.msg(Lang.t("Não instalado"));}
+  if(launch==null){m.msg(Lang.t(name(i)+" não está mais disponível. Escolha o motor Interno ou reinstale o aplicativo."));options(m,i);return;}
+  try{m.startActivity(launch);}catch(RuntimeException ex){m.msg(Lang.t(name(i)+" não abriu. Confira se está instalado ou escolha o motor Interno."));options(m,i);}
  }
  static void play(Main m,int id,String key,String title){
   String pkg=selected(m,id);if(pkg.isEmpty()){m.internal(id,key,title);return;}
-  if(!Arrays.asList(packages(id)).contains(pkg)){options(m,id);return;}
+  if(!Arrays.asList(packages(id)).contains(pkg)){m.msg(Lang.t("Motor salvo não está mais disponível. Escolha outro motor."));options(m,id);return;}
   Uri uri=Uri.parse(key);
   Intent i=new Intent(Intent.ACTION_VIEW,uri).setPackage(pkg).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
   i.setClipData(ClipData.newRawUri("game",uri));
@@ -48,6 +48,6 @@ final class Engines {
   if(id==6)i.setClassName(pkg,"org.ppsspp.ppsspp.PpssppActivity");
   if(id==3||id==4)i.setClassName(pkg,pkg+".ui.main.MainActivity").putExtra("AutoStartFile",key);
   try{m.startActivity(i);m.prefs.edit().putString("recent."+id,key).apply();}
-  catch(RuntimeException e){m.msg(Lang.t("Falha ao abrir o emulador"));options(m,id);}
+  catch(RuntimeException e){m.msg(Lang.t(name(id)+" não abriu. Confira se está instalado ou escolha o motor Interno para jogar aqui."));options(m,id);}
  }
 }

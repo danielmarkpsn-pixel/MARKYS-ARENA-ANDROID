@@ -75,6 +75,7 @@ class Chess extends Classic {
         else if(half>=100||material<2||record()>=3)end="Empate";
     }
     void tap(int x,int y){
+        if(!end.isEmpty())return;
         if(promotion>=0){
             if(y>=840){a[promotion]=side*(5-x/200);finish();}
             return;

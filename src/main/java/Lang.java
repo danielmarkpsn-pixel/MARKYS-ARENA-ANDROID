@@ -7,23 +7,86 @@ final class Lang {
  static final String[] codes={"pt","en","es"};
  static int choice;
  static final Map<String,String[]> lines=new HashMap<>();
+ // Fragmentos de frases montadas por concatenação (número, nome do console etc.),
+ // que nunca casam com uma chave inteira do languages.txt. Ordem: mais longo primeiro.
+ // {pt, en, es}
+ static final String[][] fragments={
+  {"Pastas prontas • save, snaps e capas. Capas encontradas: ","Folders ready • saves, screenshots and covers. Covers found: ","Carpetas listas • partidas, capturas y portadas. Portadas encontradas: "},
+  {"  •  Combine 4 para dobrar pontos por 3 jogadas.","  •  Match 4 to double points for 3 moves.","  •  Combina 4 para duplicar puntos por 3 movimientos."},
+  {"Esta pasta já pertence a ","This folder already belongs to ","Esta carpeta ya pertenece a "},
+  {". Selecione uma pasta exclusiva.",". Choose a dedicated folder.",". Elige una carpeta exclusiva."},
+  {" jogos   •   Abrir console   ›"," games   •   Open console   ›"," juegos   •   Abrir consola   ›"},
+  {"   •   Captura obrigatória","   •   Must capture","   •   Captura obligatoria"},
+  {"   •   save, snaps e capas","   •   saves, screenshots and covers","   •   partidas, capturas y portadas"},
+  {" sem correspondência  •  "," unmatched  •  "," sin coincidencia  •  "},
+  {"8 clássicos   •   12 consoles","8 classics   •   12 consoles","8 clásicos   •   12 consolas"},
+  {" • Jogos encontrados: "," • Games found: "," • Juegos encontrados: "},
+  {"BIOS vinculada ao ","BIOS linked to ","BIOS vinculada a "},
+  {"Extensão esperada: ","Expected extension: ","Extensión esperada: "},
+  {" falhas de áudio"," audio glitches"," fallos de audio"},
+  {" jogos vinculados"," linked games"," juegos vinculados"},
+  {"Conectado   •   ","Connected   •   ","Conectado   •   "},
+  {"Imagem original","Original image","Imagen original"},
+  {"CONTROLES   /","CONTROLS   /","CONTROLES   /"},
+  {"‹   Módulos","‹   Modules","‹   Módulos"},
+  {" na coleção"," in collection"," en la colección"},
+  {"   •   Sua vez","   •   Your turn","   •   Tu turno"},
+  {" novas  •  "," new  •  "," nuevas  •  "},
+  {"JOGOS    /","GAMES    /","JUEGOS    /"},
+  {"‹   Voltar","‹   Back","‹   Volver"},
+  {"Recorde   ","Best   ","Récord   "},
+  {"Monte   ","Deck   ","Monte   "},
+  {"Jogador ","Player ","Jugador "},
+  {" jogadas"," moves"," movimientos"},
+  {"  •  Xeque","  •  Check","  •  Jaque"},
+  {" pontos"," points"," puntos"},
+  {" venceu"," won"," ganó"},
+  {" falhas"," errors"," fallos"},
+  {"sem som","no sound","sin sonido"},
+  {"Estéreo","Stereo","Estéreo"},
+  {"SETOR  ","SECTOR  ","SECTOR  "},
+  {"PULSO ","PULSE ","PULSO "},
+  {"FASE ","LEVEL ","FASE "},
+  {"Fase ","Level ","Fase "},
+  {"Vermelhas","Red","Rojas"},
+  {"Brancas","White","Blancas"},
+  {"Pretas","Black","Negras"},
+  {" jog."," moves"," mov."}
+ };
+ static int valid(int i){return i>=0&&i<codes.length?i:0;}
  static void init(Context c){
-  choice=c.getSharedPreferences("arena",0).getInt("language",0);
+  choice=valid(c.getSharedPreferences("arena",0).getInt("language",0));
   if(!lines.isEmpty())return;
   try(BufferedReader in=new BufferedReader(new InputStreamReader(c.getAssets().open("languages.txt"),"UTF-8"))){
-   String row;while((row=in.readLine())!=null){String[] fields=row.split("[|]");if(fields.length==3)lines.put(fields[0].toLowerCase(Locale.ROOT),fields);}
+   String row;while((row=in.readLine())!=null){
+    if(row.trim().isEmpty())continue;
+    // split com limite 3: um "|" extra dentro da tradução fica no campo ES,
+    // em vez de descartar a linha inteira em silêncio.
+    String[] fields=row.split("[|]",3);
+    if(fields.length==3&&!fields[0].isEmpty())
+     lines.put(fields[0].replace("\uFEFF","").toLowerCase(Locale.ROOT),fields);
+   }
   }catch(IOException ignored){}
  }
- static String code(){return codes[choice];}
+ static String code(){return codes[valid(choice)];}
  static String t(String s){
-  if(choice==0||s==null)return s;
+  int lang=valid(choice);
+  if(lang==0||s==null)return s;
   String[] f=lines.get(s.toLowerCase(Locale.ROOT));
-  if(f!=null)return s.equals(s.toUpperCase(Locale.ROOT))?f[choice].toUpperCase(Locale.ROOT):f[choice];
-  return s.replace("‹   Módulos",choice==1?"‹   Modules":"‹   Módulos").replace(" na coleção",choice==1?" in collection":" en la colección").replace(" jogos vinculados",choice==1?" linked games":" juegos vinculados").replace(" jogadas",choice==1?" moves":" movimientos").replace("JOGOS    /",choice==1?"GAMES    /":"JUEGOS    /").replace("8 clássicos   •   12 consoles",choice==1?"8 classics   •   12 consoles":"8 clásicos   •   12 consolas");
+  if(f!=null){
+   String out=f[lang];
+   boolean shout=s.equals(s.toUpperCase(Locale.ROOT))&&!s.equals(s.toLowerCase(Locale.ROOT));
+   return shout?out.toUpperCase(Locale.ROOT):out;
+  }
+  String out=s;
+  for(String[] fragment:fragments)out=out.replace(fragment[0],fragment[lang]);
+  if(lang==1)out=out.replaceAll("(\\d) de (\\d)","$1 of $2");
+  return out;
  }
  static void choose(Main m){
-  new AlertDialog.Builder(m).setTitle(new String[]{"Idioma","Language","Idioma"}[choice]).setSingleChoiceItems(new String[]{"Português","English","Español"},choice,(d,i)->{
-   choice=i;m.prefs.edit().putInt("language",i).apply();d.dismiss();m.show(m.page);
+  int current=valid(choice);
+  new AlertDialog.Builder(m).setTitle(new String[]{"Idioma","Language","Idioma"}[current]).setSingleChoiceItems(new String[]{"Português","English","Español"},current,(d,i)->{
+   choice=valid(i);m.prefs.edit().putInt("language",choice).apply();d.dismiss();m.show(m.page);
   }).show();
  }
 }

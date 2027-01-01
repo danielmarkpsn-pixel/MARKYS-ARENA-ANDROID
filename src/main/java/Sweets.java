@@ -34,8 +34,9 @@ class Sweets extends Classic {
         return false;
     }
     void tap(int x,int y){
+        if(!end.isEmpty())return;
         if(y>=800){
-            if(y>=843&&y<=915&&x>=610&&x<=775&&bombs>0&&moves>0){bombs--;moves+=4;sel=-1;}
+            if(y>=830&&y<=930&&x>=590&&x<=790&&bombs>0&&moves>0){bombs--;moves+=4;sel=-1;}
             return;
         }
         int j=y/100*8+x/100,i=sel;sel=j;

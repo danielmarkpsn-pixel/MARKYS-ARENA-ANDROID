@@ -9,7 +9,29 @@ final class Blocks {
     final Random random=new Random();
     int score,lines;
     Blocks(){deal();}
-    void deal(){for(int i=0;i<3;i++)hand[i]=random.nextInt(forms.length);}
+    void deal(){
+        for(int i=0;i<3;i++)hand[i]=random.nextInt(forms.length);
+        // Fair deal: at least two of the three pieces must fit the current
+        // board, so a run does not die purely on an unlucky draw while other
+        // forms would still fit. The third piece stays fully random.
+        java.util.List<Integer> fitting=new java.util.ArrayList<>();
+        for(int t=0;t<forms.length;t++)
+            for(int p=0;p<64;p++)if(fitsForm(t,p)){fitting.add(t);break;}
+        int have=0;
+        for(int i=0;i<3;i++)for(int p=0;p<64;p++)if(fits(i,p)){have++;break;}
+        for(int i=0;i<3&&have<2&&!fitting.isEmpty();i++){
+            boolean fits=false;
+            for(int p=0;p<64;p++)if(fits(i,p)){fits=true;break;}
+            if(!fits){hand[i]=fitting.get(random.nextInt(fitting.size()));have++;}
+        }
+    }
+    boolean fitsForm(int type,int pos){
+        for(int offset:forms[type]){
+            int x=pos%8+offset%4,y=pos/8+offset/4;
+            if(x>=8||y>=8||cells[y*8+x]!=0)return false;
+        }
+        return true;
+    }
     boolean fits(int slot,int pos){
         if(slot<0||slot>=3||hand[slot]<0||pos<0||pos>=64)return false;
         for(int offset:forms[hand[slot]]){
@@ -24,7 +46,7 @@ final class Blocks {
         for(int a:forms[hand[slot]]){width=Math.max(width,a%4+1);height=Math.max(height,a/4+1);}
         x=Math.max(0,Math.min(8-width,x-width*.5f));
         y=Math.max(0,Math.min(8-height,y-height*.5f));
-        float best=.81f;int pos=-1;
+        float best=1.44f;int pos=-1;
         for(int k=0;k<64;k++){
             float dx=x-k%8,dy=y-k/8,d=dx*dx+dy*dy;
             if(d<best&&fits(slot,k)){pos=k;best=d;}
@@ -42,7 +64,7 @@ final class Blocks {
         }
         lines=Integer.bitCount(rows)+Integer.bitCount(cols);
         for(int i=0;i<64;i++)if(((rows>>(i/8)|cols>>(i%8))&1)!=0)cells[i]=0;
-        score+=forms[type].length+10*lines*lines;
+        score+=forms[type].length+15*lines*lines;
         if(hand[0]+hand[1]+hand[2]==-3)deal();
         return true;
     }

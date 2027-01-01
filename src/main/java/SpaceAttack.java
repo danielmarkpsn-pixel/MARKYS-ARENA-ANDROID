@@ -5,7 +5,7 @@ class SpaceAttack extends Classic {
     List<float[]> foes=new ArrayList<>(),shots=new ArrayList<>();
     List<float[]> sparks=new ArrayList<>();
     int x=400,target=400,time,hp=3,kills;
-    int level=1,goal=30,triple,shield,charge,pulse,pickups;
+    int level=1,goal=30,triple,shield,charge,pulse,pickups,leaks;
     List<float[]> loot=new ArrayList<>();
     void stage(int n){level=n;goal=12+2*n;help="Arraste para pilotar. Colete escudo e tiro triplo. Toque em PULSO quando carregar.";}
     void explode(float[] e){
@@ -16,16 +16,22 @@ class SpaceAttack extends Classic {
     void check(){if(hp<=0||kills>=goal){running=false;end=hp<=0?"Fim • "+kills+" drones":"Setor protegido";}}
     boolean running;
     SpaceAttack(){help="Arraste para pilotar. Tiro automático. Destrua 30 drones.";}
-    void tap(int x,int y){if(y>=918&&x>=570&&charge==6&&!foes.isEmpty()){
-            for(float[] e:foes)explode(e);
-            foes.clear();pulse=18;charge=0;check();return;
+    void tap(int x,int y){
+        if(!end.isEmpty())return;
+        if(y>=918&&x>=570){
+            // The pulse button never steers the ship, charged or not.
+            if(charge==6&&!foes.isEmpty()){
+                for(float[] e:foes)explode(e);
+                foes.clear();pulse=18;charge=0;check();
+            }
+            return;
         }
         running=true;drag(x,y);}
     void drag(int x,int y){target=Math.min(750,Math.max(50,x));}
     boolean active(){return running;}
     void tick(){
         if(!running)return;
-        x+=Math.max(-18,Math.min(18,target-x));
+        x+=Math.max(-24,Math.min(24,target-x));
         if(triple>0)triple--;if(pulse>0)pulse--;
         if(time%10==0){
             shots.add(new float[]{x,830});
@@ -50,7 +56,14 @@ class SpaceAttack extends Classic {
                 for(int j=0;j<14;j++)sparks.add(new float[]{e[0],e[1],(float)Math.sin(j*2.4)*(3+j%5),(float)Math.cos(j*2.4)*(3+j%5),15});
                 break;
             }
-            if(hit||e[1]>875){foes.remove(i);if(!hit){if(shield>0)shield--;else hp--;}}
+            // A collision costs hull/shield at once. A drone that slips
+            // past far from the ship is forgiven three times; every fourth
+            // breach costs hull/shield, so parking cannot stall the sector.
+            if(hit)foes.remove(i);
+            else if(e[1]>875){
+                foes.remove(i);
+                if(Math.abs(e[0]-x)<70||++leaks%4==0){if(shield>0)shield--;else hp--;}
+            }
         }
         check();
     }

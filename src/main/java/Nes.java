@@ -297,7 +297,7 @@ public class Nes extends Activity {
     protected void onResume(){super.onResume();background=false;}
     protected void onPause(){background=true;axesMask=physical=0;releasePads();super.onPause();}
     protected void onDestroy(){done=true;super.onDestroy();}
-    void note(String s){runOnUiThread(()->{if(!done)Toast.makeText(this,s,Toast.LENGTH_SHORT).show();});}
+    void note(String s){String m=Lang.t(s);runOnUiThread(()->{if(!done)Toast.makeText(this,m,Toast.LENGTH_SHORT).show();});}
     File staged;
     int mount()throws Exception{
         String name=getIntent().getStringExtra("name");
@@ -353,7 +353,7 @@ public class Nes extends Activity {
     volatile int generation;
     volatile String stats="";
     TextView loading;
-    void progress(String message){runOnUiThread(()->loading.setText(message));}
+    void progress(String message){String m=Lang.t(message);runOnUiThread(()->loading.setText(m));}
     byte[] read() throws Exception {
         try(InputStream in=getContentResolver().openInputStream(getIntent().getData());
             ByteArrayOutputStream out=new ByteArrayOutputStream()){
@@ -540,7 +540,7 @@ public class Nes extends Activity {
     public boolean onGenericMotionEvent(MotionEvent event){
         if(event.isFromSource(InputDevice.SOURCE_JOYSTICK)){
             float x=event.getAxisValue(MotionEvent.AXIS_X),y=event.getAxisValue(MotionEvent.AXIS_Y);
-            external=(Identity.gpu(id)||id==2||id==6)&&Math.hypot(x,y)>dead/100f?pair(x,y):0;
+            external=(Identity.gpu(id)||id==2||id==6)?PadGeometry.analog(x*86,y*86,dead):0;
             axesMask=DeckPlan.axes(event.getAxisValue(MotionEvent.AXIS_X),event.getAxisValue(MotionEvent.AXIS_Y),
                 event.getAxisValue(MotionEvent.AXIS_Z),event.getAxisValue(MotionEvent.AXIS_RZ),
                 event.getAxisValue(MotionEvent.AXIS_HAT_X),event.getAxisValue(MotionEvent.AXIS_HAT_Y),
@@ -679,10 +679,10 @@ public class Nes extends Activity {
                     dx=(x-196)*factor;dy=(y-265)*factor;
                     if(joystick()){
                         bits|=PadGeometry.direction(dx,dy,dead);
-                        thumb=bits>=65536?pair(dx/86,dy/86):0;
+                        thumb=PadGeometry.analog(dx,dy,dead);
                     }else bits|=PadGeometry.cross(dx,dy);
                 }
-                else if(x>=(action?400:0)&&x<(action?800:400)&&y>=0&&y<568)bits|=Multi.mask(keys,x,y)&~240;
+                else if(x>=(action?400:0)&&x<(action?800:400)&&y>=0&&y<568)bits|=PadGeometry.maskAll(keys,x,y)&~240;
             }
             int previous=action?buttons:touches;
             if(haptics&&(bits&~previous)!=0&&(!joystick()||previous==0))performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);

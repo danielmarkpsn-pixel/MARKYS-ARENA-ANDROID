@@ -18,7 +18,7 @@ final class Folders {
   String[] cols={Document.COLUMN_DOCUMENT_ID,Document.COLUMN_DISPLAY_NAME,Document.COLUMN_MIME_TYPE};
   try(Cursor c=cr.query(query,cols,null,null,null)){
    if(c==null)throw new IOException();
-   while(c.moveToNext())if(c.getString(1)!=null)
+   while(c.moveToNext())if(c.getString(0)!=null&&c.getString(1)!=null)
     visitor.see(DocumentsContract.buildDocumentUriUsingTree(parent,c.getString(0)),c.getString(1),Document.MIME_TYPE_DIR.equals(c.getString(2)));
   }
  }
@@ -32,17 +32,22 @@ final class Folders {
   ArrayDeque<Uri> todo=new ArrayDeque<>();HashSet<Uri> seen=new HashSet<>();todo.add(root(tree));
   while(!todo.isEmpty()){
    Uri d=todo.removeFirst();if(!seen.add(d))continue;
-   if(seen.size()>4096)throw new IOException();
+   if(seen.size()>4096)throw new IOException("Muitas subpastas. Escolha uma pasta menor ou desligue Pesquisar subpastas.");
    list(cr,d,(u,n,dir)->{if(dir){if(deep)todo.add(u);}else visitor.see(u,n,false);});
   }
  }
  static String stem(String n){int i=n.lastIndexOf('.');return i>0?n.substring(0,i):n;}
- static String title(String n){return stem(n).replaceAll("[^\\p{L}0-9 _.-]","_");}
+ static final java.util.regex.Pattern TITLE_BAD=java.util.regex.Pattern.compile("[^\\p{L}0-9 _.-]");
+ static String title(String n){return TITLE_BAD.matcher(stem(n)).replaceAll("_");}
  static void output(Context ctx,SharedPreferences prefs,File state,Bitmap snap,String game)throws IOException{
+  // Confere a origem antes de truncar a cópia anterior na pasta save.
+  if(snap==null&&(state==null||!state.isFile()||state.length()==0))
+   throw new IOException("Estado salvo não encontrado no aparelho.");
   ContentResolver cr=ctx.getContentResolver();
-  String selected=prefs.getString(ROOT,null);if(selected==null)throw new IOException();
+  String selected=prefs.getString(ROOT,null);if(selected==null)throw new IOException("Pasta da Arena não escolhida.");
   Uri dir=sub(cr,root(Uri.parse(selected)),snap==null?"save":"snaps");
-  String prefix=title(game);if(prefix.length()>38)prefix=prefix.substring(0,38);
+  String prefix=title(game);
+  if(prefix.length()>38){prefix=prefix.substring(0,38);if(Character.isHighSurrogate(prefix.charAt(37)))prefix=prefix.substring(0,37);}
   String name=prefix+"-"+(snap==null?state.getName():System.currentTimeMillis()+".png");
   Uri[] hit={null};
   if(snap==null)list(cr,dir,(u,n,isDir)->{if(!isDir&&n.equals(name))hit[0]=u;});

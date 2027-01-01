@@ -27,8 +27,10 @@ final class DeckPlan {
  static int axes(float x,float y,float z,float r,float hx,float hy,int zone,boolean analog){
   int v=0;
   if(!analog){if(Math.abs(x)>zone/100f)hx=x;if(Math.abs(y)>zone/100f)hy=y;}
-  if(Math.abs(hx)>.5f)v|=hx<0?64:128;
-  if(Math.abs(hy)>.5f)v|=hy<0?16:32;
+  // Hat values are -1/0/1 either way; a stick standing in for the cross
+  // now registers at 35% deflection instead of waiting for 50%.
+  if(Math.abs(hx)>.35f)v|=hx<0?64:128;
+  if(Math.abs(hy)>.35f)v|=hy<0?16:32;
   if(analog){
    float f=zone/100f;
    if(Math.abs(x)>f)v|=1<<(x<0?16:17);

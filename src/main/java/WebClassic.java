@@ -14,7 +14,7 @@ public final class WebClassic extends Activity {
         else finish();
     }
     void classicFallback(){
-        if(fallback||isFinishing())return;
+        if(fallback||isFinishing()||isDestroyed())return;
         fallback=true;setResult(RESULT_FIRST_USER);finish();
     }
     public void onCreate(Bundle saved){
@@ -42,11 +42,12 @@ public final class WebClassic extends Activity {
             board.setWebChromeClient(new WebChromeClient(){
                 public boolean onJsConfirm(WebView view,String url,String message,JsResult reply){
                     if(isFinishing()||isDestroyed()){reply.cancel();return true;}
-                    if(message.startsWith("result|")){
+                    if(message!=null&&message.startsWith("result|")){
                         String[] parts=message.split("[|]",3);
+                        if(parts.length<3){reply.cancel();return true;}
                         ArenaUI.result(WebClassic.this,names[id],parts[1],parts[2],id==3?"Próxima rodada":"Jogar novamente",reply::confirm,reply::cancel);
                     }else{
-                        boolean reset=message.equals("reset");
+                        boolean reset="reset".equals(message);
                         ArenaUI.panel(WebClassic.this,names[id],reset?"Recomeçar?":"Encerrar partida?",
                             reset&&id==3?"O placar será zerado.":"O progresso desta rodada será perdido.",
                             "Continuar jogando",reply::cancel,reset?"Nova partida":"Encerrar",reply::confirm);
@@ -63,5 +64,5 @@ public final class WebClassic extends Activity {
     }
     protected void onPause(){if(board!=null){board.onPause();board.pauseTimers();}super.onPause();}
     protected void onResume(){super.onResume();if(board!=null){board.resumeTimers();board.onResume();}}
-    protected void onDestroy(){if(board!=null){if(board.getParent()!=null)((ViewGroup)board.getParent()).removeView(board);board.destroy();board=null;}super.onDestroy();}
+    protected void onDestroy(){if(board!=null){board.stopLoading();if(board.getParent()!=null)((ViewGroup)board.getParent()).removeView(board);board.destroy();board=null;}super.onDestroy();}
 }

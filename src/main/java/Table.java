@@ -77,7 +77,7 @@ final class Table extends View {
         float x=(e.getX()-ox)/u,y=(e.getY()-oy)/u;
         int pos=x>=0&&x<8&&y>=0&&y<8?(int)x+8*(int)y:-1;
         int action=e.getActionMasked();
-        if(d!=null){if(action==1&&pos>=0)tap(pos);return true;}
+        if(d!=null){if(action==0&&pos>=0)tap(pos);return true;}
         if(action==0)tray=y>=8;
         if(action==0&&y>=8&&y<10.5&&x>=0&&x<8){
             int slot=(int)(x*3/8);

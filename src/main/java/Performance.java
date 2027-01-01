@@ -9,7 +9,8 @@ import android.graphics.drawable.GradientDrawable;
 final class Performance {
  static boolean vulkan(SharedPreferences p,int i){return (gc(i)||i==6)&&p.getBoolean("vk."+i,false);}
  static boolean gc(int id){return id==3||id==4;}
- static int latency(SharedPreferences p,int i){return p.getInt("latency."+i,gc(i)?110:60);}
+ // Clamp: preferência corrompida não pode virar buffer de áudio gigante/overflow.
+ static int latency(SharedPreferences p,int i){return Math.max(20,Math.min(250,p.getInt("latency."+i,gc(i)?110:60)));}
  static int flags(SharedPreferences p,int i){return p.getInt("gpu.flags."+i,21);}
  static boolean direct(SharedPreferences p,int i){return Identity.gpu(i)&&p.getBoolean("direct."+i,true);}
  final Activity a;final int id,ink;final SharedPreferences prefs;LinearLayout rows;
@@ -29,7 +30,12 @@ final class Performance {
   }
   rows.addView(group);return group;
  }
- int option(RadioGroup group){return group.indexOfChild(group.findViewById(group.getCheckedRadioButtonId()));}
+ int option(RadioGroup group){
+  int checked=group.getCheckedRadioButtonId();
+  View view=checked==-1?null:group.findViewById(checked);
+  return view==null?0:Math.max(0,group.indexOfChild(view));
+ }
+ static int clamp(int value,int max){return Math.max(0,Math.min(max,value));}
  final java.util.Map<String,LinearLayout> sheets=new java.util.HashMap<>();
  LinearLayout home,body;
  ScrollView scroll;
@@ -70,10 +76,11 @@ final class Performance {
   module("Capas dos jogos","Busca online e imagens armazenadas");
   label("Libretro Thumbnails",18,ink);
   label("A Arena busca as imagens por título no Libretro e no GitHub. Seus arquivos de jogo ficam no celular. Capas locais têm prioridade. As buscas usam internet e podem consumir dados móveis.",14,Main.SOFT);
+  if(Covers.metered(m))label("Agora você está em dados móveis: a busca automática fica pausada. A busca manual usa internet.",13,ink);
   Switch auto=toggle("Buscar ao atualizar a coleção",prefs.getBoolean("autoArt."+i,true));
   auto.setOnCheckedChangeListener((v,on)->{prefs.edit().putBoolean("autoArt."+i,on).apply();if(on)Covers.fetch(m,i,false);});
   label("Preferência para títulos sem região",15,ink);
-  RadioGroup region=options(new String[]{"Estados Unidos","Europa","Japão","Brasil","Mundial"},prefs.getInt("regionArt."+i,0));
+  RadioGroup region=options(new String[]{"Estados Unidos","Europa","Japão","Brasil","Mundial"},clamp(prefs.getInt("regionArt."+i,0),4));
   region.setOnCheckedChangeListener((g,key)->prefs.edit().putInt("regionArt."+i,option(g)).apply());
   label("As opções de capas são salvas imediatamente. A preferência vale para novas buscas.",13,Main.SOFT);
   link("Buscar capas ausentes",prefs.getString("lastArt."+i,"Consultar o catálogo agora"),()->{dialog.dismiss();Covers.fetch(m,i,true);});
@@ -83,6 +90,7 @@ final class Performance {
     auto.setChecked(false);dialog.dismiss();prefs.edit().remove("lastArt."+i).apply();
     Covers.queue.execute(()->{
      java.io.File[] items=Covers.folder(m,i).listFiles();if(items!=null)for(java.io.File f:items)f.delete();
+     Covers.forget(i);
      m.runOnUiThread(()->{if(!m.isDestroyed()&&m.page==3&&m.selected==i&&m.arcade==null&&m.table==null&&m.board==null)m.show(3);});
     });
    }).show();
@@ -120,7 +128,7 @@ final class Performance {
   RadioGroup renderer=available?options(new String[]{i==6?"Software":"OpenGL ES","Vulkan  •  experimental"},vulkan(prefs,i)?1:0):null;
   if(available)label("Vulkan usa saída direta na GPU. A alteração vale na próxima partida interna.",13,Main.SOFT);
   title("VÍDEO   /   FILTRO DE TELA");
-  RadioGroup fx=options(new String[]{"Nítido  •  sem suavização","CRT  •  linhas horizontais","LCD  •  grade fina"},prefs.getInt("fx."+i,0));
+  RadioGroup fx=options(new String[]{"Nítido  •  sem suavização","CRT  •  linhas horizontais","LCD  •  grade fina"},clamp(prefs.getInt("fx."+i,0),2));
   rows=sheets.get("Interface");
   Switch logo=toggle("Mostrar imagem do console na barra",prefs.getBoolean("mark."+i,true));
   rows=general;
@@ -186,10 +194,11 @@ final class Performance {
    if(gc(i)){
     int bits=option(cpu)*256+(push.isChecked()?512:0);for(int k=0;k<6;k++)if(k!=1&&tuning[k].isChecked())bits|=1<<k;
     bits|=new int[]{0,2,1024,2048}[option(shaders)];
+    bits|=flags(prefs,i)&~0xF3F; // preserva bits que esta tela não conhece
     edit.putInt("gpu.flags."+i,bits);
    }
    if(sync!=null)sync.setChecked(option(input)==0);edit.apply();
-  }).setNeutralButton(Lang.t("Padrão"),(d,w)->prefs.edit().remove("vk."+i).remove("mark."+i).remove("aa."+i).remove("fx."+i).remove("pad."+i).remove("direct."+i).remove("gpu.flags."+i).remove("latency."+i).remove("meter."+i).apply()).setNegativeButton(Lang.t("Cancelar"),null).create();
+  }).setNeutralButton(Lang.t("Padrão"),(d,w)->prefs.edit().remove("vk."+i).remove("mark."+i).remove("aa."+i).remove("fx."+i).remove("pad."+i).remove("direct."+i).remove("gpu.flags."+i).remove("latency."+i).remove("meter."+i).remove("volume."+i).apply()).setNegativeButton(Lang.t("Cancelar"),null).create();
   dialog.setOnKeyListener((d,key,event)->{
    if(key!=KeyEvent.KEYCODE_BACK||body==home)return false;
    if(event.getAction()==KeyEvent.ACTION_UP)open(home);

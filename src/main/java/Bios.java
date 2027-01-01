@@ -5,6 +5,7 @@ final class Bios {
  static final String[] names={"sp-u2.sp1","000-lo.lo","sfix.sfix","sm1.sm1","sp-s2.sp1","usa_2slt.bin"};
  interface Writer {void save(byte[] data)throws IOException;}
  static byte[] ps1(byte[] input)throws IOException{
+  if(input==null)throw new IOException("Arquivo de BIOS vazio ou ilegível");
   if(input.length!=524288){
    try(ZipInputStream zip=new ZipInputStream(new ByteArrayInputStream(input))){
     ZipEntry item=zip.getNextEntry();
@@ -35,11 +36,12 @@ final class Bios {
      if(total>32*1024*1024)throw new IOException();
     }
     for(int i=0;i<names.length;i++)if(names[i].equals(e.getName())){
-     if(found[i]||size!=131072)throw new IOException(names[i]);
+     // usa_2slt.bin é só alternativa: tamanho/CRC errados não invalidam um zip válido.
      if(i==5){
-      if(e.getCrc()!=0xe72943deL)continue;
-      alias=old.toByteArray();
+      if(size==131072&&e.getCrc()==0xe72943deL){alias=old.toByteArray();found[i]=true;}
+      continue;
      }
+     if(found[i]||size!=131072)throw new IOException(names[i]);
      found[i]=true;
     }
    }
@@ -65,6 +67,7 @@ final class Bios {
   writer.save(data);
  }
  static boolean europe(File file)throws IOException{
+  if(file==null||!file.isFile())throw new IOException("BIOS do Neo Geo não encontrada. Vincule o neogeo.zip de novo.");
   try(ZipFile z=new ZipFile(file)){
    return z.getEntry(names[0])==null&&z.getEntry(names[4])!=null;
   }

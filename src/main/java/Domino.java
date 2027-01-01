@@ -31,13 +31,22 @@ class Domino extends Classic {
         if(left)line.addFirst(p);else line.addLast(p);
         if(h.isEmpty())end=h==hand?"Você venceu":"CPU venceu";
     }
+    int botChoice(){
+        // The CPU sheds its heaviest playable tile instead of the first fit,
+        // so it stops handing the player free endgame points.
+        int best=-1;
+        for(int p:bot)if((fits(p,true)||fits(p,false))&&(best<0||p/10+p%10>best/10+best%10))best=p;
+        return best;
+    }
     void tap(int x,int y){
-        if(y>=550){
+        if(!end.isEmpty()||y<390)return;
+        // Buying or passing is forced when nothing fits: one tap anywhere
+        // below the table does it, no need to hit the button exactly.
+        if(y>=550&&option(hand)>=0){
             int i=x/100+8*((y-550)/145);
             if(i<hand.size())sel=hand.get(i);
             return;
         }
-        if(y<390)return;
         if(option(hand)<0){
             if(!deck.isEmpty()){hand.add(deck.remove(0));return;}
             put(hand,-1,false);
@@ -47,7 +56,7 @@ class Domino extends Classic {
         }
         sel=-1;if(!end.isEmpty())return;
         while(option(bot)<0&&!deck.isEmpty())bot.add(deck.remove(0));
-        int p=option(bot);put(bot,p,fits(p,true));
+        int p=botChoice();put(bot,p,p>=0&&fits(p,true));
     }
     void half(Surface s,int n,int x,int y,int r){
         if(n%2==1)s.dot(x,y,r,ink);

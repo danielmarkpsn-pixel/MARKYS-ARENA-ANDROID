@@ -1,7 +1,7 @@
 package com.markys.arena;
 final class Cartridge {
     static boolean valid(byte[] rom){
-        if(rom.length<16||rom.length>8388608||rom[0]!=78||rom[1]!=69||rom[2]!=83||rom[3]!=26)return false;
+        if(rom==null||rom.length<16||rom.length>8388608||rom[0]!=78||rom[1]!=69||rom[2]!=83||rom[3]!=26)return false;
         int prg=rom[4]&255,chr=rom[5]&255;
         if((rom[7]&12)==8){
             prg|=(rom[9]&15)<<8;chr|=(rom[9]&240)<<4;
