@@ -14,6 +14,9 @@
 #ifndef HOST
 #include "gpu.h"
 #endif
+#if !defined(HOST) || defined(VK_TEST)
+#include "arena_vk.h"
+#endif
 namespace {
 void* handle;
 int profile=0;bool sent=false,failed=false;
@@ -33,6 +36,13 @@ va_list a;va_start(a,msg);vfprintf(stderr,msg,a);va_end(a);
 #endif
 }
 bool env(unsigned cmd,void* value){
+#if !defined(HOST) || defined(VK_TEST)
+ if(arena_vk::enabled){
+  if(cmd==RETRO_ENVIRONMENT_SET_HW_RENDER||cmd==RETRO_ENVIRONMENT_GET_PREFERRED_HW_RENDER||
+     cmd==RETRO_ENVIRONMENT_GET_HW_RENDER_INTERFACE||cmd==RETRO_ENVIRONMENT_SET_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE||
+     cmd==RETRO_ENVIRONMENT_GET_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE_SUPPORT)return arena_vk::env(cmd,value);
+ }
+#endif
     switch(cmd){
 #ifndef HOST
         case RETRO_ENVIRONMENT_GET_PREFERRED_HW_RENDER:
@@ -50,6 +60,8 @@ bool env(unsigned cmd,void* value){
         case RETRO_ENVIRONMENT_GET_VARIABLE:{
             auto v=(retro_variable*)value;
             v->value=preset(v->key);
+            if(!strcmp(v->key,"ppsspp_backend"))v->value=profile&4096?"vulkan":"none";
+            if(!strcmp(v->key,"ppsspp_software_rendering"))v->value=profile&4096?"disabled":"enabled";
             if(!strcmp(v->key,"dolphin_cpu_core"))v->value=profile&256?"5":"4";
             if(!strcmp(v->key,"dolphin_call_back_audio_method"))v->value=profile&512?"0":"1";
             if(!strcmp(v->key,"dolphin_wiimote_default_device")&&(profile&192))v->value=profile&128?"nunchuk":"classic";
@@ -73,6 +85,15 @@ bool env(unsigned cmd,void* value){
     }
 }
 void video(const void* data,unsigned width,unsigned height,size_t pitch){
+#if !defined(HOST) || defined(VK_TEST)
+    if(arena_vk::enabled){
+        if(data==RETRO_HW_FRAME_BUFFER_VALID){
+            if(!arena_vk::present(width,height))arena_vk::error=true;
+            w=width;h=height;
+        }
+        return;
+    }
+#endif
 #ifndef HOST
     if(data==RETRO_HW_FRAME_BUFFER_VALID&&gpu::active&&width<=1024&&height<=768){
         w=width;h=height;
@@ -126,10 +147,16 @@ void render(){
     n=out;
 }
 void shutdownCore(){
+#if !defined(HOST) || defined(VK_TEST)
+ if(arena_vk::enabled)arena_vk::stop();
+#endif
 #ifndef HOST
     gpu::stop();
 #endif
     if(running){unload_game();deinit();running=false;}
+#if !defined(HOST) || defined(VK_TEST)
+ if(arena_vk::enabled)arena_vk::release();
+#endif
     if(handle){dlclose(handle);handle=nullptr;}
     if(!path.empty())std::remove(path.c_str());
     path.clear();bytes.clear();
@@ -189,7 +216,7 @@ bool boot(const char* lib,const char* ext,const char* file=nullptr){
 #include <jni.h>
 #define API(type,name) extern "C" JNIEXPORT type JNICALL Java_com_markys_arena_Multi_##name
 API(void,configure)(JNIEnv*,jclass,jint flags){profile=flags;}
-API(jboolean,attach)(JNIEnv* e,jclass,jobject view){return gpu::attach(e,view);}
+API(jboolean,attach)(JNIEnv* e,jclass,jobject view){if(!arena_vk::enabled)return gpu::attach(e,view);auto window=ANativeWindow_fromSurface(e,view);if(!window)return false;bool ok=arena_vk::rebind(window);ANativeWindow_release(window);return ok;}
 API(jboolean,snapshot)(JNIEnv* e,jclass,jintArray rgb){
  if(!gpu::active||!w||!h||w*h>e->GetArrayLength(rgb))return false;
  gpu::read(pixels,w,h);e->SetIntArrayRegion(rgb,0,w*h,pixels);return true;
@@ -198,16 +225,17 @@ API(jboolean,state)(JNIEnv* e,jclass,jstring name,jboolean write){
     auto raw=e->GetStringUTFChars(name,nullptr);if(!raw)return false;
     bool ok=diskState(raw,write);e->ReleaseStringUTFChars(name,raw);return ok;
 }
-API(jint,disc)(JNIEnv* e,jclass,jint id,jstring filename,jstring dir,jboolean europe){
+API(jint,disc)(JNIEnv* e,jclass,jint id,jstring filename,jstring dir,jboolean europe,jobject view){
     europeanMvs=id==11&&europe;
     const char* library=(id==3||id==4)?"libmarkys_dolphin.so":id==7?"libmarkys_play.so":id==6?"libmarkys_psp.so":id==5?"libmarkys_psx.so":id==2?"libmarkys_n64.so":id==11?"libmarkys_neo.so":nullptr;
     if(!library)return 0;
     auto base=e->GetStringUTFChars(dir,nullptr);if(!base)return 0;
     root=base;e->ReleaseStringUTFChars(dir,base);
     auto file=e->GetStringUTFChars(filename,nullptr);if(!file)return 0;
+    arena_vk::enabled=(profile&4096)&&(id==3||id==4||id==6);
     bool ok=boot(library,"disc",file);
     e->ReleaseStringUTFChars(filename,file);
-    if(ok&&(id==3||id==4||id==7))ok=gpu::start(id==7);
+    if(ok&&arena_vk::enabled){auto window=view?ANativeWindow_fromSurface(e,view):nullptr;ok=window&&arena_vk::start(window,id==6);if(window)ANativeWindow_release(window);}else if(ok&&(id==3||id==4||id==7))ok=gpu::start(id==7);
     if(!ok){shutdownCore();return 0;}
     retro_system_av_info av{};get_system_av_info(&av);
     int rate=std::lround(av.timing.sample_rate),fps=std::lround(av.timing.fps*100);
@@ -237,6 +265,11 @@ API(jint,frame)(JNIEnv* e,jclass,jint buttons,jintArray rgb,jshortArray pcm,jint
     gpu::smooth=filter;sent=failed=false;
     if(!running)return 0;
     keys=buttons;render();
+    if(arena_vk::enabled){
+        jint result[]={(int)w,(int)h,arena_vk::error.load()?-1:(arena_vk::delivered.exchange(false)?1:0)};
+        e->SetIntArrayRegion(dims,0,3,result);if(n>e->GetArrayLength(pcm))return 0;
+        e->SetShortArrayRegion(pcm,0,n,sound);return n;
+    }
     if(w*h>e->GetArrayLength(rgb)||n>e->GetArrayLength(pcm))return 0;
     jint size[]={(int)w,(int)h,failed?-1:sent?1:0};e->SetIntArrayRegion(dims,0,3,size);
     if(!gpu::output)e->SetIntArrayRegion(rgb,0,w*h,pixels);e->SetShortArrayRegion(pcm,0,n,sound);return n;

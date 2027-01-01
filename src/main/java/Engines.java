@@ -11,14 +11,15 @@ final class Engines {
   return new String[0];
  }
  static String name(int id){return id==7?"NetherSX2 / AetherSX2":id==6?"PPSSPP":"Dolphin";}
+ static String active(Main m,int i){return Performance.vulkan(m.prefs,i)?name(i)+" · Vulkan":internal(i);}
  static String internal(int id){return id==7?"Play! · OpenGL ES · HLE":id==6?"PPSSPP · Software":"Dolphin · OpenGL ES";}
  static String selected(Main m,int i){return m.prefs.getString("engine."+i,"");}
  static String label(Main m,int i){
-  String p=selected(m,i);return p.isEmpty()?internal(i):name(i)+(p.endsWith("gold")?" Gold":"")+" ↗";
+  String p=selected(m,i);return p.isEmpty()?active(m,i):name(i)+(p.endsWith("gold")?" Gold":"")+" ↗";
  }
  static void options(Main m,int i){
   ArrayList<String> labels=new ArrayList<>(),ids=new ArrayList<>();
-  labels.add(Lang.t("Interno")+" · "+internal(i));ids.add("");
+  labels.add(Lang.t("Interno")+" · "+active(m,i));ids.add("");
   for(String p:packages(i)){
    Intent launcher=m.getPackageManager().getLaunchIntentForPackage(p);
    String title=name(i)+(p.endsWith("gold")?" Gold":"");

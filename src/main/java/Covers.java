@@ -12,7 +12,7 @@ final class Covers {
  static byte[] get(String url,int limit)throws IOException{
   HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
   c.setInstanceFollowRedirects(false);c.setConnectTimeout(6000);c.setReadTimeout(10000);
-  c.setRequestProperty("User-Agent","MarkysArenaLab/1.0.4");
+  c.setRequestProperty("User-Agent","MarkysArenaLab/1.0.5");
   try{
    if(c.getResponseCode()!=200||c.getContentLength()>limit)throw new IOException();
    try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){

@@ -5,7 +5,7 @@ final class Multi {
     static native boolean attach(Object surface);
     static native boolean snapshot(int[] rgb);
     static native boolean state(String path,boolean write);
-    static native int disc(int id,String path,String folder,boolean europe);
+    static native int disc(int id,String path,String folder,boolean europe,Object surface);
     static native int open(int id,byte[] rom,String dir);
     static native int frame(int mask,int[] rgb,short[] sound,int[] size,boolean filter,int analog);
     static native boolean startAudio(int rate,int ms);

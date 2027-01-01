@@ -1,10 +1,16 @@
-# MARKYS Arena Lab 1.0.4
+# MARKYS Arena Lab 1.0.5
+
+## Vulkan experimental
+
+Em GameCube, Wii ou PSP, selecione Motor interno e entre em Gráficos. A escolha é individual e vale na próxima abertura. Em caso de falha de inicialização, reabra com o padrão. PSP usa software por padrão e Dolphin usa OpenGL ES. PS2 continua em OpenGL ES 3.2. Os núcleos internos são libretro, sem reaproveitar APKs externos.
+
+Testes Linux com Vulkan headless, NDK r27c em ANDROID_NDK_HOME e núcleos x86_64. Execute bash native/test-vulkan.sh CAMINHO_PPSSPP e bash native/test-dolphin-vulkan.sh CAMINHO_DOLPHIN. Os programas sintéticos testam inicialização e apresentação, sem medir desempenho de jogos ou validar drivers Android.
 
 Aplicativo Android ARM64 de testes. O seletor PT, EN ou ES aparece no cabeçalho. A tradução cobre a navegação, os principais ajustes e parte dos jogos. Algumas mensagens técnicas e textos de partidas seguem em português.
 
 Em Consoles, escolha a plataforma e use Carregar jogo para alternar entre grade, lista e carrossel. A preferência vale por plataforma. O catálogo agrupa nomes de arquivo iguais dentro da mesma plataforma, ignorando capitalização. Não compara o conteúdo dos discos. As imagens locais da pasta capas têm preferência sobre as baixadas.
 
-A saída direta por GPU também está habilitada no Play! para PS2, com opção de cópia pela CPU. O modo interno usa OpenGL ES e HLE sem arquivo de BIOS para PS2, Dolphin libretro para GameCube e Wii e PPSSPP libretro em software para PSP. O menu de pausa interno abre à direita.
+A saída direta por GPU também está habilitada no Play! para PS2, com opção de cópia pela CPU. O modo interno usa OpenGL ES e HLE sem arquivo de BIOS para PS2, Dolphin libretro para GameCube e Wii e PPSSPP libretro em software ou Vulkan para PSP. O menu de pausa interno abre à direita.
 
 Motor permite selecionar um aplicativo instalado compatível. A Arena envia uma URI de leitura para o jogo escolhido. Abertura direta depende da versão do aplicativo e de suas permissões de arquivos. A opção de configuração abre o aplicativo externo, que gerencia seus próprios controles, BIOS, drivers, gráficos e saves. O registro de jogo recente externo indica que o Android aceitou o pedido de abertura. Não há Vulkan integrado. Não há aplicativos de terceiros, BIOS, jogos comerciais ou chaves de assinatura no repositório.
 
@@ -49,7 +55,7 @@ Atualização de teste ARM64. O APK usa o mesmo pacote e certificado de laborat�
 
 - Consoles → escolha a plataforma → Configurações. O modo USB / Bluetooth usa os controles reconhecidos pelo Android. Para voltar ao menu em tela cheia, toque na imagem ou use Voltar. Salvar e Carregar estão no Menu.
 - Uma pasta própria por console. Escolha a pasta que contém seus jogos, não a pasta pai de várias plataformas. Na abertura, a Arena verifica os diretórios vinculados e suas subpastas em segundo plano. Atualizar pasta repete a busca. Arquivos de uma pasta vinculada voltam na próxima busca caso sejam removidos apenas da lista. Jogos avulsos permanecem na coleção. Nenhum arquivo de jogo é apagado.
-- Vídeo nítido por padrão. CRT e LCD são máscaras de tela. GameCube e Wii oferecem OpenGL ES, processamento JIT ou interpretador com cache e quatro modos de compilação de shaders. Mudar a CPU significa mudar o método de emulação. Os outros núcleos usam seus perfis integrados.
+- Vídeo nítido por padrão. CRT e LCD são máscaras de tela. GameCube e Wii oferecem OpenGL ES ou Vulkan, processamento JIT ou interpretador com cache e quatro modos de compilação de shaders. Mudar a CPU significa mudar o método de emulação. Os outros núcleos usam seus perfis integrados.
 - Áudio via AudioTrack ou AAudio compartilhado, com retorno ao AudioTrack em caso de erro. Para comparar no G54, reproduza o mesmo trecho por um minuto com o medidor ativo, mantendo a reserva de 110 ms. Compare velocidade, cortes e atraso de som. Teste 160 ms se persistirem cortes. Reinicie a partida depois de mudar o motor.
 - Wii usa Classic por padrão. Na ficha do jogo, o seletor permite gravar Nunchuk por arquivo. Os comandos de agitar não simulam todos os sensores, o ponteiro e os acessórios do console.
 - Novos controles, faixa de sistema independente, eixo esquerdo proporcional e ajustes visuais nos clássicos. As capas foram preservadas.
@@ -60,7 +66,7 @@ Atualização de teste ARM64. O APK usa o mesmo pacote e certificado de laborat�
 ## Versão 0.9.9 • Arena Lab
 Atualização da 0.9.8 Lab com o mesmo identificador e certificado de teste. Para GameCube e Wii, abra Consoles → plataforma → Configurações do console → Vídeo e áudio. O mesmo painel está disponível em Pausar. Reabra a partida depois de aplicar mudanças. Os ajustes são por console.
 
-A saída direta faz a apresentação por OpenGL ES com eglSwapBuffers e usa a leitura de pixels para capturas. A opção Compatibilidade mantém a cópia anterior pela CPU. Vulkan não foi implementado. Perfil inicial em 1×, JIT ARM64, Fastmem, CPU em dois núcleos, DSP HLE, reserva de áudio de 110 ms. Shaders assíncronos são opcionais e podem omitir efeitos enquanto compilam. A velocidade compara ciclos executados à taxa do núcleo. O indicador de áudio é a contagem acumulada de esvaziamentos informada pelo AudioTrack. No modo de cópia o contador de quadros pode incluir imagens repetidas.
+A saída direta em OpenGL faz a apresentação por OpenGL ES com eglSwapBuffers e usa a leitura de pixels para capturas. A opção Compatibilidade mantém a cópia anterior pela CPU. Vulkan não foi implementado. Perfil inicial em 1×, JIT ARM64, Fastmem, CPU em dois núcleos, DSP HLE, reserva de áudio de 110 ms. Shaders assíncronos são opcionais e podem omitir efeitos enquanto compilam. A velocidade compara ciclos executados à taxa do núcleo. O indicador de áudio é a contagem acumulada de esvaziamentos informada pelo AudioTrack. No modo de cópia o contador de quadros pode incluir imagens repetidas.
 
 Foram adaptados para uso local cinco componentes da página https://arena-games.markysconvites.com/ (index-ahv4uyAf.js e index-BiZKA7Ur.css) em src/main/assets/classics. Snake, Xadrez, Damas contra CPU, Dominó e Sinuca abrem em WebView sem rede. Sem login ou sincronização com a página. Damas local para dois continua nativo. Os demais títulos usam a interface Android. As telas web foram testadas offline em Chromium nos tamanhos 390×780 e 812×375, incluindo a saída de jogo. A apresentação direta foi testada em EGL Mesa com superfícies de teste. Não há validação física do Moto G54 nem garantia de paridade com o Dolphin instalado.
 
@@ -199,7 +205,7 @@ Abra Consoles → Perfis de emulação. Cada motor interno recebe opções na ab
 | NES | [Nestopia](https://docs.libretro.com/library/nestopia/) com frequência em centésimos de Hz, filtro de áudio e imagem sem simulação NTSC. |
 | N64 | ParaLLEl com Angrylion e cxd4. Duas threads de vídeo com quatro ou mais CPUs disponíveis, processamento síncrono abaixo disso. Configuração conservadora de compatibilidade por software. |
 | PS1 | [PCSX ReARMed](https://docs.libretro.com/library/pcsx_rearmed/) com GPU em modo automático para threads, resolução original, som gaussiano e sem salto de quadros. |
-| PSP | [PPSSPP](https://www.ppsspp.org/docs/settings/graphics/) interno por software e escala original. No externo, experimentar Vulkan em 1×. |
+| PSP | [PPSSPP](https://www.ppsspp.org/docs/settings/graphics/) interno por software ou Vulkan em escala original. No externo, experimentar Vulkan em 1×. |
 | Mega Drive | ClownMDEmu com leitura do campo de região em 0x1F0. Prioridade EUA, Europa e Japão. Cabeçalho desconhecido usa NTSC internacional. Filtro passa-baixas ligado. |
 | Master System | [Gearsystem](https://docs.libretro.com/library/gearsystem/) com detecção de região, mapper, frequência e FM. |
 | Atari 2600 | Stella 2014 em 24 bits, filtro de áudio a 60% e sem mesclar quadros. |

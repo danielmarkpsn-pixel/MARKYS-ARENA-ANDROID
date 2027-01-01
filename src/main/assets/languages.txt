@@ -187,3 +187,7 @@ Zona neutra do manche|Stick dead zone|Zona muerta de la palanca
 Capturar tela   •   PNG|Screenshot   •   PNG|Captura   •   PNG
 Você venceu|You won|Ganaste
 CPU venceu|CPU won|Ganó la CPU
+
+MOTOR GRÁFICO|GRAPHICS BACKEND|MOTOR GRÁFICO
+Vulkan  •  experimental|Vulkan  •  experimental|Vulkan  •  experimental
+Vulkan usa saída direta na GPU. A alteração vale na próxima partida interna.|Vulkan uses direct GPU output. Changes apply to the next internal session.|Vulkan usa salida directa de GPU. El cambio se aplica a la próxima partida interna.

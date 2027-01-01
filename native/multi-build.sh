@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 ndk=${ANDROID_NDK_HOME:?}
 tc=$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26
 out=$PWD/../src/main/jniLibs/arm64-v8a
-"$tc-clang++" -O2 -std=c++17 -static-libstdc++ -I. -shared -fPIC multi.cpp -Wl,-z,max-page-size=16384,--no-undefined -ldl -laaudio -landroid -lEGL -lGLESv3 -o "$out/libarena_multi.so"
+"$tc-clang++" -O2 -std=c++17 -static-libstdc++ -I. -shared -fPIC multi.cpp -Wl,-z,max-page-size=16384,--no-undefined -ldl -laaudio -landroid -lvulkan -lEGL -lGLESv3 -o "$out/libarena_multi.so"
 if [ "${1:-}" = bridge ];then exit 0;fi
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT

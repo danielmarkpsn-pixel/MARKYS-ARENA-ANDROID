@@ -24,6 +24,13 @@ public class Nes extends Activity {
     volatile int touches,buttons,physical,axesMask;
     final ConcurrentLinkedQueue<Integer> requests=new ConcurrentLinkedQueue<>();
     int id;boolean multi;
+    boolean vulkan;
+    int vkGeneration;
+    void fallback(){
+        prefs.edit().remove("vk."+id).remove("vk.pending."+id).commit();
+        note("Falha no Vulkan. Reabra o jogo com o motor padrão.");
+        runOnUiThread(this::finish);
+    }
     SurfaceView screen;
     Pad pad;
     Deck stage;
@@ -167,7 +174,7 @@ public class Nes extends Activity {
         header.addView(title);panel.addView(header);
         TextView game=caption(getIntent().getStringExtra("name"),14,Main.SOFT);
         game.setMaxLines(2);game.setEllipsize(android.text.TextUtils.TruncateAt.END);panel.addView(game);
-        panel.addView(caption((id==6?"16∶9":"4∶3")+"    •    "+(Identity.gpu(id)?"OpenGL ES":"Imagem original")+"    •    Estéreo",13,ink));
+        panel.addView(caption((id==6?"16∶9":"4∶3")+"    •    "+(vulkan?"Vulkan":Identity.gpu(id)?"OpenGL ES":"Imagem original")+"    •    Estéreo",13,ink));
         TextView level=caption("Volume   "+volume+"%",15,Main.WHITE);panel.addView(level);
         SeekBar slider=new SeekBar(this);slider.setMax(100);slider.setProgress(volume);
         android.content.res.ColorStateList accent=android.content.res.ColorStateList.valueOf(ink);
@@ -335,7 +342,13 @@ public class Nes extends Activity {
         state=new AtomicFile(new File(getFilesDir(),tag+".state"));
         if(done)return 0;
         progress("Iniciando "+Identity.title[id]);
-        return Multi.disc(id,staged.getAbsolutePath(),folder.getAbsolutePath(),europe);
+        if(vulkan){
+            for(int k=0;k<100&&!done&&!screen.getHolder().getSurface().isValid();k++)Thread.sleep(20);
+            if(done)return 0;
+            vkGeneration=generation;
+            prefs.edit().putBoolean("vk.pending."+id,true).commit();
+        }
+        return Multi.disc(id,staged.getAbsolutePath(),folder.getAbsolutePath(),europe,vulkan?screen.getHolder().getSurface():null);
     }
     volatile int generation;
     volatile String stats="";
@@ -392,10 +405,16 @@ public class Nes extends Activity {
         AudioTrack sound=null;boolean live=false;int drops=0;
         try{
             System.loadLibrary(multi?"arena_multi":"arena_nes");
-            if(multi)Multi.configure(Performance.flags(prefs,id)|(id==4?(nc?128:64):0));
-            boolean direct=Performance.direct(prefs,id),meter=prefs.getBoolean("meter."+id,Performance.gc(id));
+            if(prefs.getBoolean("vk.pending."+id,false)){
+                prefs.edit().remove("vk."+id).remove("vk.pending."+id).commit();
+                note("Vulkan interrompido. Motor padrão restaurado.");
+            }
+            vulkan=multi&&Performance.vulkan(prefs,id);
+            if(multi)Multi.configure(Performance.flags(prefs,id)|(vulkan?4096:0)|(id==4?(nc?128:64):0));
+            boolean direct=vulkan||Performance.direct(prefs,id),meter=prefs.getBoolean("meter."+id,Performance.gc(id));
             int bound=-1,frames=0,shown=0;long start=0;
             int timing=(Identity.gpu(id)||id==2||id==5||id==6||id==11)?mount():multi?Multi.open(id,read(),getCacheDir().getAbsolutePath()):open(read(),getFilesDir().getAbsolutePath());
+            if(vulkan){bound=vkGeneration;if(timing==0){if(!done)fallback();return;}}
             if(timing==0&&Identity.gpu(id)){note("Motor experimental indisponível. Confira o disco e o suporte OpenGL ES.");runOnUiThread(this::finish);return;}
             if(timing==0)throw new IOException();
             ready=true;runOnUiThread(()->{loading.setText(Lang.t("Iniciando…"));loading.setVisibility(meter&&!full?View.VISIBLE:View.GONE);});
@@ -417,6 +436,17 @@ public class Nes extends Activity {
                     if(cmd==4){
                         if(src.isEmpty()){note("Aguarde o primeiro quadro.");continue;}
                         try{
+                            if(vulkan){
+                                Bitmap copy=Bitmap.createBitmap(screen.getWidth(),screen.getHeight(),Bitmap.Config.ARGB_8888);
+                                android.view.PixelCopy.request(screen,copy,status->new Thread(()->{
+                                    try{
+                                        if(status!=android.view.PixelCopy.SUCCESS)throw new Exception();
+                                        Folders.output(this,prefs,null,copy,getIntent().getStringExtra("name"));
+                                        note("Captura salva em snaps");
+                                    }catch(Exception ex){note("Captura indisponível");}finally{copy.recycle();}
+                                }).start(),new android.os.Handler(getMainLooper()));
+                                continue;
+                            }
                             if(direct){
                                 if(!Multi.snapshot(rgb)){note("Captura indisponível");continue;}
                                 image.setPixels(rgb,0,src.width(),0,0,src.width(),src.height());
@@ -442,12 +472,14 @@ public class Nes extends Activity {
                     int current=generation;
                     if(!Multi.attach(holder.getSurface())){
                         if(!holder.getSurface().isValid()||current!=generation)continue;
+                        if(vulkan){fallback();return;}
                         direct=false;note("Usando modo de compatibilidade.");
                     }else bound=current;
                 }
                 int info=multi?Multi.frame(aux|touches|buttons|physical|axesMask,rgb,pcm,size,false,thumb!=0?thumb:external):frame(aux|touches|buttons|physical|axesMask,rgb,pcm);
                 int w=multi?size[0]:info>>>20,h=multi?size[1]:(info>>12)&255,n=multi?info:info&4095;
-                if(Identity.gpu(id)&&(w==0||h==0)&&++emptyFrames>900){note("Sem imagem. Tente outro formato de disco.");runOnUiThread(this::finish);return;}
+                if(vulkan&&!registered&&size[2]==0&&++emptyFrames>900){fallback();return;}
+                if(!vulkan&&Identity.gpu(id)&&(w==0||h==0)&&++emptyFrames>900){note("Sem imagem. Tente outro formato de disco.");runOnUiThread(this::finish);return;}
                 if(n>0&&useAA&&!paused){
                     if(!live)live=Multi.startAudio(rate,Performance.latency(prefs,id));
                     if(!live||(drops=Multi.writeAudio(pcm,n,volume))<0){
@@ -468,6 +500,7 @@ public class Nes extends Activity {
                 }
                 if(direct&&size[2]<0){
                     if(bound!=generation||!holder.getSurface().isValid()){bound=-1;continue;}
+                    if(vulkan){fallback();return;}
                     note("Falha de vídeo. Selecione Compatibilidade no perfil.");runOnUiThread(this::finish);return;
                 }
                 if(direct&&size[2]==1)src.set(0,0,w,h);
@@ -482,12 +515,13 @@ public class Nes extends Activity {
                 }
                 long now=System.nanoTime();
                 if(start==0)start=now;
+                if(vulkan&&!registered&&size[2]==1)prefs.edit().remove("vk.pending."+id).apply();
                 if(!registered&&(direct?size[2]==1:w>0&&h>0)){
                     registered=true;prefs.edit().putString("recent."+id,getIntent().getDataString()).apply();
                 }
                 frames++;if(direct?size[2]==1:w>0)shown++;
                 if(now-start>=1000000000L){
-                    stats=(direct?"GPU  •  ":"")+Math.round(shown*1e9/(now-start))+" fps  ·  "+Math.round(100.0*frames*period/(now-start))+"%  ·  "+(useAA?"AAudio · "+drops+" cortes":sound==null?"sem som":sound.getUnderrunCount()+" falhas de áudio");
+                    stats=(vulkan?"Vulkan  •  ":direct?"GPU  •  ":"")+Math.round(shown*1e9/(now-start))+" fps  ·  "+Math.round(100.0*frames*period/(now-start))+"%  ·  "+(useAA?"AAudio · "+drops+" cortes":sound==null?"sem som":sound.getUnderrunCount()+" falhas de áudio");
                     if(meter)progress(stats);
                     start=now;frames=shown=0;
                 }
@@ -498,6 +532,7 @@ public class Nes extends Activity {
             note(e instanceof UnsatisfiedLinkError?"Motor indisponível. Verifique o suporte ARM64.":"Confira o formato do jogo e o espaço livre no aparelho.");
             runOnUiThread(this::finish);
         }finally{
+            if(vulkan)prefs.edit().remove("vk.pending."+id).apply();
             if(live)Multi.endAudio();if(ready){if(multi)Multi.close();else close();}
             if(staged!=null)staged.delete();if(sound!=null)sound.release();
         }

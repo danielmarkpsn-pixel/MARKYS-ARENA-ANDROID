@@ -7,6 +7,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 
 final class Performance {
+ static boolean vulkan(SharedPreferences p,int i){return (gc(i)||i==6)&&p.getBoolean("vk."+i,false);}
  static boolean gc(int id){return id==3||id==4;}
  static int latency(SharedPreferences p,int i){return p.getInt("latency."+i,gc(i)?110:60);}
  static int flags(SharedPreferences p,int i){return p.getInt("gpu.flags."+i,21);}
@@ -114,6 +115,10 @@ final class Performance {
   if(i==4)label("Escolha Classic ou Nunchuk ao abrir cada jogo.",14,ink);
   module("Gráficos",gc(i)?"Filtros, renderização e shaders":"Filtros de tela");
   LinearLayout graphics=rows;
+  boolean available=(gc(i)||i==6)&&a.getPackageManager().hasSystemFeature("android.hardware.vulkan.version");
+  if(available)title("MOTOR GRÁFICO");
+  RadioGroup renderer=available?options(new String[]{i==6?"Software":"OpenGL ES","Vulkan  •  experimental"},vulkan(prefs,i)?1:0):null;
+  if(available)label("Vulkan usa saída direta na GPU. A alteração vale na próxima partida interna.",13,Main.SOFT);
   title("VÍDEO   /   FILTRO DE TELA");
   RadioGroup fx=options(new String[]{"Nítido  •  sem suavização","CRT  •  linhas horizontais","LCD  •  grade fina"},prefs.getInt("fx."+i,0));
   rows=sheets.get("Interface");
@@ -127,9 +132,15 @@ final class Performance {
   module("Áudio","Volume, motor de saída e latência");
   LinearLayout audio=rows;rows=graphics;
   if(Identity.gpu(i)){
+   int begin=rows.getChildCount();
    title("OPENGL ES   •   RESOLUÇÃO NATIVA");
    output=options(new String[]{"Direto na GPU","Compatibilidade • cópia pela CPU"},direct(prefs,i)?0:1);
    label("Se a imagem ficar preta ou invertida, use Compatibilidade.",13,Main.SOFT);
+   if(available){
+    int end=graphics.getChildCount();
+    Runnable refresh=()->{for(int k=begin;k<end;k++)graphics.getChildAt(k).setVisibility(option(renderer)==1?8:0);};
+    renderer.setOnCheckedChangeListener((group,checked)->refresh.run());refresh.run();
+   }
   }
   if(gc(i)){
    int mask=flags(prefs,i);
@@ -167,6 +178,7 @@ final class Performance {
   scroll=new ScrollView(a);open(sheets.getOrDefault(start,home));
   dialog=new AlertDialog.Builder(a).setView(scroll).setPositiveButton(Lang.t("Aplicar"),(d,w)->{
    SharedPreferences.Editor edit=prefs.edit().putInt("latency."+i,values[option(buffer)]).putBoolean("meter."+i,meter.isChecked());
+   edit.putBoolean("vk."+i,available&&option(renderer)==1);
    edit.putBoolean("mark."+i,logo.isChecked());
    if(sync==null)edit.putInt("volume."+i,volume.getProgress());
    edit.putInt("fx."+i,option(fx)).putBoolean("aa."+i,option(engine)==1).putBoolean("pad."+i,option(input)==0);
@@ -177,7 +189,7 @@ final class Performance {
     edit.putInt("gpu.flags."+i,bits);
    }
    if(sync!=null)sync.setChecked(option(input)==0);edit.apply();
-  }).setNeutralButton(Lang.t("Padrão"),(d,w)->prefs.edit().remove("mark."+i).remove("aa."+i).remove("fx."+i).remove("pad."+i).remove("direct."+i).remove("gpu.flags."+i).remove("latency."+i).remove("meter."+i).apply()).setNegativeButton(Lang.t("Cancelar"),null).create();
+  }).setNeutralButton(Lang.t("Padrão"),(d,w)->prefs.edit().remove("vk."+i).remove("mark."+i).remove("aa."+i).remove("fx."+i).remove("pad."+i).remove("direct."+i).remove("gpu.flags."+i).remove("latency."+i).remove("meter."+i).apply()).setNegativeButton(Lang.t("Cancelar"),null).create();
   dialog.setOnKeyListener((d,key,event)->{
    if(key!=KeyEvent.KEYCODE_BACK||body==home)return false;
    if(event.getAction()==KeyEvent.ACTION_UP)open(home);

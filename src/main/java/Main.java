@@ -379,7 +379,7 @@ public class Main extends Activity {
    add(label("Arcade, portátil e 3D",19,WHITE));
    systemRow(5,4);systemRow(2,5);systemRow(11,7);systemRow(6,6);
    add(label("Arena 3D",19,WHITE));
-   add(label("Experimental   •   Requer OpenGL ES",13,SOFT));
+   add(label("Experimental   •   OpenGL ES  /  Vulkan",13,SOFT));
    systemRow(3,9);systemRow(4,10);systemRow(7,11);
    card("Créditos e licenças","Componentes de código aberto",v->credits());
   }else{
@@ -441,8 +441,8 @@ public class Main extends Activity {
   "Região automática · Super FX a 100% · Sem corte de bordas.",
   "Região automática · Limite original de sprites · Redução de estalos DMC.",
   "Renderização por software · Até duas linhas de execução para vídeo.",
-  "Experimental · OpenGL ES 3.0 ou superior · Controle analógico ou direcional.",
-  "Experimental · OpenGL ES 3.0 ou superior · Sem apontador ou movimentos.",
+  "Experimental · OpenGL ES 3.0 ou Vulkan · Controle analógico ou direcional.",
+  "Experimental · OpenGL ES 3.0 ou Vulkan · Sem apontador ou movimentos.",
   "Região e BIOS automáticas · Dithering ativo · Áudio gaussiano · Sem pular quadros.",
   "Experimental · Resolução original · Proporção 16∶9 · Sem pular quadros.",
   "Experimental · OpenGL ES 3.2 · Suporte a discos ISO e CHD.",
