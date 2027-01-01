@@ -1,0 +1,13 @@
+*.apk
+*.aab
+*.idsig
+*.jks
+*.keystore
+local.properties
+.gradle/
+build/
+.env*
+*.iso
+*.bios
+*.rom
+*.bin
