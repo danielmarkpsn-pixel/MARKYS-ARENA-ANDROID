@@ -1,3 +1,12 @@
+Componente: ParaLLEl N64 (núcleo libretro de Nintendo 64; texto de licenças do Mupen64Plus-Core)
+Licença: GNU General Public License v2 (GPLv2)
+Component: ParaLLEl N64 (núcleo libretro de Nintendo 64; texto de licenças do Mupen64Plus-Core)
+License: GNU General Public License v2 (GPLv2)
+Componente: ParaLLEl N64 (núcleo libretro de Nintendo 64; texto de licenças do Mupen64Plus-Core)
+Licencia: GNU General Public License v2 (GPLv2)
+O texto da licença segue abaixo, sem alterações. / The license text follows below, unmodified. / El texto de la licencia sigue abajo, sin cambios.
+----------------------------------------------------------------
+
 Mupen64Plus-Core LICENSES
 -------------------------
 

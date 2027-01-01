@@ -1,3 +1,12 @@
+Componente: ClownMDEmu (núcleo libretro de Mega Drive)
+Licença: GNU Affero General Public License v3 (AGPLv3)
+Component: ClownMDEmu (núcleo libretro de Mega Drive)
+License: GNU Affero General Public License v3 (AGPLv3)
+Componente: ClownMDEmu (núcleo libretro de Mega Drive)
+Licencia: GNU Affero General Public License v3 (AGPLv3)
+O texto da licença segue abaixo, sem alterações. / The license text follows below, unmodified. / El texto de la licencia sigue abajo, sin cambios.
+----------------------------------------------------------------
+
                     GNU AFFERO GENERAL PUBLIC LICENSE
                        Version 3, 19 November 2007
 

@@ -1,3 +1,12 @@
+Componente: Nestopia (núcleo libretro de NES)
+Licença: GNU General Public License v2 (GPLv2)
+Component: Nestopia (núcleo libretro de NES)
+License: GNU General Public License v2 (GPLv2)
+Componente: Nestopia (núcleo libretro de NES)
+Licencia: GNU General Public License v2 (GPLv2)
+O texto da licença segue abaixo, sem alterações. / The license text follows below, unmodified. / El texto de la licencia sigue abajo, sin cambios.
+----------------------------------------------------------------
+
 		    GNU GENERAL PUBLIC LICENSE
 		       Version 2, June 1991
 

@@ -1,3 +1,12 @@
+Componente: Stella 2014 (núcleo libretro de Atari 2600)
+Licença: GNU General Public License v2 (GPLv2)
+Component: Stella 2014 (núcleo libretro de Atari 2600)
+License: GNU General Public License v2 (GPLv2)
+Componente: Stella 2014 (núcleo libretro de Atari 2600)
+Licencia: GNU General Public License v2 (GPLv2)
+O texto da licença segue abaixo, sem alterações. / The license text follows below, unmodified. / El texto de la licencia sigue abajo, sin cambios.
+----------------------------------------------------------------
+
 The GNU General Public License, Version 2, June 1991 (GPLv2)
 ============================================================
 

@@ -1,3 +1,12 @@
+Componente: Geolith (núcleo libretro de Neo Geo)
+Licença: BSD de 3 cláusulas (BSD-3-Clause)
+Component: Geolith (núcleo libretro de Neo Geo)
+License: BSD de 3 cláusulas (BSD-3-Clause)
+Componente: Geolith (núcleo libretro de Neo Geo)
+Licencia: BSD de 3 cláusulas (BSD-3-Clause)
+O texto da licença segue abaixo, sem alterações. / The license text follows below, unmodified. / El texto de la licencia sigue abajo, sin cambios.
+----------------------------------------------------------------
+
 Copyright (c) 2022-2024 Rupert Carmichael
 All rights reserved.
 

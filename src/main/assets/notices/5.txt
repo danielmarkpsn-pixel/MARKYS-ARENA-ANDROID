@@ -1,3 +1,12 @@
+Componente: PPSSPP (núcleo libretro de PSP; inclui o aviso BSD do PSPSDK no início)
+Licença: GNU General Public License v2 (GPLv2), com trechos sob aviso BSD do PSPSDK
+Component: PPSSPP (núcleo libretro de PSP; inclui o aviso BSD do PSPSDK no início)
+License: GNU General Public License v2 (GPLv2), com trechos sob aviso BSD do PSPSDK
+Componente: PPSSPP (núcleo libretro de PSP; inclui o aviso BSD do PSPSDK no início)
+Licencia: GNU General Public License v2 (GPLv2), com trechos sob aviso BSD do PSPSDK
+O texto da licença segue abaixo, sem alterações. / The license text follows below, unmodified. / El texto de la licencia sigue abajo, sin cambios.
+----------------------------------------------------------------
+
 PSPSDK BSD-compatible copyright notice (Some parts of the PSPSDK were used in this emulator (defines, constants, headers))
 
 Copyright (c) 2005  adresd

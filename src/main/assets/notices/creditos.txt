@@ -1,0 +1,79 @@
+Créditos e licenças / Credits and licenses / Créditos y licencias
+
+[Português]
+Os núcleos de emulação internos são componentes de código aberto da
+comunidade libretro (https://www.libretro.com/), usados pela API libretro:
+bsnes-mercury (SNES), Nestopia (NES), ParaLLEl N64 (Nintendo 64),
+Dolphin (GameCube e Wii), PCSX ReARMed (PlayStation), PPSSPP (PSP),
+Play! (PlayStation 2), ClownMDEmu (Mega Drive), Gearsystem (Master System),
+Stella 2014 (Atari 2600) e Geolith (Neo Geo). A licença de cada núcleo está
+no arquivo numerado correspondente desta pasta, com o nome do componente no
+topo e o texto da licença sem alterações.
+
+As capas de jogos buscadas online vêm do catálogo libretro-thumbnails
+(Named_Boxarts), servido por thumbnails.libretro.com e pelo repositório
+libretro-thumbnails no GitHub. As capas pertencem aos respectivos titulares;
+a Arena apenas consulta a imagem pelo título e a guarda no aparelho. Capas
+locais da pasta do usuário têm prioridade e nenhuma capa comercial acompanha
+o aplicativo.
+
+A fonte Oxanium é distribuída sob a SIL Open Font License 1.1; o texto está
+em Oxanium-OFL.txt, ao lado deste arquivo na pasta de recursos.
+
+As ilustrações, ícones e a identidade visual da interface são da MARKYS
+Arena. Os clássicos em WebView foram adaptados da página
+arena-games.markysconvites.com para uso local e offline. Nenhum jogo
+comercial, BIOS ou aplicativo de terceiros acompanha o aplicativo; os
+arquivos de jogo são sempre do próprio usuário.
+
+[English]
+The built-in emulation cores are open source components from the libretro
+community (https://www.libretro.com/), used through the libretro API:
+bsnes-mercury (SNES), Nestopia (NES), ParaLLEl N64 (Nintendo 64),
+Dolphin (GameCube and Wii), PCSX ReARMed (PlayStation), PPSSPP (PSP),
+Play! (PlayStation 2), ClownMDEmu (Mega Drive), Gearsystem (Master System),
+Stella 2014 (Atari 2600) and Geolith (Neo Geo). Each core's license is in the
+matching numbered file in this folder, with the component name at the top and
+the license text unmodified.
+
+Game covers fetched online come from the libretro-thumbnails catalog
+(Named_Boxarts), served by thumbnails.libretro.com and by the
+libretro-thumbnails repository on GitHub. Covers belong to their respective
+owners; the Arena only looks up the image by title and stores it on the
+device. Local covers in the user's folder take priority, and no commercial
+cover art ships with the app.
+
+The Oxanium typeface is distributed under the SIL Open Font License 1.1; the
+text is in Oxanium-OFL.txt, next to this file in the assets folder.
+
+The illustrations, icons and visual identity of the interface belong to
+MARKYS Arena. The WebView classics were adapted from
+arena-games.markysconvites.com for local, offline use. No commercial game,
+BIOS or third-party app ships with the app; game files always belong to the
+user.
+
+[Español]
+Los núcleos de emulación internos son componentes de código abierto de la
+comunidad libretro (https://www.libretro.com/), usados mediante la API
+libretro: bsnes-mercury (SNES), Nestopia (NES), ParaLLEl N64 (Nintendo 64),
+Dolphin (GameCube y Wii), PCSX ReARMed (PlayStation), PPSSPP (PSP),
+Play! (PlayStation 2), ClownMDEmu (Mega Drive), Gearsystem (Master System),
+Stella 2014 (Atari 2600) y Geolith (Neo Geo). La licencia de cada núcleo está
+en el archivo numerado correspondiente de esta carpeta, con el nombre del
+componente arriba y el texto de la licencia sin cambios.
+
+Las portadas de juegos buscadas en línea vienen del catálogo
+libretro-thumbnails (Named_Boxarts), servido por thumbnails.libretro.com y
+por el repositorio libretro-thumbnails en GitHub. Las portadas pertenecen a
+sus respectivos titulares; la Arena solo consulta la imagen por título y la
+guarda en el dispositivo. Las portadas locales de la carpeta del usuario
+tienen prioridad y ninguna portada comercial acompaña la aplicación.
+
+La fuente Oxanium se distribuye bajo la SIL Open Font License 1.1; el texto
+está en Oxanium-OFL.txt, junto a este archivo en la carpeta de recursos.
+
+Las ilustraciones, los iconos y la identidad visual de la interfaz son de
+MARKYS Arena. Los clásicos en WebView fueron adaptados de
+arena-games.markysconvites.com para uso local y sin conexión. Ningún juego
+comercial, BIOS o aplicación de terceros acompaña la aplicación; los
+archivos de juego son siempre del propio usuario.

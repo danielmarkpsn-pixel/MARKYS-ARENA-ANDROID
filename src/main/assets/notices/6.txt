@@ -1,3 +1,12 @@
+Componente: Play! (núcleo libretro de PlayStation 2)
+Licença: BSD de 2 cláusulas (BSD-2-Clause)
+Component: Play! (núcleo libretro de PlayStation 2)
+License: BSD de 2 cláusulas (BSD-2-Clause)
+Componente: Play! (núcleo libretro de PlayStation 2)
+Licencia: BSD de 2 cláusulas (BSD-2-Clause)
+O texto da licença segue abaixo, sem alterações. / The license text follows below, unmodified. / El texto de la licencia sigue abajo, sin cambios.
+----------------------------------------------------------------
+
 Copyright (c) 2006-2026, Jean-Philip Desjardins 
 All rights reserved. 
 
