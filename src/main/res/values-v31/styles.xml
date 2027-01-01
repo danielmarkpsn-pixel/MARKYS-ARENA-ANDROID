@@ -1,6 +1,8 @@
 <resources>
  <style name="ArenaLaunch" parent="ArenaBase">
+  <item name="android:windowBackground">@drawable/launch</item>
   <item name="android:windowSplashScreenBackground">@color/night</item>
   <item name="android:windowSplashScreenAnimatedIcon">@mipmap/arena</item>
+  <item name="android:windowSplashScreenIconBackgroundColor">@color/night</item>
  </style>
 </resources>
