@@ -12,9 +12,9 @@ Minhas coleções|My collections|Mis colecciones
 Último jogado|Last played|Último juego
 Escolher jogo|Choose game|Elegir juego
 Abrir coleção   ›|Open collection   ›|Abrir colección   ›
-Vincule uma pasta ou abra um arquivo|Choose a folder or open a file|Elige una carpeta o abre un archivo
+Vincule uma pasta ou abra um arquivo|Link a folder or open a file|Vincula una carpeta o abre un archivo
 Carregar jogo|Load game|Cargar juego
-Diretório de jogos|Game directory|Directorio de juegos
+Diretório de jogos|Games folder|Carpeta de juegos
 Abrir arquivo|Open file|Abrir archivo
 Atualizar pasta|Refresh folder|Actualizar carpeta
 Vincular pasta|Link folder|Vincular carpeta
@@ -52,7 +52,7 @@ Menu do console|Console menu|Menú de consola
 ‹  Menu do console|‹  Console menu|‹  Menú de consola
 Escolher diretório de jogos|Choose games folder|Elegir carpeta de juegos
 Escolher pasta|Choose folder|Elegir carpeta
-Já está na biblioteca.|Already in library.|Ya está en la biblioteca.
+Já está na biblioteca.|Already in the library.|Ya está en la biblioteca.
 Pastas da Arena|Arena folders|Carpetas de Arena
 Perfis da Arena|Arena profiles|Perfiles de Arena
 Cartuchos|Cartridges|Cartuchos
@@ -104,12 +104,12 @@ Escolha a mesa|Choose a match|Elige una partida
 Toque para decolar|Tap to launch|Toca para despegar
 Toque para continuar|Tap to resume|Toca para continuar
 Arraste para pilotar. Tiro automático. Destrua 30 drones.|Drag to fly. Auto-fire. Destroy 30 drones.|Arrastra para pilotar. Disparo automático. Destruye 30 drones.
-Troque vizinhos para alinhar 3 ou mais doces. Meta de 1.500 pontos.|Swap neighbors to match 3 or more. Target 1,500 points.|Intercambia dulces para alinear 3 o más. Meta de 1.500 puntos.
+Troque vizinhos para alinhar 3 ou mais doces. Meta de 1.500 pontos.|Swap neighboring candies to match 3 or more. Target: 1,500 points.|Intercambia dulces para alinear 3 o más. Meta de 1.500 puntos.
 CPU em dois núcleos|Dual core|Doble núcleo
 Direto na GPU|Direct GPU|Directo en GPU
 Mostrar velocidade e falhas de áudio|Show speed and audio glitches|Mostrar velocidad y fallos de audio
 Mostrar imagem do console na barra|Show console on toolbar|Mostrar consola en la barra
-Toque + controle físico|Touch + gamepad|Toque y mando
+Toque + controle físico|Touch + gamepad|Táctil + mando
 USB / Bluetooth  •  tela cheia|USB / Bluetooth  •  full screen|USB / Bluetooth  •  pantalla completa
 As mudanças entram em vigor ao reabrir o jogo.|Changes apply when reopening the game.|Los cambios se aplican al volver a abrir el juego.
 Buscar capas ausentes|Find missing covers|Buscar portadas faltantes
@@ -117,7 +117,7 @@ Pesquisar subpastas|Scan subfolders|Buscar en subcarpetas
 Buscar ao atualizar a coleção|Search when refreshing collection|Buscar al actualizar la colección
 Limpar imagens baixadas|Clear downloaded images|Borrar imágenes descargadas
 Atualizar biblioteca|Refresh library|Actualizar biblioteca
-Importar um jogo|Import a game|Importar juego
+Importar um jogo|Import a game|Importar un juego
 Módulos|Modules|Módulos
 Jogos, subpastas e dados da Arena|Games, subfolders and Arena data|Juegos, subcarpetas y datos de Arena
 Alterações de pastas e buscas são imediatas.|Folder changes and searches take effect immediately.|Los cambios de carpetas y búsquedas son inmediatos.
@@ -129,7 +129,7 @@ Japão|Japan|Japón
 Brasil|Brazil|Brasil
 Mundial|World|Mundial
 As opções de capas são salvas imediatamente. A preferência vale para novas buscas.|Cover options are saved immediately and apply to new searches.|Las opciones se guardan de inmediato y se aplican a nuevas búsquedas.
-Consultar o catálogo agora|Search catalog now|Buscar en catálogo
+Consultar o catálogo agora|Search the catalog now|Buscar en el catálogo
 Preserva capas locais e jogos|Keeps local covers and games|Conserva portadas locales y juegos
 Aguarde a busca terminar|Wait for search to finish|Espera a que termine la búsqueda
 Limpar capas deste console?|Clear covers for this console?|¿Borrar las portadas de esta consola?
@@ -138,7 +138,7 @@ Atualizar coleção e importar arquivos|Refresh collection and import files|Actu
 Diretórios e subpastas|Folders and subfolders|Directorios y subcarpetas
 Processador e execução em dois núcleos|CPU and dual core|Procesador y doble núcleo
 Processamento do console|Console processor|Procesamiento de la consola
-Indicadores e aparência da partida|Indicators and appearance|Indicadores y apariencia
+Indicadores e aparência da partida|Match indicators and appearance|Indicadores y apariencia de la partida
 Toque, USB, Bluetooth e tela cheia|Touch, USB, Bluetooth and fullscreen|Táctil, USB, Bluetooth y pantalla completa
 Conecte pelo Android. Toque no jogo para abrir o menu em tela cheia.|Pair in Android. Tap the game to open the fullscreen menu.|Conecta desde Android. Toca el juego para abrir el menú en pantalla completa.
 Escolha Classic ou Nunchuk ao abrir cada jogo.|Choose Classic or Nunchuk when opening a game.|Elige Classic o Nunchuk al abrir el juego.
@@ -151,7 +151,7 @@ CPU   /   EMULAÇÃO|CPU   /   EMULATION|CPU   /   EMULACIÓN
 JIT ARM64  •  desempenho|JIT ARM64  •  performance|JIT ARM64  •  rendimiento
 Interpretador com cache  •  diagnóstico lento|Cached interpreter  •  slow diagnostics|Intérprete con caché  •  diagnóstico lento
 Processador definido pelo núcleo integrado.|CPU set by the built-in core.|CPU definida por el núcleo integrado.
-Volume, motor de saída e latência|Volume, output and latency|Volumen, salida y latencia
+Volume, motor de saída e latência|Volume, output engine and latency|Volumen, motor de salida y latencia
 OPENGL ES   •   RESOLUÇÃO NATIVA|OPENGL ES   •   NATIVE RESOLUTION|OPENGL ES   •   RESOLUCIÓN NATIVA
 Compatibilidade • cópia pela CPU|Compatibility • CPU copy|Compatibilidad • copia por CPU
 Se a imagem ficar preta ou invertida, use Compatibilidade.|Use Compatibility if the screen is black or inverted.|Usa Compatibilidad si la imagen está negra o invertida.
@@ -160,12 +160,12 @@ Síncrona|Synchronous|Síncrona
 Assíncrona  •  pular efeitos em preparo|Async  •  skip pending effects|Asíncrona  •  omitir efectos pendientes
 UberShaders  •  síncrona|UberShaders  •  synchronous|UberShaders  •  síncrona
 UberShaders  •  assíncrona|UberShaders  •  asynchronous|UberShaders  •  asíncrona
-Quadros, profundidade e acesso à imagem|Frames, depth and image access|Fotogramas, profundidad y acceso
+Quadros, profundidade e acesso à imagem|Frames, depth and image access|Fotogramas, profundidad y acceso a la imagen
 Ignorar quadros duplicados|Skip duplicate frames|Omitir fotogramas duplicados
 DSP de alta precisão (LLE)|High precision DSP (LLE)|DSP de alta precisión (LLE)
 Profundidade rápida|Fast depth|Profundidad rápida
-Acesso da CPU à imagem (EFB)|CPU image access (EFB)|Acceso de CPU a imagen (EFB)
-Ative EFB se o jogo exigir leitura da imagem pela CPU.|Enable EFB if the game requires CPU reads.|Activa EFB si el juego requiere lectura de CPU.
+Acesso da CPU à imagem (EFB)|CPU image access (EFB)|Acceso de la CPU a la imagen (EFB)
+Ative EFB se o jogo exigir leitura da imagem pela CPU.|Enable EFB if the game requires CPU image reads.|Activa EFB si el juego requiere lectura de la imagen por la CPU.
 Desligado usa DSP HLE. LLE exige mais processamento.|Off uses DSP HLE. LLE needs more processing.|Desactivado usa DSP HLE. LLE requiere más procesamiento.
 A compilação assíncrona pode ocultar efeitos durante o preparo.|Async compilation can hide pending effects.|La compilación asíncrona puede ocultar efectos pendientes.
 Ajuste o volume no menu de pausa.|Set volume in the pause menu.|Ajusta el volumen en el menú de pausa.
@@ -180,14 +180,90 @@ Uma reserva maior ajuda em oscilações breves e pode atrasar o som.|A larger bu
 Jogo, console ou arquivo|Game, console or file|Juego, consola o archivo
 PAUSA|PAUSE|PAUSA
 Partida em andamento|Match in progress|Partida en curso
-Toque para decolar|Tap to launch|Toca para despegar
 Tamanho|Size|Tamaño
 Posição vertical|Vertical position|Posición vertical
 Zona neutra do manche|Stick dead zone|Zona muerta de la palanca
 Capturar tela   •   PNG|Screenshot   •   PNG|Captura   •   PNG
 Você venceu|You won|Ganaste
 CPU venceu|CPU won|Ganó la CPU
-
 MOTOR GRÁFICO|GRAPHICS BACKEND|MOTOR GRÁFICO
 Vulkan  •  experimental|Vulkan  •  experimental|Vulkan  •  experimental
 Vulkan usa saída direta na GPU. A alteração vale na próxima partida interna.|Vulkan uses direct GPU output. Changes apply to the next internal session.|Vulkan usa salida directa de GPU. El cambio se aplica a la próxima partida interna.
+Iniciando…|Starting…|Iniciando…
+Limpar|Clear|Borrar
+Retomar|Resume|Continuar
+1 jogo vinculado|1 linked game|1 juego vinculado
+Saves, capturas e capas|Saves, screenshots and covers|Partidas, capturas y portadas
+Jogos, save, snaps e capas|Games, saves, screenshots and covers|Juegos, partidas, capturas y portadas
+Configurar vídeo, áudio e desempenho   ›|Video, audio and performance settings   ›|Configurar vídeo, audio y rendimiento   ›
+Ver todos|See all|Ver todos
+Experimental   •   OpenGL ES  /  Vulkan|Experimental   •   OpenGL ES  /  Vulkan|Experimental   •   OpenGL ES  /  Vulkan
+Vinculada|Linked|Vinculada
+Opcional|Optional|Opcional
+Necessária|Required|Necesaria
+Atualizando coleções…|Updating collections…|Actualizando colecciones…
+Selecione uma pasta com SCPH1001.BIN ou SCPH1001.ZIP.|Choose a folder containing SCPH1001.BIN or SCPH1001.ZIP.|Elige una carpeta con SCPH1001.BIN o SCPH1001.ZIP.
+Selecione uma pasta com neogeo.zip.|Choose a folder containing neogeo.zip.|Elige una carpeta con neogeo.zip.
+Não foi possível acessar a pasta. Confira as permissões e selecione outra pasta.|Could not access the folder. Check permissions and choose another folder.|No se pudo acceder a la carpeta. Revisa los permisos y elige otra carpeta.
+Verifique SCPH1001.BIN ou seu ZIP.|Check SCPH1001.BIN or its ZIP.|Revisa SCPH1001.BIN o su ZIP.
+Verifique neogeo.zip (até 16 MB). MVS requer sp-u2.sp1 (ou usa_2slt.bin compatível ou sp-s2.sp1), 000-lo.lo, sfix.sfix e sm1.sm1 na raiz.|Check neogeo.zip (up to 16 MB). MVS requires sp-u2.sp1 (or compatible usa_2slt.bin or sp-s2.sp1), 000-lo.lo, sfix.sfix and sm1.sm1 at the root.|Revisa neogeo.zip (hasta 16 MB). MVS requiere sp-u2.sp1 (o usa_2slt.bin compatible o sp-s2.sp1), 000-lo.lo, sfix.sfix y sm1.sm1 en la raíz.
+Aviso indisponível.|Notice unavailable.|Aviso no disponible.
+Modo de compatibilidade|Compatibility mode|Modo de compatibilidad
+Preparando pasta…|Preparing folder…|Preparando carpeta…
+Escolha uma pasta com acesso permitido.|Choose a folder you can access.|Elige una carpeta con acceso permitido.
+Arquivo indisponível.|File unavailable.|Archivo no disponible.
+Não foi possível vincular o arquivo.|Could not link the file.|No se pudo vincular el archivo.
+Jogue contra a Arena ou divida o aparelho com outra pessoa.|Play against the Arena or share the device with someone else.|Juega contra la Arena o comparte el dispositivo con otra persona.
+Arraste da bandeja ou selecione e toque no centro do encaixe.|Drag from the tray, or select a piece and tap the center of its slot.|Arrastra desde la bandeja o selecciona y toca el centro del encaje.
+Toque na peça e depois no destino azul.|Tap a piece, then the blue target.|Toca una pieza y luego el destino azul.
+Toque para iniciar ou pausar  •  Deslize para virar|Tap to start or pause  •  Swipe to turn|Toca para iniciar o pausar  •  Desliza para girar
+Busca em andamento|Search already running|Búsqueda en curso
+Buscando capas no Libretro…|Searching Libretro for covers…|Buscando portadas en Libretro…
+Buscando…|Searching…|Buscando…
+Campanha concluída|Campaign complete|Campaña completada
+Recomeçar|Restart|Reiniciar
+Próxima fase|Next level|Siguiente fase
+Tentar novamente|Try again|Intentar de nuevo
+Dois jogadores • Toque na peça e no destino.|Two players • Tap a piece, then its destination.|Dos jugadores • Toca una pieza y luego su destino.
+Empate por afogamento|Draw by stalemate|Empate por ahogado
+Mate • Pretas vencem|Checkmate • Black wins|Mate • Ganan las negras
+Mate • Brancas vencem|Checkmate • White wins|Mate • Ganan las blancas
+Dama|Queen|Dama
+Torre|Rook|Torre
+Bispo|Bishop|Alfil
+Cavalo|Knight|Caballo
+Brancas|White|Blancas
+Pretas|Black|Negras
+Vermelhas|Red|Rojas
+Vitória das brancas|White wins|Victoria de las blancas
+Vitória das vermelhas|Red wins|Victoria de las rojas
+Escolha uma pedra e toque na ponta esquerda ou direita.|Choose a tile and tap the left or right end.|Elige una ficha y toca el extremo izquierdo o derecho.
+Abrir mesa|Open the table|Abrir mesa
+Passar|Pass|Pasar
+Comprar pedra|Draw a tile|Robar ficha
+Sinuca livre 1×1 • Puxe para trás e solte. Encaçape 4 bolas para vencer.|Free pool 1v1 • Pull back and release. Pocket 4 balls to win.|Billar libre 1×1 • Tira hacia atrás y suelta. Mete 4 bolas para ganar.
+Meta alcançada!|Target reached!|¡Meta alcanzada!
+Setor protegido|Sector secured|Sector protegido
+Arraste para pilotar. Colete escudo e tiro triplo. Toque em PULSO quando carregar.|Drag to fly. Collect shield and triple shot. Tap PULSE when charged.|Arrastra para pilotar. Recoge escudo y disparo triple. Toca PULSO cuando se cargue.
+Europa|Europe|Europa
+ENTRADA|INPUT|ENTRADA
+AAudio  •  nativo|AAudio  •  native|AAudio  •  nativo
+A Arena busca as imagens por título no Libretro e no GitHub. Seus arquivos de jogo ficam no celular. Capas locais têm prioridade. As buscas usam internet e podem consumir dados móveis.|The Arena searches Libretro and GitHub for cover art by title. Your game files stay on your phone. Local covers take priority. Searches use the internet and may consume mobile data.|La Arena busca las portadas por título en Libretro y GitHub. Tus archivos de juego quedan en el celular. Las portadas locales tienen prioridad. Las búsquedas usan internet y pueden consumir datos móviles.
+Falha no Vulkan. Reabra o jogo com o motor padrão.|Vulkan failed. Reopen the game with the default engine.|Falló Vulkan. Vuelve a abrir el juego con el motor predeterminado.
+Escolha a pasta da Arena em Biblioteca > Pastas da Arena.|Choose the Arena folder in Library > Arena folders.|Elige la carpeta de Arena en Biblioteca > Carpetas de Arena.
+Partida salva|Game saved|Guardada
+Partida salva • Cópia em save|Game saved • Copy in save folder|Guardada • Copia en la carpeta save
+Salvo no aparelho. Confira o acesso à pasta save.|Saved on device. Check access to the save folder.|Guardado en el dispositivo. Revisa el acceso a la carpeta save.
+Áudio indisponível|Audio unavailable|Audio no disponible
+AAudio indisponível. Usando AudioTrack.|AAudio unavailable. Using AudioTrack.|AAudio no disponible. Usando AudioTrack.
+Saída de áudio interrompida|Audio output interrupted|Salida de audio interrumpida
+Vulkan interrompido. Motor padrão restaurado.|Vulkan interrupted. Default engine restored.|Vulkan interrumpido. Motor predeterminado restaurado.
+Motor experimental indisponível. Confira o disco e o suporte OpenGL ES.|Experimental engine unavailable. Check the disc and OpenGL ES support.|Motor experimental no disponible. Revisa el disco y el soporte OpenGL ES.
+Aguarde o primeiro quadro.|Wait for the first frame.|Espera el primer cuadro.
+Captura salva em snaps|Screenshot saved to snaps|Captura guardada en snaps
+Captura indisponível|Screenshot unavailable|Captura no disponible
+Não foi possível salvar a captura.|Could not save the screenshot.|No se pudo guardar la captura.
+Usando modo de compatibilidade.|Using compatibility mode.|Usando modo de compatibilidad.
+Sem imagem. Tente outro formato de disco.|No picture. Try another disc format.|Sin imagen. Prueba otro formato de disco.
+Falha de vídeo. Selecione Compatibilidade no perfil.|Video failure. Select Compatibility in the profile.|Fallo de vídeo. Selecciona Compatibilidad en el perfil.
+Créditos gerais|General credits|Créditos generales
