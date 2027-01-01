@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 <uses-permission android:name="android.permission.INTERNET"/>
 <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
-<queries><package android:name="org.dolphinemu.dolphinemu"/><package android:name="org.ppsspp.ppssppgold"/><package android:name="org.ppsspp.ppsspp"/><package android:name="xyz.aethersx2.android"/></queries>
+<queries><package android:name="org.dolphinemu.dolphinemu"/><package android:name="org.ppsspp.ppssppgold"/><package android:name="org.ppsspp.ppsspp"/><package android:name="xyz.aethersx2.android"/><package android:name="com.neutronemulation.super_retro_16"/><package android:name="com.androidemu.n64"/><package android:name="ca.halsafar.genesisdroid"/><package android:name="com.reicast.emulator"/><package android:name="org.citra.citra_android"/><package android:name="com.dsemu.drastic"/><package android:name="com.seleuco.mame4droid"/><package android:name="org.dolphinemu.mmjr"/></queries>
 <application android:usesCleartextTraffic="false" android:enableOnBackInvokedCallback="false" android:label="MARKYS Arena Lab" android:icon="@mipmap/arena" android:roundIcon="@mipmap/arena" android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar">
 <activity android:name="com.markys.arena.WebClassic" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden"/>
 <activity android:name="com.markys.arena.Nes" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden"/>

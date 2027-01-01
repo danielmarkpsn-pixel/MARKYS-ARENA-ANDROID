@@ -19,7 +19,7 @@ final class Lang {
   {"   •   Captura obrigatória","   •   Must capture","   •   Captura obligatoria"},
   {"   •   save, snaps e capas","   •   saves, screenshots and covers","   •   partidas, capturas y portadas"},
   {" sem correspondência  •  "," unmatched  •  "," sin coincidencia  •  "},
-  {"8 clássicos   •   12 consoles","8 classics   •   12 consoles","8 clásicos   •   12 consolas"},
+  {"8 clássicos   •   16 plataformas","8 classics   •   16 platforms","8 clásicos   •   16 plataformas"},
   {" • Jogos encontrados: "," • Games found: "," • Juegos encontrados: "},
   {"BIOS vinculada ao ","BIOS linked to ","BIOS vinculada a "},
   {"Extensão esperada: ","Expected extension: ","Extensión esperada: "},

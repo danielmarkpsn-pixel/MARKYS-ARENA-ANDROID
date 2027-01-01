@@ -42,7 +42,7 @@ final class Covers {
   for(int hop=0;hop<=3;hop++){
    HttpURLConnection c=(HttpURLConnection)new URL(target).openConnection();
    c.setInstanceFollowRedirects(false);c.setConnectTimeout(4000);c.setReadTimeout(8000);
-   c.setRequestProperty("User-Agent","MarkysArenaLab/1.0.6");
+   c.setRequestProperty("User-Agent","MarkysArenaLab/1.0.7");
    try{
     int code=c.getResponseCode();
     if(code>=300&&code<400){
@@ -199,8 +199,9 @@ final class Covers {
        byte[] buf=new byte[16384];int len;while((len=stream.read(buf))!=-1)bytes.write(buf,0,len);
        catalog=new ArtIndex(bytes.toString("UTF-8"));
       }catch(IOException bad){catalog=new ArtIndex(new String(get(base,12582912),"UTF-8"));}
+      if(id==7||id==3||id==4)catalog.loadCodes(m.getAssets().open("box/serials.gz"));
      }
-     String match=catalog.find(Folders.stem(name),region);
+     String match=catalog.resolve(id,Folders.stem(name),region);
      if(match==null){unmatched++;mark(dest,".miss");continue;}
      try{cache(dest,get(base+match,5242880));saved++;consecutive=0;unmark(dest);}
      catch(IOException ex){

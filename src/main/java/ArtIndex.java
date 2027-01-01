@@ -5,7 +5,7 @@ import java.net.*;
 import java.io.*;
 
 final class ArtIndex {
- static final String[] systems={"Nintendo - Super Nintendo Entertainment System","Nintendo - Nintendo Entertainment System","Nintendo - Nintendo 64","Nintendo - GameCube","Nintendo - Wii","Sony - PlayStation","Sony - PlayStation Portable","Sony - PlayStation 2","Sega - Mega Drive - Genesis","Sega - Master System - Mark III","Atari - 2600","SNK - Neo Geo"};
+ static final String[] systems={"Nintendo - Super Nintendo Entertainment System","Nintendo - Nintendo Entertainment System","Nintendo - Nintendo 64","Nintendo - GameCube","Nintendo - Wii","Sony - PlayStation","Sony - PlayStation Portable","Sony - PlayStation 2","Sega - Mega Drive - Genesis","Sega - Master System - Mark III","Atari - 2600","SNK - Neo Geo","Sega - Dreamcast","Nintendo - Nintendo 3DS","Nintendo - Nintendo DS","MAME"};
  static String base(int id){return "https://thumbnails.libretro.com/"+systems[id].replace(" ","%20")+"/Named_Boxarts/";}
  static String norm(String s){
   return java.text.Normalizer.normalize(s,java.text.Normalizer.Form.NFD).toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]","");
@@ -28,10 +28,28 @@ final class ArtIndex {
    try{
     String title=URLDecoder.decode(link.substring(0,link.length()-4).replace("+","%2B"),"UTF-8");
     put(full,norm(title),link);
-    String regionKey=clean(title);put(regional,norm(regionKey),link);put(shortNames,simple(title),link);
+    String regionKey=clean(title);regional.putIfAbsent(norm(regionKey),link);put(shortNames,simple(title),link);
    }catch(IllegalArgumentException ignored){}
   }
   if(full.isEmpty())throw new IOException("Catálogo vazio");
+ }
+ final Map<String,String> codes=new HashMap<>();
+ void loadCodes(InputStream stream)throws IOException{
+  try(BufferedReader in=new BufferedReader(new InputStreamReader(new java.util.zip.GZIPInputStream(stream),"UTF-8"))){
+   for(String line;(line=in.readLine())!=null;){
+    String[] fields=line.split("\\t",3);
+    if(fields.length==3)codes.put(fields[0],fields[1]+fields[2]);
+   }
+  }
+ }
+ String resolve(int id,String file,int region){
+  String match=find(file,region);if(match!=null||codes.isEmpty())return match;
+  Matcher m=Pattern.compile(id==7?"(?<![A-Z0-9])[A-Z]{4}[-_ ]?[0-9]{3}[.]?[0-9]{2}(?![A-Z0-9])":"(?<![A-Z0-9])[A-Z0-9]{6}(?![A-Z0-9])").matcher(file.toUpperCase(Locale.ROOT));
+  while(m.find()){
+   String data=codes.get(m.group().replaceAll("[^A-Z0-9]",""));
+   if(data!=null)return find(data.substring(1),data.charAt(0)-'0');
+  }
+  return null;
  }
  static final String[] region={"USA","Europe","Japan","Brazil","World"};
  String find(String name,int preference){

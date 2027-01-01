@@ -111,6 +111,12 @@ final class Performance {
   label("Configurações",23,Main.WHITE).setTypeface(Typeface.DEFAULT_BOLD);
   label("As mudanças entram em vigor ao reabrir o jogo.",14,Main.SOFT);
   home=rows;
+  if(i>=12&&host instanceof Main){
+   tools((Main)host,i);
+   scroll=new ScrollView(a);open(sheets.getOrDefault(start,home));
+   dialog=new AlertDialog.Builder(a).setView(scroll).setPositiveButton(Lang.t("Fechar"),null).create();
+   dialog.show();return;
+  }
   module("Sistema",gc(i)?"Processador e execução em dois núcleos":"Processamento do console");
   module("Interface","Indicadores e aparência da partida");
   Switch meter=toggle("Mostrar velocidade e falhas de áudio",prefs.getBoolean("meter."+i,gc(i)));
@@ -150,7 +156,12 @@ final class Performance {
     renderer.setOnCheckedChangeListener((group,checked)->refresh.run());refresh.run();
    }
   }
+  Switch fork=null;
   if(gc(i)){
+   module("Perfis MMJR2","Correções específicas de vídeo e CPU");
+   fork=toggle("Aplicar perfis MMJR2",prefs.getBoolean("mmjr."+i,false));
+   label("101 perfis por código de jogo. Inclui ajustes de filtros, cópias de imagem e sincronização. Desative para restaurar os arquivos originais na próxima abertura.",14,Main.SOFT);
+   rows=graphics;
    int mask=flags(prefs,i);
    title("SHADERS   /   COMPILAÇÃO");
    compilation=options(new String[]{"Síncrona","Assíncrona  •  pular efeitos em preparo","UberShaders  •  síncrona","UberShaders  •  assíncrona"},(mask&2048)!=0?3:(mask&1024)!=0?2:(mask&2)!=0?1:0);
@@ -182,10 +193,12 @@ final class Performance {
   label("Uma reserva maior ajuda em oscilações breves e pode atrasar o som.",13,Main.SOFT);
   if(host instanceof Main)tools((Main)host,i);
   rows=home;
+  Switch useFork=fork;
   RadioGroup mode=output,shaders=compilation;
   scroll=new ScrollView(a);open(sheets.getOrDefault(start,home));
   dialog=new AlertDialog.Builder(a).setView(scroll).setPositiveButton(Lang.t("Aplicar"),(d,w)->{
    SharedPreferences.Editor edit=prefs.edit().putInt("latency."+i,values[option(buffer)]).putBoolean("meter."+i,meter.isChecked());
+   if(useFork!=null)edit.putBoolean("mmjr."+i,useFork.isChecked());
    edit.putBoolean("vk."+i,available&&option(renderer)==1);
    edit.putBoolean("mark."+i,logo.isChecked());
    if(sync==null)edit.putInt("volume."+i,volume.getProgress());
@@ -198,7 +211,7 @@ final class Performance {
     edit.putInt("gpu.flags."+i,bits);
    }
    if(sync!=null)sync.setChecked(option(input)==0);edit.apply();
-  }).setNeutralButton(Lang.t("Padrão"),(d,w)->prefs.edit().remove("vk."+i).remove("mark."+i).remove("aa."+i).remove("fx."+i).remove("pad."+i).remove("direct."+i).remove("gpu.flags."+i).remove("latency."+i).remove("meter."+i).remove("volume."+i).apply()).setNegativeButton(Lang.t("Cancelar"),null).create();
+  }).setNeutralButton(Lang.t("Padrão"),(d,w)->prefs.edit().remove("mmjr."+i).remove("vk."+i).remove("mark."+i).remove("aa."+i).remove("fx."+i).remove("pad."+i).remove("direct."+i).remove("gpu.flags."+i).remove("latency."+i).remove("meter."+i).remove("volume."+i).apply()).setNegativeButton(Lang.t("Cancelar"),null).create();
   dialog.setOnKeyListener((d,key,event)->{
    if(key!=KeyEvent.KEYCODE_BACK||body==home)return false;
    if(event.getAction()==KeyEvent.ACTION_UP)open(home);

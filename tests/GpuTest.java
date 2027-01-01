@@ -26,6 +26,11 @@ class GpuTest {
   try{
    for(int pass=0;pass<2;pass++)DolphinAssets.prepare(temp,new FileInputStream("src/main/assets/dolphin-sys.zip"));
    assert new File(temp,"dolphin-emu/Sys/GC/dsp_coef.bin").length()==4096;
+   Path dd=new File(temp,"dolphin-emu/Sys/GameSettings/DD2.ini").toPath();byte[] before=Files.readAllBytes(dd);
+   DolphinAssets.prepare(temp,new FileInputStream("src/main/assets/dolphin-sys.zip"),new FileInputStream("src/main/assets/mmjr.profile"));
+   assert new String(Files.readAllBytes(dd),"UTF-8").contains("ForceTextureFiltering = False");
+   for(String row:Files.readAllLines(Paths.get("src/main/assets/mmjr.profile"))){String[] f=row.split(" ");assert Files.readAllLines(dd.resolveSibling(f[0]+".ini")).contains(f[2]+" = "+f[3]);}
+   DolphinAssets.prepare(temp,new FileInputStream("src/main/assets/dolphin-sys.zip"));assert java.util.Arrays.equals(before,Files.readAllBytes(dd));
   }finally{delete(temp);}
   System.out.println("Dolphin Sys + large discs + GPU controls OK");
  }

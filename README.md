@@ -1,5 +1,12 @@
-# MARKYS Arena Lab 1.0.6
+# MARKYS Arena Lab 1.0.7
 
+## Integrações da versão 1.0.7
+
+O pacote de teste do Actions usa com.markys.arena.labci107 e chave temporária. Instala em paralelo à edição anterior. As quatro plataformas novas usam aplicativos instalados separadamente. Citra, DraStic e MAME4droid recebem uma URI com permissão de leitura. Reicast, GENPlusDroid e N64oid abrem para seleção manual. O encaminhamento depende da versão instalada. Os arquivos de BIOS e as configurações de cada aplicativo permanecem nele.
+
+No GameCube e Wii internos, Perfis MMJR2 permite ativar 123 ajustes de 101 arquivos INI do MMJR2 U24.07.02-2407. A seleção mantém a base do Dolphin e aplica diferenças de filtragem, EFB, XFB, sincronização e CPU. Desligar restaura os INI originais na próxima partida. Testar o mesmo jogo com e sem o perfil. Não há garantia de aumento de velocidade. O menu do jogo oferece ajustes locais de saída e latência. No Play! interno a API continua OpenGL ES.
+
+As referências por serial de PS2 vêm do GameIndex do PCSX2 fornecido no NetherSX2 v2.2n-4248 (SonyIndex, SerialStation, PSX DataCenter, Redump, equipe PCSX2). As de GameCube e Wii vêm dos cabeçalhos GameSettings do Dolphin MMJR2. Incluem apenas código, região e título. O índice de nomes das capas usa Libretro Thumbnails. Nenhum binário dos nove aplicativos enviados foi incorporado.
 ## Campanhas e coleção
 
 Puzzle Block tem 20 fases. Arraste da bandeja com a prévia acima do dedo ou toque na peça e no centro do destino. Sweet Blast tem 24 fases. Quatro doces ativam o dobro de pontos e cinco recarregam o bônus de quatro jogadas. Space Attack tem 12 setores. Seis abates carregam o pulso. A próxima fase fica salva após uma vitória.

@@ -27,7 +27,7 @@ public class Nes extends Activity {
     boolean vulkan;
     int vkGeneration;
     void fallback(){
-        prefs.edit().remove("vk."+id).remove("vk.pending."+id).commit();
+        prefs.edit().remove("per."+id+"."+getIntent().getDataString()).remove("vk."+id).remove("vk.pending."+id).commit();
         note("Falha no Vulkan. Reabra o jogo com o motor padrão.");
         runOnUiThread(this::finish);
     }
@@ -298,6 +298,8 @@ public class Nes extends Activity {
     protected void onPause(){background=true;axesMask=physical=0;releasePads();super.onPause();}
     protected void onDestroy(){done=true;super.onDestroy();}
     void note(String s){String m=Lang.t(s);runOnUiThread(()->{if(!done)Toast.makeText(this,m,Toast.LENGTH_SHORT).show();});}
+    int gameProfile;
+    int latency(){return gameProfile==2?160:gameProfile==1?60:Performance.latency(prefs,id);}
     File staged;
     int mount()throws Exception{
         String name=getIntent().getStringExtra("name");
@@ -307,7 +309,7 @@ public class Nes extends Activity {
         if(!folder.isDirectory()&&!folder.mkdirs())throw new IOException();
         if(id==3||id==4){
             progress("Preparando "+Identity.title[id]);
-            DolphinAssets.prepare(folder,getAssets().open("dolphin-sys.zip"));
+            DolphinAssets.prepare(folder,getAssets().open("dolphin-sys.zip"),prefs.getBoolean("mmjr."+id,false)?getAssets().open("mmjr.profile"):null);
         }
         if(id==6){
             File assets=new File(folder,"PPSSPP");
@@ -395,7 +397,7 @@ public class Nes extends Activity {
         int format=AudioFormat.ENCODING_PCM_16BIT,channels=AudioFormat.CHANNEL_OUT_STEREO;
         try{
             AudioTrack track=new AudioTrack(AudioManager.STREAM_MUSIC,rate,channels,format,
-                Math.max(4*((rate*Performance.latency(prefs,id)+999)/1000),AudioTrack.getMinBufferSize(rate,channels,format)),AudioTrack.MODE_STREAM);
+                Math.max(4*((rate*latency()+999)/1000),AudioTrack.getMinBufferSize(rate,channels,format)),AudioTrack.MODE_STREAM);
             if(track.getState()==AudioTrack.STATE_INITIALIZED)return track;
             track.release();
         }catch(RuntimeException ignored){}
@@ -406,12 +408,13 @@ public class Nes extends Activity {
         try{
             System.loadLibrary(multi?"arena_multi":"arena_nes");
             if(prefs.getBoolean("vk.pending."+id,false)){
-                prefs.edit().remove("vk."+id).remove("vk.pending."+id).commit();
+                prefs.edit().remove("per."+id+"."+getIntent().getDataString()).remove("vk."+id).remove("vk.pending."+id).commit();
                 note("Vulkan interrompido. Motor padrão restaurado.");
             }
-            vulkan=multi&&Performance.vulkan(prefs,id);
+            gameProfile=Identity.gpu(id)?prefs.getInt("per."+id+"."+getIntent().getDataString(),0):0;
+            vulkan=multi&&gameProfile!=2&&(gameProfile==3||Performance.vulkan(prefs,id));
             if(multi)Multi.configure(Performance.flags(prefs,id)|(vulkan?4096:0)|(id==4?(nc?128:64):0));
-            boolean direct=vulkan||Performance.direct(prefs,id),meter=prefs.getBoolean("meter."+id,Performance.gc(id));
+            boolean direct=vulkan||gameProfile==1||(gameProfile==0&&Performance.direct(prefs,id)),meter=prefs.getBoolean("meter."+id,Performance.gc(id));
             int bound=-1,frames=0,shown=0;long start=0;
             int timing=(Identity.gpu(id)||id==2||id==5||id==6||id==11)?mount():multi?Multi.open(id,read(),getCacheDir().getAbsolutePath()):open(read(),getFilesDir().getAbsolutePath());
             if(vulkan){bound=vkGeneration;if(timing==0){if(!done)fallback();return;}}
@@ -425,10 +428,10 @@ public class Nes extends Activity {
             SurfaceHolder holder=screen.getHolder();int appliedVolume=-1;
             Paint brush=new Paint(smooth?Paint.FILTER_BITMAP_FLAG:0);
             Rect src=new Rect(),dst=new Rect();
-            boolean useAA=prefs.getBoolean("aa."+id,false);
+            boolean useAA=gameProfile!=2&&prefs.getBoolean("aa."+id,false);
             if(useAA&&!multi)System.loadLibrary("arena_multi");
             if(!useAA)sound=audio(rate);
-            short[] lead=new short[2*(rate*Performance.latency(prefs,id)/2000)];
+            short[] lead=new short[2*(rate*latency()/2000)];
             boolean registered=false;long next=0;int emptyFrames=0;boolean redraw=false;
             while(!done){
                 Integer cmd;
@@ -481,7 +484,7 @@ public class Nes extends Activity {
                 if(vulkan&&!registered&&size[2]==0&&++emptyFrames>900){fallback();return;}
                 if(!vulkan&&Identity.gpu(id)&&(w==0||h==0)&&++emptyFrames>900){note("Sem imagem. Tente outro formato de disco.");runOnUiThread(this::finish);return;}
                 if(n>0&&useAA&&!paused){
-                    if(!live)live=Multi.startAudio(rate,Performance.latency(prefs,id));
+                    if(!live)live=Multi.startAudio(rate,latency());
                     if(!live||(drops=Multi.writeAudio(pcm,n,volume))<0){
                         if(live)Multi.endAudio();live=useAA=false;sound=audio(rate);note("AAudio indisponível. Usando AudioTrack.");
                     }

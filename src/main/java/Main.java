@@ -15,7 +15,7 @@ public class Main extends Activity {
  static final int BG=0xff05080d, PANEL=0xff101a28, WHITE=0xfff3f8ff, BLUE=0xff009dff, SOFT=0xffacc1d7;
  String[] games={"Snake Attack","Xadrez","Damas","Dominó","Sinuca","Puzzle Block","Sweet Blast","Space Attack"};
  String[] consoles=Identity.title;
- String[] formats={"sfc smc","nes","z64 n64 v64","iso gcm rvz","iso wbfs rvz","chd bin pbp exe","iso cso pbp","iso chd","md gen bin","sms","a26 bin","neo"};
+ String[] formats={"sfc smc","nes","z64 n64 v64","iso gcm rvz","iso wbfs rvz","chd bin pbp exe","iso cso pbp","iso chd","md gen bin","sms","a26 bin","neo","cdi gdi chd","3ds cci cxi 3dsx","nds","zip"};
  String[] tabs={"Início","Clássicos","Consoles","Biblioteca"};
  SharedPreferences prefs;
  LinearLayout root,list;
@@ -108,7 +108,7 @@ public class Main extends Activity {
    String q=query.getText().toString().toLowerCase(Locale.ROOT).trim();names.clear();actions.clear();
    for(String game:games)if(Lang.t(game).toLowerCase(Locale.ROOT).contains(q)){
     names.add(Lang.t(game)+"  •  "+Lang.t("Jogar"));actions.add(()->launch(game));}
-   for(int i=0;i<12;i++){final int j=i;if((consoles[i]+" "+aliases[i]).toLowerCase(Locale.ROOT).contains(q)){names.add(consoles[i]+"  •  Importar");actions.add(()->choose(j));}}
+   for(int i=0;i<consoles.length;i++){final int j=i;if((consoles[i]+" "+aliases[i]).toLowerCase(Locale.ROOT).contains(q)){names.add(consoles[i]+"  •  Importar");actions.add(()->choose(j));}}
    for(String key:files()){String file=prefs.getString(key,"").split(":",2)[1];if(file.toLowerCase(Locale.ROOT).contains(q)){names.add(file);actions.add(()->entry(key));}}
    if(names.isEmpty())names.add("Nenhum resultado");items.notifyDataSetChanged();
   };
@@ -120,7 +120,7 @@ public class Main extends Activity {
   results.setOnItemClickListener((p,v,i,l)->{if(i<actions.size()){dialog.dismiss();actions.get(i).run();}});
   filter.run();dialog.show();
  }
- String[] aliases={"SNES","NES","N64","GC","Wii","PS1","PSP","PS2","Genesis","SMS","Atari","NeoGeo"};
+ String[] aliases={"SNES","NES","N64","GC","Wii","PS1","PSP","PS2","Genesis","SMS","Atari","NeoGeo","DC","3DS","NDS","MAME"};
  LinearLayout signature(int id){
   LinearLayout line=box(true);line.setGravity(Gravity.CENTER_VERTICAL);line.setPadding(dp(12),dp(12),dp(12),dp(12));
   ImageView symbol=new ImageView(this);
@@ -166,10 +166,10 @@ public class Main extends Activity {
   new AlertDialog.Builder(this).setTitle("Pastas da Arena").setItems(options,(d,i)->{
    if(i==0)directory(60);
    else if(i==1){
-    String[] labels=consoles.clone();for(int n=0;n<12;n++)labels[n]+="   /   "+folderName(Folders.game(n));
+    String[] labels=consoles.clone();for(int n=0;n<consoles.length;n++)labels[n]+="   /   "+folderName(Folders.game(n));
     new AlertDialog.Builder(this).setTitle("Selecione o console").setItems(labels,(a,n)->directory(70+n)).show();
    }else{
-    for(int n=0;n<12;n++){String path=prefs.getString(Folders.game(n),null);if(path!=null)index(70+n,Uri.parse(path),true);}
+    for(int n=0;n<consoles.length;n++){String path=prefs.getString(Folders.game(n),null);if(path!=null)index(70+n,Uri.parse(path),true);}
     if(prefs.contains(Folders.ROOT))refresh(60);else msg("Atualizando coleções…");
    }
   }).show();
@@ -181,7 +181,7 @@ public class Main extends Activity {
  }
  void index(int code,Uri uri){index(code,uri,false);}
  void index(int code,Uri uri,boolean silent){
-  if(code>=70)for(int j=0;j<12;j++)if(j!=code-70&&uri.toString().equals(prefs.getString(Folders.game(j),""))){
+  if(code>=70)for(int j=0;j<consoles.length;j++)if(j!=code-70&&uri.toString().equals(prefs.getString(Folders.game(j),""))){
    if(!silent)msg("Esta pasta já pertence a "+consoles[j]+". Selecione uma pasta exclusiva.");return;
   }
   int console=code-70;int biosId=code==61?5:code==62?11:-1;
@@ -276,9 +276,9 @@ public class Main extends Activity {
   if(i<0){
    add(label("Minhas coleções",28,WHITE));
    card("Pastas da Arena","Saves, capturas e capas",v->manage());
-   int[] total=new int[12];
+   int[] total=new int[consoles.length];
    for(String key:files())total[Integer.parseInt(prefs.getString(key,"").split(":",2)[0])]++;
-   for(int j=0;j<12;j++){final int k=j;card(consoles[k],total[k]+" jogos   •   Abrir console   ›",v->systemMenu(k));}
+   for(int j=0;j<consoles.length;j++){final int k=j;card(consoles[k],total[k]+" jogos   •   Abrir console   ›",v->systemMenu(k));}
    return;
   }
   add(signature(i));
@@ -298,11 +298,13 @@ public class Main extends Activity {
    TextView adj=label("AJUSTES",12,Identity.ink[i]);adj.setLetterSpacing(.14f);add(adj);
    if(Engines.packages(i).length>0){
     card(Lang.t("Motor")+"   /   "+Engines.label(this,i),Lang.t("Escolher emulador"),v->Engines.options(this,i));
-    if(!Engines.selected(this,i).isEmpty())card(i==7?"BIOS   /   "+Engines.name(i):Engines.name(i)+" ↗",Lang.t("Configurar no aplicativo instalado"),v->Engines.settings(this,i));
+    if(!Engines.selected(this,i).isEmpty())card(i==7?"BIOS   /   "+Engines.name(i):Engines.label(this,i),Lang.t("Configurar no aplicativo instalado"),v->Engines.settings(this,i));
     else if(i==7)card("BIOS   /   Play!",Lang.t("HLE sem BIOS externa. Para usar BIOS, escolha NetherSX2."),v->Engines.options(this,i));
    }
+   if(!Engines.selected(this,i).isEmpty())add(label(Engines.description(this,i),14,SOFT));
    if(Identity.hasBios(i))card("Selecionar BIOS",biosDetail(i),v->biosMenu(i));
    if(Engines.selected(this,i).isEmpty()){
+   if(Performance.gc(i))card("Perfis MMJR2",prefs.getBoolean("mmjr."+i,false)?"Ativos   •   Correções por jogo":"Desativados   •   Vídeo e CPU por jogo",v->openModule(i,"Perfis MMJR2"));
    consolePair(i,"Controles","Toque e gamepad",()->openModule(i,"Controles"),"Geral","Todos os ajustes",()->profile(i));
    consolePair(i,"Gráficos",Performance.gc(i)?"Filtros e shaders":"Filtros de tela",()->openModule(i,"Gráficos"),"Áudio","Motor e latência",()->openModule(i,"Áudio"));
    }
@@ -353,7 +355,7 @@ public class Main extends Activity {
   show(b==null?0:b.getInt("page"));
   if(b==null)addContentView(new Opening(this),new ViewGroup.LayoutParams(-1,-1));
   if(b==null&&prefs.contains(Folders.ROOT))index(60,Uri.parse(prefs.getString(Folders.ROOT,"")),true);
-  if(b==null)for(int j=0;j<12;j++){String path=prefs.getString(Folders.game(j),null);if(path!=null)index(70+j,Uri.parse(path),true);}
+  if(b==null)for(int j=0;j<consoles.length;j++){String path=prefs.getString(Folders.game(j),null);if(path!=null)index(70+j,Uri.parse(path),true);}
  }
  protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putBoolean("browsing",browsing);b.putInt("selected",selected);b.putInt("pick",pick);b.putInt("page",page);}
  void show(int n){
@@ -386,7 +388,7 @@ public class Main extends Activity {
    if(n==0){
     section("Clássicos",1);tiles(0);
     section("Consoles",2);tiles(3);
-    add(label("8 clássicos   •   12 consoles",13,SOFT));
+    add(label("8 clássicos   •   16 plataformas",13,SOFT));
    }else{
     add(label("Jogar offline",21,WHITE));tiles(0);tiles(6);tiles(9);
    }
@@ -404,6 +406,12 @@ public class Main extends Activity {
    add(label("Arena 3D",19,WHITE));
    add(label("Experimental   •   OpenGL ES  /  Vulkan",13,SOFT));
    systemRow(3,9);systemRow(4,10);systemRow(7,11);
+   add(label("Consoles externos",19,WHITE));
+   for(int j=12;j<consoles.length;j++){
+    final int platform=j;
+    LinearLayout row=signature(j);row.setBackground(fill(Identity.tint(j,22),PANEL));
+    row.setOnClickListener(v->systemMenu(platform));add(row);
+   }
    card("Créditos e licenças","Componentes de código aberto",v->credits());
   }else{
    collection(selected);
@@ -491,7 +499,7 @@ public class Main extends Activity {
 
   new AlertDialog.Builder(this).setTitle("Perfis da Arena").setItems(consoles,(d,i)->profile(i)).setNegativeButton(Lang.t("Fechar"),null).show();
  }
- void profile(int i){new Performance(this,i);}
+ void profile(int i){if(i>=12)systemMenu(i);else new Performance(this,i);}
  void internal(int system,String key,String name){
   startActivity(new Intent(this,Nes.class).putExtra("name",name).putExtra("system",system).setData(Uri.parse(key)));
  }
@@ -506,7 +514,7 @@ public class Main extends Activity {
   int system=Integer.parseInt(data[0]);boolean playable=canPlay(system,data[1]);
   String detail=playable?(Identity.gpu(system)?tuning[system]+" Reserve espaço para a cópia temporária do disco.":"Use Salvar durante a partida e Carregar para retomar."):system==11?"Vincule a BIOS e selecione um cartucho .neo.":"Confira os formatos aceitos  •  "+formats[system];
   boolean external=!Engines.selected(this,system).isEmpty();
-  if(external)detail=Engines.label(this,system)+" · "+Lang.t("Configurar no aplicativo instalado");
+  if(external)detail=Engines.description(this,system);
   AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(consoles[system])
    .setMessage(data[1]+"\n\n"+detail)
    .setNegativeButton(Lang.t("Voltar"),null)
@@ -516,14 +524,26 @@ public class Main extends Activity {
       try{getContentResolver().releasePersistableUriPermission(Uri.parse(key),1);}catch(SecurityException ignored){}
       prefs.edit().remove(key).apply();show(3);
     }).show());
+  LinearLayout settings=box(false);
+  if(Identity.gpu(system)&&!external){
+   String pref="per."+system+"."+key;
+   String[] modes=system!=7&&getPackageManager().hasSystemFeature("android.hardware.vulkan.version")?
+     new String[]{"Padrão do console","GPU direta · 60 ms","OpenGL compatível · 160 ms","Vulkan experimental"}:
+     new String[]{"Padrão do console","GPU direta · 60 ms","OpenGL compatível · 160 ms"};
+   TextView choice=label("",15,BLUE);choice.setGravity(17);choice.setMinHeight(dp(58));
+   Runnable sync=()->choice.setText("Perfil deste jogo    /    "+modes[Math.min(prefs.getInt(pref,0),modes.length-1)]);
+   sync.run();choice.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("Perfil deste jogo").setSingleChoiceItems(modes,prefs.getInt(pref,0),(d,n)->{
+    prefs.edit().putInt(pref,n).apply();sync.run();d.dismiss();
+   }).show());settings.addView(choice);dialog.setView(settings);
+  }
   if(system==4&&!external){
    Switch nc=new Switch(this);nc.setPadding(dp(20),dp(12),dp(20),dp(12));
    nc.setChecked(prefs.getBoolean("wii."+key,false));
    nc.setText(nc.isChecked()?"Wii Remote + Nunchuk":"Wii Classic");
    nc.setOnCheckedChangeListener((v,on)->{nc.setText(on?"Wii Remote + Nunchuk":"Wii Classic");prefs.edit().putBoolean("wii."+key,on).apply();});
-   dialog.setView(nc);
+   settings.addView(nc);
   }
-  if(playable)dialog.setPositiveButton(Lang.t("Jogar"),(d,w)->Engines.play(this,system,key,data[1]));
+  if(playable)dialog.setPositiveButton(external&&Engines.manual(system)?"Abrir aplicativo":Lang.t("Jogar"),(d,w)->Engines.play(this,system,key,data[1]));
   dialog.show();
  }
  void choose(int i){
@@ -536,7 +556,7 @@ public class Main extends Activity {
    if(code==RESULT_FIRST_USER){msg("Modo de compatibilidade");nativeLaunch(games[r-300]);}
    return;
   }
-  if(r==60||r==61||r==62||(r>=70&&r<82)){
+  if(r==60||r==61||r==62||(r>=70&&r<70+consoles.length)){
    if(code==RESULT_OK&&data!=null&&data.getData()!=null){
     Uri uri=data.getData();
     try{getContentResolver().takePersistableUriPermission(uri,r==60?3:1);msg("Preparando pasta…");index(r,uri);}

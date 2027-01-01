@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      LAB_PACKAGE: com.markys.arena.labci
+      LAB_PACKAGE: com.markys.arena.labci107
     steps:
       - uses: actions/checkout@v4
         with:

@@ -3,7 +3,7 @@ class RoutesTest {
     public static void main(String[] args)throws Exception{
         java.util.HashSet<String> names=new java.util.HashSet<>();
         java.util.HashSet<Integer> colors=new java.util.HashSet<>();
-        for(int i=0;i<12;i++){
+        for(int i=0;i<16;i++){
             assert names.add(Identity.title[i])&&colors.add(Identity.ink[i]);
             assert new java.io.File("src/main/res/drawable-nodpi/console_"+i+".webp").isFile();
             assert Identity.hasBios(i)==(i==5||i==11);
@@ -23,6 +23,6 @@ class RoutesTest {
         Disc.validate(6,"iso",new byte[32],1800L*Disc.MB);
         Disc.validate(6,"cso",java.util.Arrays.copyOf("CISO0000".getBytes("US-ASCII"),32),8192);
         Disc.validate(6,"pbp",java.util.Arrays.copyOf("\0PBP0000".getBytes("US-ASCII"),32),8192);
-        System.out.println("12 routes / PSP formats and buttons OK");
+        System.out.println("16 routes / PSP formats and buttons OK");
     }
 }
