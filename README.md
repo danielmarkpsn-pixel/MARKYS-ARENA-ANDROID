@@ -1,4 +1,10 @@
-# MARKYS Arena Lab 1.0.5
+# MARKYS Arena Lab 1.0.6
+
+## Campanhas e coleção
+
+Puzzle Block tem 20 fases. Arraste da bandeja com a prévia acima do dedo ou toque na peça e no centro do destino. Sweet Blast tem 24 fases. Quatro doces ativam o dobro de pontos e cinco recarregam o bônus de quatro jogadas. Space Attack tem 12 setores. Seis abates carregam o pulso. A próxima fase fica salva após uma vitória.
+
+O APK de teste 1.0.6 usa o pacote com.markys.arena.lab106 para coexistir com 1.0.5. Para reproduzir esse pacote execute LAB_PACKAGE=com.markys.arena.lab106 bash build.sh com o SDK configurado. As preferências e os saves privados ficam separados.
 
 ## Vulkan experimental
 
@@ -45,7 +51,7 @@ Testes locais de regras, entradas e geometria em test.sh. Verificação adiciona
 
 Em Consoles, abra uma plataforma e toque em Configurações. Navegue entre os módulos usando a seta de retorno. Aplicar grava os ajustes do emulador. Pastas, ferramentas e busca de capas têm efeito imediato. Durante a pausa estão disponíveis os módulos de emulação. Para gerenciar arquivos use o menu da coleção.
 
-A busca automática fica desligada até ser ativada em Capas dos jogos. O aplicativo usa HTTPS para consultar o catálogo Named_Boxarts de https://thumbnails.libretro.com/ e solicitar os arquivos de imagem correspondentes. O serviço recebe as requisições com plataforma, nome de capa e IP. Nenhum arquivo de jogo é enviado. Busca manual e automática podem usar dados móveis. O cache pode ser removido pelo Android. As imagens locais da pasta capas têm prioridade. Correspondências ambíguas podem ficar sem imagem. Para títulos abreviados ou modificados, prefira uma imagem local com o mesmo nome base do jogo.
+A busca automática começa ligada e pode ser desativada por console. Os 12 índices compactados em assets/box contêm nomes do catálogo Named_Boxarts de https://thumbnails.libretro.com/. O aplicativo solicita a imagem por HTTPS ao Libretro e, se necessário, ao repositório libretro-thumbnails no GitHub. Esses serviços recebem plataforma, nome da capa e IP. Jogos permanecem no aparelho. A busca pode usar dados móveis. Imagens locais têm prioridade. Nomes ambíguos ou abreviados podem precisar de uma capa local.
 
 Testes de catálogo opcionais em ArtTest recebem os 12 índices HTML na ordem de ArtIndex.systems. Não há capas externas incluídas na distribuição. Validação de interface e transferência em Android físico pendente.
 

@@ -69,8 +69,8 @@ final class Performance {
   link("Dados da Arena",m.folderName(Folders.ROOT)+"   •   save, snaps e capas",()->{dialog.dismiss();m.directory(60);});
   module("Capas dos jogos","Busca online e imagens armazenadas");
   label("Libretro Thumbnails",18,ink);
-  label("A Arena consulta a lista da plataforma e pede as imagens pelo título correspondente. Seus arquivos de jogo ficam no celular. Capas locais têm prioridade. As buscas usam internet e podem consumir dados móveis.",14,Main.SOFT);
-  Switch auto=toggle("Buscar ao atualizar a coleção",prefs.getBoolean("autoArt."+i,false));
+  label("A Arena busca as imagens por título no Libretro e no GitHub. Seus arquivos de jogo ficam no celular. Capas locais têm prioridade. As buscas usam internet e podem consumir dados móveis.",14,Main.SOFT);
+  Switch auto=toggle("Buscar ao atualizar a coleção",prefs.getBoolean("autoArt."+i,true));
   auto.setOnCheckedChangeListener((v,on)->{prefs.edit().putBoolean("autoArt."+i,on).apply();if(on)Covers.fetch(m,i,false);});
   label("Preferência para títulos sem região",15,ink);
   RadioGroup region=options(new String[]{"Estados Unidos","Europa","Japão","Brasil","Mundial"},prefs.getInt("regionArt."+i,0));

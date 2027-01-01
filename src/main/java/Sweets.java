@@ -1,8 +1,14 @@
 package com.markys.arena;
 
 class Sweets extends Classic {
+    static final int[] scene={0x90292852,0x90337184,0x90843865,0x905255a6};
     int[] a=new int[64];
     long cleared;int chain;
+    int level=1,goal=1500,buff,bombs=1;
+    void stage(int n){
+        level=n;goal=1500+110*(n-1);moves=25+(n-1)/4;
+        help="Fase "+level+"  •  Combine 4 para dobrar pontos por 3 jogadas.";
+    }
     int moves=25,score,sel=-1;
     Sweets(){help="Troque vizinhos para alinhar 3 ou mais doces. Meta de 1.500 pontos.";generate();}
     int fresh(){return 1+(int)(Math.random()*6);}
@@ -28,33 +34,43 @@ class Sweets extends Classic {
         return false;
     }
     void tap(int x,int y){
-        if(y>=800)return;
+        if(y>=800){
+            if(y>=843&&y<=915&&x>=610&&x<=775&&bombs>0&&moves>0){bombs--;moves+=4;sel=-1;}
+            return;
+        }
         int j=y/100*8+x/100,i=sel;sel=j;
         if(i<0||Math.abs(i%8-j%8)+Math.abs(i/8-j/8)!=1)return;
         swap(i,j);sel=-1;
         if(match()==0){swap(i,j);return;}
-        cleared=0;moves--;int combo=1;long mask;
+        boolean doubled=buff>0;if(doubled)buff--;cleared=0;moves--;int combo=1;long mask;
         while((mask=match())!=0){
-            cleared|=mask;chain=combo;score+=10*combo++*Long.bitCount(mask);
+            cleared|=mask;chain=combo;int count=Long.bitCount(mask);
+            score+=(doubled?20:10)*combo++*count;
+            if(count>=4)buff=3;
+            if(count>=5)bombs=Math.min(3,bombs+1);
             for(int col=0;col<8;col++){
                 int dest=56+col;
                 for(int k=dest;k>=0;k-=8)if((mask&(1L<<k))==0){a[dest]=a[k];dest-=8;}
                 for(;dest>=0;dest-=8)a[dest]=fresh();
             }
         }
-        if(score>=1500)end="Meta alcançada!";
+        if(score>=goal)end="Meta alcançada!";
         else if(moves==0)end=score+" pontos";
         else if(!possible())generate();
     }
     void draw(Surface s){
         for(int i=0;i<64;i++){
             int x=i%8*100,y=i/8*100,n=a[i]-1;
-            s.box(x+3,y+3,94,94,21,sel==i?gold:((i+i/8)%2==0?0x90112045:0x90292852));
+            s.box(x+3,y+3,94,94,21,sel==i?gold:((i+i/8)%2==0?0x90112045:scene[(level-1)/6]));
             s.dot(x+50,y+55,41,0x55000000);
             s.sprite(n,x+50,y+50,sel==i?98:87,sel==i?-9:0);
         }
         s.box(8,830,784,150,32,0xef151535);
-        s.text(score+" / 1500",205,887,44,white);s.text(moves+" jogadas",610,887,36,gold);
-        s.box(42,937,716,15,7,0xff3a3556);s.box(42,937,Math.min(716,score*716/1500),15,7,sky);
+        s.text("FASE "+level+"    "+score+" / "+goal,199,880,32,white);
+        s.text(moves+" jog.",490,875,30,gold);
+        if(buff>0)s.text("×2   •   "+buff,490,911,23,sky);
+        s.box(610,843,165,72,20,bombs>0?0xff006ece:navy);
+        s.text("+4   ×"+bombs,692,879,30,white);
+        s.box(42,937,716,15,7,0xff3a3556);s.box(42,937,Math.min(716,score*716/goal),15,7,sky);
     }
 }

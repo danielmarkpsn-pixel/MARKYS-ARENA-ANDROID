@@ -12,6 +12,12 @@ final class ArtIndex {
  }
  static String simple(String s){return norm(s.replaceAll("\\s*[(](USA|World|Europe|Japan|Brazil|Australia|En|Rev |Disc |[A-Z][a-z],).*","").replaceAll("\\[[^]]*\\]",""));}
  final Map<String,String> full=new HashMap<>(),shortNames=new HashMap<>();
+ final Map<String,String> regional=new HashMap<>();
+ static String clean(String s){
+  return s.replaceAll("(?i)\\[(?:[^]]*)\\]|\\((?:rev |disc |disk |v[0-9]|en,|pt-br|beta|proto)[^)]*\\)","")
+   .replaceAll("(?i)^([A-Z]{4}[-_ ]?\\d{3}[.]?\\d{2}|[0-9]{4}) +[-_] +","")
+   .replaceAll("(?i)\\(U\\)","(USA)").replaceAll("(?i)\\(E\\)","(Europe)").replaceAll("(?i)\\(J\\)","(Japan)").trim();
+ }
  static void put(Map<String,String> m,String key,String link){
   if(key.isEmpty())return;String old=m.putIfAbsent(key,link);if(old!=null&&!link.equals(old))m.put(key,"");
  }
@@ -21,7 +27,8 @@ final class ArtIndex {
    String link=match.group(1);
    try{
     String title=URLDecoder.decode(link.substring(0,link.length()-4).replace("+","%2B"),"UTF-8");
-    put(full,norm(title),link);put(shortNames,simple(title),link);
+    put(full,norm(title),link);
+    String regionKey=clean(title);put(regional,norm(regionKey),link);put(shortNames,simple(title),link);
    }catch(IllegalArgumentException ignored){}
   }
   if(full.isEmpty())throw new IOException("Catálogo vazio");
@@ -29,8 +36,14 @@ final class ArtIndex {
  static final String[] region={"USA","Europe","Japan","Brazil","World"};
  String find(String name,int preference){
   String value=full.get(norm(name));
+  if(value==null){
+   name=clean(name);
+   value=full.get(norm(name));
+   if(value==null)value=regional.get(norm(name));
+  }
   if(value==null&&norm(name).equals(simple(name))){
    value=full.get(norm(name+region[preference]));
+   if(value==null)value=regional.get(norm(name+region[preference]));
    if(value==null)value=shortNames.get(simple(name));
   }
   return value==null||value.isEmpty()?null:value;

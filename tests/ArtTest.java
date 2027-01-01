@@ -7,6 +7,7 @@ class ArtTest {
   assert a.find("Teste (Japan)",0)==null;
   assert a.find("Teste",2)==null;
   assert a.find("Sólo",1).equals("Solo.png");
+  assert a.find("Teste (U) [!]",0).contains("USA");assert a.find("Teste (Europe) (Rev 1)",0).contains("Europe");
   assert a.find("Bad",0)==null;
   for(int id=0;id<args.length;id++){
    ArtIndex index=new ArtIndex(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(args[id])),"UTF-8"));

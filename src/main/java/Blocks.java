@@ -18,6 +18,19 @@ final class Blocks {
         }
         return true;
     }
+    int snap(int slot,float x,float y){
+        if(slot<0||slot>=3||hand[slot]<0||x<0||x>=8||y<0||y>=8)return -1;
+        int width=1,height=1;
+        for(int a:forms[hand[slot]]){width=Math.max(width,a%4+1);height=Math.max(height,a/4+1);}
+        x=Math.max(0,Math.min(8-width,x-width*.5f));
+        y=Math.max(0,Math.min(8-height,y-height*.5f));
+        float best=.81f;int pos=-1;
+        for(int k=0;k<64;k++){
+            float dx=x-k%8,dy=y-k/8,d=dx*dx+dy*dy;
+            if(d<best&&fits(slot,k)){pos=k;best=d;}
+        }
+        return pos;
+    }
     boolean place(int slot,int pos){
         if(!fits(slot,pos))return false;
         int type=hand[slot];

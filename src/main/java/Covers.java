@@ -12,7 +12,7 @@ final class Covers {
  static byte[] get(String url,int limit)throws IOException{
   HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
   c.setInstanceFollowRedirects(false);c.setConnectTimeout(6000);c.setReadTimeout(10000);
-  c.setRequestProperty("User-Agent","MarkysArenaLab/1.0.5");
+  c.setRequestProperty("User-Agent","MarkysArenaLab/1.0.6");
   try{
    if(c.getResponseCode()!=200||c.getContentLength()>limit)throw new IOException();
    try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){
@@ -22,7 +22,7 @@ final class Covers {
    }
   }finally{c.disconnect();}
  }
- static File folder(Main m,int id){return new File(m.getCacheDir(),"covers-"+id);}
+ static File folder(Main m,int id){return new File(m.getFilesDir(),"covers-"+id);}
  static File file(Main m,int id,String name){
   return new File(folder(m,id),UUID.nameUUIDFromBytes(name.getBytes(java.nio.charset.StandardCharsets.UTF_8))+".jpg");
  }
@@ -45,7 +45,7 @@ final class Covers {
   }finally{b.recycle();tmp.delete();}
  }
  static void fetch(Main m,int id,boolean manual){
-  if(!manual&&!m.prefs.getBoolean("autoArt."+id,false))return;
+  if(!manual&&!m.prefs.getBoolean("autoArt."+id,true))return;
   if(!active.add(id)){if(manual)m.msg("Busca em andamento");return;}
   if(manual)m.msg("Buscando capas no Libretro…");
   queue.execute(()->{
@@ -53,16 +53,25 @@ final class Covers {
    try{
     ArtIndex catalog=null;folder(m,id).mkdirs();
     for(String key:m.files()){
-     if(m.isDestroyed()||(!manual&&!m.prefs.getBoolean("autoArt."+id,false)))break;
+     if(m.isDestroyed()||(!manual&&!m.prefs.getBoolean("autoArt."+id,true)))break;
      String value=m.prefs.getString(key,"");if(!value.startsWith(id+":"))continue;
      String name=value.substring(value.indexOf(':')+1);
      if(local(m,id,name)!=null)continue;
      String base=ArtIndex.base(id);
-     if(catalog==null)catalog=new ArtIndex(new String(get(base,12582912),"UTF-8"));
+     if(catalog==null){
+      try(InputStream stream=new java.util.zip.GZIPInputStream(m.getAssets().open("box/"+id+".gz"));ByteArrayOutputStream bytes=new ByteArrayOutputStream()){
+       byte[] buf=new byte[16384];int len;while((len=stream.read(buf))!=-1)bytes.write(buf,0,len);
+       catalog=new ArtIndex(bytes.toString("UTF-8"));
+      }catch(IOException bad){catalog=new ArtIndex(new String(get(base,12582912),"UTF-8"));}
+     }
      String match=catalog.find(Folders.stem(name),m.prefs.getInt("regionArt."+id,0));
      if(match==null){missing++;continue;}
      try{cache(file(m,id,name),get(base+match,5242880));saved++;}
-     catch(IOException ex){if(++errors>=3)break;}
+     catch(IOException ex){
+      String repo=ArtIndex.systems[id].replace(" ","_");
+      try{cache(file(m,id,name),get("https://raw.githubusercontent.com/libretro-thumbnails/"+repo+"/master/Named_Boxarts/"+match,5242880));saved++;}
+      catch(IOException failed){errors++;if(errors>=4&&saved==0&&failed instanceof java.net.UnknownHostException)break;}
+     }
      Thread.sleep(500);
     }
    }catch(Exception ex){errors++;}
@@ -70,7 +79,7 @@ final class Covers {
     active.remove(id);
     String status=saved+" novas  •  "+missing+" sem correspondência  •  "+errors+" falhas";
     m.prefs.edit().putString("lastArt."+id,status).apply();
-    boolean update=saved>0;
+    boolean update=saved>0||manual||m.browsing;
     m.runOnUiThread(()->{
      if(m.isDestroyed())return;
      if(manual)m.msg(status);

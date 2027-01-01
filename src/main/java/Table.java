@@ -16,11 +16,25 @@ final class Table extends View {
     final Blocks b;
     int selected=-1,hover=-1;
     float ox,oy,u;
+    int level,goal,pop,spark;
+    long flash;
+    boolean tray;
+    android.media.SoundPool sound;
+    protected void onDetachedFromWindow(){
+        if(sound!=null)sound.release();
+        super.onDetachedFromWindow();
+    }
     boolean finished,reported;final int mode;
     Table(Main host,TextView status,int mode){
         super(host);this.mode=mode;this.host=host;this.status=status;cpu=mode==1;
         records=host.getSharedPreferences("records",0);
         d=mode==0?null:new Draughts();b=d==null?new Blocks():null;
+        if(mode==0){
+            level=records.getInt("level",1);goal=80+20*(level-1);
+            sound=new android.media.SoundPool.Builder().setMaxStreams(3).build();
+            pop=sound.load(host,getResources().getIdentifier("pop","raw",host.getPackageName()),1);
+            spark=sound.load(host,getResources().getIdentifier("spark","raw",host.getPackageName()),1);
+        }
         update();
     }
     boolean automatic(){return d!=null&&cpu&&d.side<0;}
@@ -35,13 +49,17 @@ final class Table extends View {
                 if(isAttachedToWindow())move(d.computer());
             },480);
         }else{
-            finished=b.over();
+            finished=b.score>=goal||b.over();
             int best=Math.max(b.score,records.getInt("blocks",0));
             if(best>records.getInt("blocks",0))records.edit().putInt("blocks",best).apply();
-            status.setText((finished?"Fim   •   ":"")+b.score+" pontos   /   Recorde  "+best);
+            status.setText("Fase "+level+"    •    "+b.score+" / "+goal+" pts    •    Melhor "+best);
         }
         if(finished&&!reported){
             reported=true;post(()->{
+             if(isAttachedToWindow()&&b!=null&&b.score>=goal){
+                 records.edit().putInt("level",level%20+1).apply();
+                 ArenaUI.result(host,"Puzzle Block",level==20?"Campanha concluída":"Vitória",status.getText().toString(),level==20?"Recomeçar":"Próxima fase",()->host.openTable(0),()->host.show(1));return;
+             }
              if(isAttachedToWindow())host.finished(d==null?"Puzzle Block":"Damas",d==null?"Fim de jogo":d.winner==3?"Empate":cpu&&d.winner!=1?"Derrota":"Vitória",status.getText().toString(),()->host.openTable(mode));
             });
         }
@@ -60,13 +78,17 @@ final class Table extends View {
         int pos=x>=0&&x<8&&y>=0&&y<8?(int)x+8*(int)y:-1;
         int action=e.getActionMasked();
         if(d!=null){if(action==1&&pos>=0)tap(pos);return true;}
+        if(action==0)tray=y>=8;
         if(action==0&&y>=8&&y<10.5&&x>=0&&x<8){
             int slot=(int)(x*3/8);
-            if(b.hand[slot]>=0)selected=slot;
+            selected=b.hand[slot]>=0?slot:-1;
         }
-        hover=pos;
+        if(action==0||action==2)hover=y<8?b.snap(selected,x,y-(tray?.85f:0)):-1;
+        if(action==1&&tray&&(y>=8||x<0||x>=8||y<0))hover=-1;
         if(action==1||action==3){
-            if(action==1&&pos>=0&&selected>=0&&b.place(selected,pos)){
+            if(action==1&&hover>=0&&selected>=0&&b.place(selected,hover)){
+                if(b.lines>0)flash=android.os.SystemClock.uptimeMillis();
+                if(host.prefs.getBoolean("sfx",true))sound.play(b.lines>0?spark:pop,.7f,.7f,1,0,1+Math.min(4,b.lines)*.12f);
                 selected=-1;performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);update();
             }
             hover=-1;
@@ -89,6 +111,11 @@ final class Table extends View {
         u=Math.min((getWidth()-host.dp(18))/8f,getHeight()/height);
         if(u<=0)return;
         ox=(getWidth()-8*u)/2;oy=(getHeight()-height*u)/2;
+        if(b!=null){
+            int accent=new int[]{0xff084485,0xff473580,0xff006360,0xff80345a}[(level-1)/5];
+            paint.setShader(new RadialGradient(getWidth()*.5f,oy+u*4,u*7,accent,BG,Shader.TileMode.CLAMP));
+            c.drawPaint(paint);paint.setShader(null);
+        }
         c.translate(ox,oy);
         for(int i=0;i<64;i++){
             float x=i%8*u,y=i/8*u;
@@ -117,6 +144,15 @@ final class Table extends View {
                 else if(selected<0)c.drawCircle((m.from%8+.5f)*u,(m.from/8+.87f)*u,.07f*u,paint);
             }
             return;
+        }
+        paint.setColor(BLUE);c.drawRoundRect(0,u*8.08f,u*8*Math.min(goal,b.score)/goal,u*8.17f,4,4,paint);
+        float elapsed=(android.os.SystemClock.uptimeMillis()-flash)/520f;
+        if(elapsed<1){
+            for(int j=0;j<40;j++){
+                paint.setColor(palette[1+j%5]);paint.setAlpha((int)(255*(1-elapsed)));
+                c.drawCircle((float)(4+elapsed*5*Math.cos(j*2.4))*u,(float)(4+elapsed*5*Math.sin(j*2.4))*u,u*.1f,paint);
+            }
+            postInvalidateOnAnimation();
         }
         for(int i=0;i<3;i++){
             int type=b.hand[i];if(type<0)continue;

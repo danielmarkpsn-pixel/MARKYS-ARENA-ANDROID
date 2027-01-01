@@ -18,6 +18,8 @@ public class Rules {
    }
    assert d.winner!=0;
   }
+  Blocks check=new Blocks();check.hand[0]=5;assert check.snap(0,7.9f,7.9f)==54;assert check.snap(0,-1,2)==-1;check.cells[54]=1;assert check.snap(0,7.9f,7.9f)==-1;
+  for(int t=0;t<Blocks.forms.length;t++){Blocks g=new Blocks();g.hand[0]=t;for(int x=0;x<80;x++)for(int y=0;y<80;y++){int pos=g.snap(0,x/10f,y/10f);assert pos>=0&&g.fits(0,pos);}}
   Blocks b=new Blocks();b.hand[0]=1;assert !b.place(0,7);assert b.score==0;
   for(int i=1;i<8;i++)b.cells[i]=b.cells[i*8]=1;
   b.hand[0]=0;assert b.place(0,0);assert b.score==41&&b.lines==2;

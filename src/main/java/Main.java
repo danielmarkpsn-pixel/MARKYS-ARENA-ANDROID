@@ -265,7 +265,7 @@ public class Main extends Activity {
   add(line);
  }
  boolean browsing;
- void browse(int i){selected=i;browsing=true;show(3);}
+ void browse(int i){Covers.fetch(this,i,false);selected=i;browsing=true;show(3);}
  void openModule(int id,String name){new Performance(this,id,null,name);}
  protected void onResume(){
   super.onResume();
@@ -313,6 +313,7 @@ public class Main extends Activity {
   if(games.isEmpty())card("Escolher diretório de jogos",formats[i],v->directory(70+i));
   card("Abrir arquivo",formats[i],v->choose(i));
   add(label( "JOGOS    /    "+games.size(),14,Identity.ink[i]));
+  if(!games.isEmpty())card("Buscar capas ausentes",Covers.active.contains(i)?"Buscando…":prefs.getString("lastArt."+i,"Libretro Thumbnails"),v->Covers.fetch(this,i,true));
   Shelf.render(this,i,games);
  }
  void section(String name,int target){
@@ -322,12 +323,14 @@ public class Main extends Activity {
  }
  void tiles(int first){
   LinearLayout row=box(true);
-  String[] titles={"Xadrez","Dominó","Sinuca","SNES","Mega Drive","Master System","Damas","Puzzle Block","Sweet Blast","Space Attack"};
-  for(int i=first;i<first+(first>=6?2:3);i++){
+  String[] titles={"Xadrez","Dominó","Sinuca","SNES","Mega Drive","Master System","Damas","Puzzle Block","Sweet Blast","Space Attack","Snake Attack"};
+  for(int i=first;i<first+(first==6?2:3);i++){
    final int index=first==9?i-1:i;LinearLayout tile=box(false);
    if(first==3&&systems==null)systems=atlas("systems");
-   Bitmap sheet=first==3?systems:first==9?extra:art;
+   Bitmap sheet=first==3?systems:art;
    int w=sheet.getWidth()/3,h=sheet.getHeight()/(first==9?1:3),x=(first==9&&i==10?2:i%3)*w,y=first==9?0:i/3*h;
+   int cell=new int[]{0,2,3,0,0,0,1,4,5,6,7}[index];
+   h=sheet.getHeight()/3;x=cell%3*w;y=cell/3*h;
    if(first==3){w=sheet.getWidth()/2;h=sheet.getHeight()/2;x=(i-3)%2*w;y=(i-3)/2*h;}
    tile.addView(new Picture(sheet,new Rect(x+6,y+6,x+w-6,y+h-6),titles[index]),-1,-2);
    TextView title=label(titles[index],first==3?12:14,WHITE);title.setTypeface(ArenaUI.font(this));title.setGravity(17);title.setPadding(0,dp(6),0,dp(6));tile.addView(title);
@@ -339,7 +342,7 @@ public class Main extends Activity {
   }add(row);
  }
  public void onCreate(Bundle b){
-  super.onCreate(b);Lang.init(this);brand=atlas("brand");art=atlas("covers");extra=atlas("extra");prefs=getSharedPreferences("arena",0);
+  super.onCreate(b);Lang.init(this);brand=atlas("brand");art=atlas("arena_series");prefs=getSharedPreferences("arena",0);
   root=box(false);root.setBackgroundColor(BG);setContentView(root);
   root.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
   if(Build.VERSION.SDK_INT<35)getWindow().getDecorView().setSystemUiVisibility(1792);
@@ -357,9 +360,26 @@ public class Main extends Activity {
   root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
   header();
   if(n==0||n==1){
-   Picture banner=new Picture(brand,new Rect(1045,150,1519,390),"Jogar Snake Attack");
-   banner.setOnClickListener(v->launch(games[0]));add(banner);
-   TextView score=label("OFFLINE     /     Recorde   "+prefs.getInt("best",0),12,SOFT);score.setGravity(17);add(score);
+   int unit=art.getWidth()/3;
+   Picture banner=new Picture(art,new Rect(unit+6,unit+6,unit*2-6,unit*2-6),"Jogar Puzzle Block"){
+    {ratio=.45f;}
+    protected void onDraw(Canvas c){
+     float w=getWidth(),h=getHeight();
+     Path clip=new Path();clip.addRoundRect(new RectF(0,0,w,h),dp(17),dp(17),Path.Direction.CW);c.clipPath(clip);
+     c.drawColor(0xff071b3b);
+     c.drawBitmap(img,region,new RectF(w-h*1.35f,-.18f*h,w,1.17f*h),brush);
+     brush.setShader(new LinearGradient(w*.37f,0,w*.72f,0,0xff071b3b,0x00071b3b,Shader.TileMode.CLAMP));
+     c.drawRect(0,0,w,h,brush);brush.setShader(null);
+     brush.setTypeface(ArenaUI.font(Main.this));brush.setTextSize(w*.031f);brush.setColor(0xff66d9ff);
+     c.drawText("MARKYS   /   ARENA",w*.055f,h*.21f,brush);
+     brush.setTextSize(w*.086f);brush.setColor(WHITE);
+     c.drawText("Puzzle",w*.05f,h*.46f,brush);c.drawText("Block",w*.05f,h*.66f,brush);
+     brush.setColor(BLUE);c.drawRoundRect(w*.05f,h*.74f,w*.37f,h*.93f,h*.07f,h*.07f,brush);
+     brush.setTextSize(w*.038f);brush.setColor(WHITE);c.drawText(Lang.t("Jogar"),w*.14f,h*.865f,brush);
+    }
+   };
+   banner.setOnClickListener(v->launch(games[5]));add(banner);
+   TextView score=label("OFFLINE     /     Recorde   "+getSharedPreferences("records",0).getInt("blocks",0),12,SOFT);score.setGravity(17);add(score);
    if(n==0){
     section("Clássicos",1);tiles(0);
     section("Consoles",2);tiles(3);
@@ -567,7 +587,7 @@ public class Main extends Activity {
   matchBar(mode==0?"Puzzle Block":"Damas");
   TextView status=label("",16,WHITE);status.setGravity(17);root.addView(status,-1,-2);
   table=new Table(this,status,mode);root.addView(table,new LinearLayout.LayoutParams(-1,0,1));
-  TextView help=label(mode==0?"Escolha um bloco e toque no canto superior esquerdo do encaixe.":"Toque na peça e depois no destino azul.",13,SOFT);
+  TextView help=label(mode==0?"Arraste da bandeja ou selecione e toque no centro do encaixe.":"Toque na peça e depois no destino azul.",13,SOFT);
   help.setGravity(17);root.addView(help,-1,-2);
   TextView reset=label("Nova partida",15,WHITE);reset.setGravity(17);ArenaUI.style(reset,true);
   reset.setOnClickListener(v->{if(table.finished)openTable(mode);else confirm(()->openTable(mode));});

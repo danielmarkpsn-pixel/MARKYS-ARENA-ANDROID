@@ -13,7 +13,7 @@ final class Arcade extends View implements Classic.Surface {
 
     boolean paused,reported;final int index;final Main host;
     long last;
-    Bitmap art;android.media.SoundPool effects;int[] tones=new int[5];
+    int pickups; Bitmap art;android.media.SoundPool effects;int[] tones=new int[5];
     int hits,damage=3,points,frame=-1;
     long flash,burst;
     final Rect source=new Rect();final RectF dest=new RectF();
@@ -30,7 +30,11 @@ final class Arcade extends View implements Classic.Surface {
         canvas.save();canvas.rotate(angle,x,y);canvas.drawBitmap(art,source,dest,p);canvas.restore();
     }
     Arcade(Main host,int id){
-        super(host);this.host=host;index=id;game=Classic.create(id);p.setTextAlign(Paint.Align.CENTER);p.setTypeface(ArenaUI.font(host));
+        super(host);this.host=host;index=id;game=Classic.create(id);
+        int stage=host.prefs.getInt("stage."+id,1);
+        if(id==6)((Sweets)game).stage(stage);
+        if(id==7)((SpaceAttack)game).stage(stage);
+        p.setTextAlign(Paint.Align.CENTER);p.setTypeface(ArenaUI.font(host));
         if(id==6||id==7){
          art=host.atlas("arcade_icons");
          effects=new android.media.SoundPool.Builder().setMaxStreams(6).setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_GAME).build()).build();
@@ -76,7 +80,7 @@ final class Arcade extends View implements Classic.Surface {
         c.drawRect(0,0,800,1000,backdrop);
         if(game instanceof SpaceAttack){
             dot(135,280,201,0x1545afff);dot(135,280,185,0x2545afff);
-            p.setShader(new RadialGradient(233,180,270,0xff336caa,0xff090e28,Shader.TileMode.CLAMP));
+            p.setShader(new RadialGradient(233,180,270,new int[]{0xff336caa,0xffb65234,0xff763dc9,0xff00aca9}[(((SpaceAttack)game).level-1)%4],0xff090e28,Shader.TileMode.CLAMP));
             dot(135,280,172,WHITE);p.setShader(null);
             p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(9);p.setColor(0x557dceff);
             c.save();c.rotate(-26,135,280);c.drawArc(-120,232,390,328,0,180,false,p);c.restore();p.setStyle(Paint.Style.FILL);
@@ -87,6 +91,7 @@ final class Arcade extends View implements Classic.Surface {
             SpaceAttack sp=(SpaceAttack)game;
             if(frame/10!=(sp.time+9)/10&&sp.time>0)play(0,.17f,1);
             frame=sp.time+9;
+            if(pickups!=sp.pickups){pickups=sp.pickups;play(3,.8f,1.4f);}
             if(hits!=sp.kills){play(1,.72f,1);hits=sp.kills;}
             if(damage!=sp.hp){play(4,.8f,1);damage=sp.hp;flash=clock;}
             if(clock-flash<180){p.setColor(Color.argb((int)((180-clock+flash)/2),255,40,80));c.drawRect(0,0,800,1000,p);}
@@ -106,9 +111,18 @@ final class Arcade extends View implements Classic.Surface {
             reported=true;post(()->{
                 if(!isAttachedToWindow())return;
                 String outcome=game.end.contains("Empate")?"Empate":game.end.contains("CPU venceu")?"Derrota":"Fim de partida";
-                if(game instanceof SpaceAttack)outcome=((SpaceAttack)game).kills>=30?"Vitória":"Derrota";
-                if(game instanceof Sweets)outcome=((Sweets)game).score>=1500?"Vitória":"Derrota";
-                String detail=game instanceof Sweets?((Sweets)game).score+" de 1.500 pontos":game instanceof SpaceAttack?((SpaceAttack)game).kills+" de 30 drones abatidos":game.end;
+                if(index==6||index==7){
+                    Sweets sw=index==6?(Sweets)game:null;
+                    SpaceAttack sp=index==7?(SpaceAttack)game:null;
+                    int level=sw!=null?sw.level:sp.level,limit=sw!=null?24:12;
+                    boolean win=sw!=null?sw.score>=sw.goal:sp.hp>0&&sp.kills>=sp.goal;
+                    String detail="Fase "+level+" / "+limit+"   •   "+(sw!=null?sw.score+" de "+sw.goal+" pontos":sp.kills+" de "+sp.goal+" drones");
+                    if(win)host.prefs.edit().putInt("stage."+index,level%limit+1).apply();
+                    play(win?3:4,.9f,win?1.45f:.7f);
+                    ArenaUI.result(host,host.games[index],win?(level==limit?"Campanha concluída":"Vitória"):"Derrota",detail,win?(level==limit?"Recomeçar":"Próxima fase"):"Tentar novamente",()->host.openClassic(index),()->host.show(1));
+                    return;
+                }
+                String detail=game.end;
                 host.finished(host.games[index],outcome,detail,()->host.openClassic(index));
             });
         }
