@@ -1,10 +1,30 @@
 <resources>
- <color name="night">#030a19</color>
+ <!-- Identidade MARKYS / Electric Blue: fundo noite, acento #009dff, ícones claros nas barras. -->
+ <color name="night">#05080d</color>
+ <color name="electric">#009dff</color>
+ <color name="ice">#66d9ff</color>
  <style name="ArenaBase" parent="@android:style/Theme.Material.NoActionBar">
   <item name="android:windowBackground">@color/night</item>
   <item name="android:statusBarColor">@color/night</item>
   <item name="android:navigationBarColor">@color/night</item>
-  <item name="android:colorAccent">#46adff</item>
+  <item name="android:windowLightStatusBar">false</item>
+  <item name="android:windowLightNavigationBar">false</item>
+  <item name="android:colorAccent">@color/electric</item>
+  <item name="android:colorBackground">@color/night</item>
+  <item name="android:textColorPrimary">#f3f8ff</item>
+  <item name="android:textColorSecondary">#acc1d7</item>
+  <item name="android:textColorHint">#7e93ab</item>
+  <item name="android:alertDialogTheme">@style/ArenaDialog</item>
  </style>
- <style name="ArenaLaunch" parent="ArenaBase"/>
+ <!-- Diálogos (ficha do jogo, pastas, perfis, créditos) na identidade, não no tema padrão. -->
+ <style name="ArenaDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+  <item name="android:windowBackground">#0a1626</item>
+  <item name="android:colorAccent">@color/electric</item>
+  <item name="android:textColorPrimary">#f3f8ff</item>
+  <item name="android:textColorSecondary">#acc1d7</item>
+ </style>
+ <!-- Lançamento com marca (antes: igual ao tema base, sem marca). -->
+ <style name="ArenaLaunch" parent="ArenaBase">
+  <item name="android:windowBackground">@drawable/launch</item>
+ </style>
 </resources>
