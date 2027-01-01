@@ -2,6 +2,7 @@ package com.markys.arena;
 class CartridgeTest {
     public static void main(String[] args){
         byte[] data=new byte[16+16384];
+        assert !Cartridge.valid(null);
         assert !Cartridge.valid(data);
         data[0]=78;data[1]=69;data[2]=83;data[3]=26;data[4]=1;
         assert Cartridge.valid(data);

@@ -43,6 +43,26 @@ class AllGames {
         for(int level=1;level<=12;level++){SpaceAttack pilot=new SpaceAttack();pilot.stage(level);pilot.kills=pilot.goal-1;pilot.charge=6;pilot.foes.add(new float[]{400,200,0});pilot.tap(700,940);assert !pilot.end.isEmpty()&&pilot.kills==pilot.goal;}
         SpaceAttack sp=new SpaceAttack();sp.tap(2,1);
         for(int i=0;i<10000&&sp.active();i++)sp.tick();assert !sp.end.isEmpty();
+        // Pulse button never steers; a drone leaking far away deals no damage.
+        SpaceAttack guard=new SpaceAttack();guard.tap(400,500);
+        int shipX=guard.x;guard.tap(680,950);assert guard.target==400&&guard.x==shipX;
+        guard.foes.add(new float[]{700,874,0});
+        for(int i=0;i<5;i++)guard.tick();
+        assert guard.hp==3;
+        // Snake double turn inside one tick is queued, not lost.
+        Snake snake=new Snake();
+        snake.turn(-16);snake.turn(-1);snake.step();
+        assert snake.dir==-16&&!snake.dead;snake.step();
+        assert snake.dir==-1&&!snake.dead;
+        Snake reverse=new Snake();reverse.turn(-1);reverse.step();
+        assert reverse.dir==1&&!reverse.dead;
+        // Domino CPU sheds its heaviest playable tile.
+        Domino shed=new Domino();shed.line.add(66);
+        shed.bot.clear();shed.bot.add(61);shed.bot.add(66);shed.bot.add(10);
+        assert shed.botChoice()==66;
+        // Pool: a tiny pull cancels instead of firing an accidental shot.
+        Pool gentle=new Pool();gentle.tap(400,500);gentle.drag(400,520);gentle.release();
+        assert !gentle.rolling;
         for(int id:new int[]{1,3,4,6,7})assert !Classic.create(id).help.isEmpty();
         System.out.println("5 arcade games OK");
     }

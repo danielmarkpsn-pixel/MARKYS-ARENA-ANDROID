@@ -8,6 +8,8 @@ class MultiTest {
             assert Multi.mask(keys,196,265)==0;
             try{Multi.cartridge(id,new byte[23]);throw new AssertionError();}catch(java.io.IOException expected){}
         }
+        try{Multi.cartridge(0,null);throw new AssertionError();}catch(java.io.IOException expected){}
+        try{Multi.cartridge(8,new byte[100]);throw new AssertionError();}catch(java.io.IOException expected){}
         assert Multi.cartridge(0,new byte[33280]).length==32768;
         byte[] md=new byte[524288];System.arraycopy("SEGA".getBytes("US-ASCII"),0,md,256,4);
         assert Multi.cartridge(8,md)==md;

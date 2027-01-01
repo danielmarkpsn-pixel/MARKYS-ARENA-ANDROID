@@ -11,6 +11,12 @@ class GameFilesTest{
   values.put("content://other","0:test:1.BIN");
   Set<String> games=GameFiles.select(values);
   assert games.size()==12;for(int i=0;i<12;i++)assert games.contains("content://doc/"+i);
+  // Parser manual equivale ao regex antigo, inclusive bordas.
+  assert GameFiles.linked("0:a")&&GameFiles.linked("11:a\nb")&&GameFiles.linked("9:a:b");
+  assert !GameFiles.linked("12:a")&&!GameFiles.linked("00:a")&&!GameFiles.linked("01:a");
+  assert !GameFiles.linked("1:")&&!GameFiles.linked(":a")&&!GameFiles.linked("a:b");
+  assert GameFiles.identity("  SÓLO.BIN ").equals(GameFiles.identity("sólo.bin"));
+  assert GameFiles.identity("plain.bin").equals("plain.bin");
   System.out.println("Game library after controller settings OK");
  }
 }

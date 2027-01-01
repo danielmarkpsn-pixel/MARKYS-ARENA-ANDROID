@@ -21,6 +21,17 @@ public class BiosTest {
    try{Bios.install(bad,writer);throw new AssertionError();}catch(IOException expected){}
    assert stored[0]==valid;
   }
+  // usa_2slt.bin inválido não derruba zip com sp-u2.sp1 válido.
+  ByteArrayOutputStream extra=new ByteArrayOutputStream();
+  try(ZipOutputStream out=new ZipOutputStream(extra)){
+   for(int i=0;i<4;i++){out.putNextEntry(new ZipEntry(Bios.names[i]));out.write(new byte[131072]);out.closeEntry();}
+   out.putNextEntry(new ZipEntry(Bios.names[5]));out.write(new byte[10]);out.closeEntry();
+  }
+  byte[] withAlias=extra.toByteArray();
+  Bios.install(withAlias,writer);assert stored[0]==withAlias;
+  try{Bios.europe(new File("nao-existe-neogeo.zip"));throw new AssertionError();}
+  catch(IOException expected){assert expected.getMessage().contains("Neo Geo");}
+  try{Bios.ps1(null);throw new AssertionError();}catch(IOException expected){}
   System.out.println("MVS archive structure + preservation OK");
  }
 }

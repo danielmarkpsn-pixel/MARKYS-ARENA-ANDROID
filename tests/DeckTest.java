@@ -3,6 +3,8 @@ class DeckTest {
  public static void main(String[] args){
   int count=0;
   assert DeckPlan.axes(1,-1,0,0,0,0,24,false)==144;
+  assert DeckPlan.axes(.4f,0,0,0,0,0,24,false)==128;
+  assert DeckPlan.axes(.3f,0,0,0,0,0,24,false)==0;
   assert DeckPlan.axes(0,0,0,0,-1,1,24,true)==96;
   assert DeckPlan.axes(.2f,0,0,0,0,0,24,true)==0;
   assert DeckPlan.axes(.2f,0,0,0,0,0,10,true)==(2<<16);

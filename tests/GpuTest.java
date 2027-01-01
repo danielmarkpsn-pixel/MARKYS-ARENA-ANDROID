@@ -13,6 +13,15 @@ class GpuTest {
    else ByteBuffer.wrap(h).putInt(id==3?28:24,id==3?0xc2339f3d:0x5d1c9ea3);
    Disc.validate(id,"iso",h,length);DiscTest.invalid(id,"iso",h,11L*1024*Disc.MB);
   }
+  File ready=Files.createTempDirectory("arena-ready").toFile();
+  try{
+   assert new File(ready,".sys-5eb964ba").createNewFile();
+   boolean[] closed={false};
+   DolphinAssets.prepare(ready,new ByteArrayInputStream(new byte[0]){
+    public void close(){closed[0]=true;}
+   });
+   assert closed[0];
+  }finally{delete(ready);}
   File temp=Files.createTempDirectory("arena-gpu").toFile();
   try{
    for(int pass=0;pass<2;pass++)DolphinAssets.prepare(temp,new FileInputStream("src/main/assets/dolphin-sys.zip"));

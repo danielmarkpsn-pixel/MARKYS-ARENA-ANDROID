@@ -21,8 +21,8 @@ class RoutesTest {
 
         for(Multi.Key key:Multi.layout(6))assert Multi.mask(Multi.layout(6),key.x,key.y)==key.mask;
         Disc.validate(6,"iso",new byte[32],1800L*Disc.MB);
-        Disc.validate(6,"cso","CISO0000".getBytes("US-ASCII"),8192);
-        Disc.validate(6,"pbp","\0PBP0000".getBytes("US-ASCII"),8192);
+        Disc.validate(6,"cso",java.util.Arrays.copyOf("CISO0000".getBytes("US-ASCII"),32),8192);
+        Disc.validate(6,"pbp",java.util.Arrays.copyOf("\0PBP0000".getBytes("US-ASCII"),32),8192);
         System.out.println("12 routes / PSP formats and buttons OK");
     }
 }
