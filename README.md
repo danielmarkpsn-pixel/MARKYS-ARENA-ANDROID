@@ -12,13 +12,17 @@ Em GameCube, Wii ou PSP, selecione Motor interno e entre em Gráficos. A escolha
 
 Testes Linux com Vulkan headless, NDK r27c em ANDROID_NDK_HOME e núcleos x86_64. Execute bash native/test-vulkan.sh CAMINHO_PPSSPP e bash native/test-dolphin-vulkan.sh CAMINHO_DOLPHIN. Os programas sintéticos testam inicialização e apresentação, sem medir desempenho de jogos ou validar drivers Android.
 
-Aplicativo Android ARM64 de testes. O seletor PT, EN ou ES aparece no cabeçalho. A tradução cobre a navegação, os principais ajustes e parte dos jogos. Algumas mensagens técnicas e textos de partidas seguem em português.
+Aplicativo Android ARM64 de testes. O seletor PT, EN ou ES aparece no cabeçalho. A tradução cobre a navegação, os ajustes, as mensagens de coleção e capas e os clássicos nativos. Seguem em português parte das mensagens técnicas do emulador interno, alguns diálogos e parte dos clássicos em WebView.
 
 Em Consoles, escolha a plataforma e use Carregar jogo para alternar entre grade, lista e carrossel. A preferência vale por plataforma. O catálogo agrupa nomes de arquivo iguais dentro da mesma plataforma, ignorando capitalização. Não compara o conteúdo dos discos. As imagens locais da pasta capas têm preferência sobre as baixadas.
 
 A saída direta por GPU também está habilitada no Play! para PS2, com opção de cópia pela CPU. O modo interno usa OpenGL ES e HLE sem arquivo de BIOS para PS2, Dolphin libretro para GameCube e Wii e PPSSPP libretro em software ou Vulkan para PSP. O menu de pausa interno abre à direita.
 
-Motor permite selecionar um aplicativo instalado compatível. A Arena envia uma URI de leitura para o jogo escolhido. Abertura direta depende da versão do aplicativo e de suas permissões de arquivos. A opção de configuração abre o aplicativo externo, que gerencia seus próprios controles, BIOS, drivers, gráficos e saves. O registro de jogo recente externo indica que o Android aceitou o pedido de abertura. Não há Vulkan integrado. Não há aplicativos de terceiros, BIOS, jogos comerciais ou chaves de assinatura no repositório.
+Motor permite selecionar um aplicativo instalado compatível. A Arena envia uma URI de leitura para o jogo escolhido. Abertura direta depende da versão do aplicativo e de suas permissões de arquivos. A opção de configuração abre o aplicativo externo, que gerencia seus próprios controles, BIOS, drivers, gráficos e saves. O registro de jogo recente externo indica que o Android aceitou o pedido de abertura. Não há aplicativos de terceiros, BIOS, jogos comerciais ou chaves de assinatura no repositório.
+
+## Créditos e licenças
+
+Os núcleos internos são componentes de código aberto da comunidade libretro: bsnes-mercury (SNES), Nestopia (NES), ParaLLEl N64, Dolphin (GameCube e Wii), PCSX ReARMed (PlayStation), PPSSPP (PSP), Play! (PS2), ClownMDEmu (Mega Drive), Gearsystem (Master System), Stella 2014 (Atari 2600) e Geolith (Neo Geo). Em Consoles, Créditos e licenças abre a licença de cada núcleo; os textos ficam em src/main/assets/notices, nomeados por componente no topo de cada arquivo, sem alteração do texto da licença. O crédito completo trilíngue, incluindo as capas do catálogo libretro-thumbnails (Named_Boxarts, buscadas por título em thumbnails.libretro.com e no GitHub, dos respectivos titulares), a fonte Oxanium (SIL Open Font License 1.1, em src/main/assets/Oxanium-OFL.txt) e as artes da interface MARKYS Arena, está em src/main/assets/notices/creditos.txt.
 
 ## Compilação
 
@@ -26,8 +30,11 @@ Requer Java 17 ou 21, compilador ECJ, Android SDK 35 com build-tools 35.0.0, zip
 
 Os testes de lógica e de EGL não garantem desempenho nem inicialização em um dispositivo. Abertura externa, som, ícones e comandos de toque requerem testes em Android.
 
-## Histórico
-# MARKYS Arena Lab 1.0.3
+## Histórico das versões anteriores
+
+Tudo daqui para baixo descreve versões antigas, na ordem em que foram escritas. Onde um texto antigo contradiz o topo deste arquivo (1.0.6) — por exemplo "não há Vulkan", "seletor de aplicativos removido" ou motores apenas externos — vale o topo: a 1.0.6 tem Vulkan experimental interno e seletor de motor interno ou aplicativo instalado.
+
+# MARKYS Arena Lab 1.0.3 (histórico)
 
 Na primeira abertura da atividade principal, a ilustração MARKYS Arena fica visível por cerca de dois segundos. Toque para avançar. O ícone adaptativo usa o monograma em forma de controle. O nome de instalação permanece MARKYS Arena Lab.
 
@@ -35,8 +42,7 @@ Os 12 consoles usam seus nomes e imagens nos menus internos. As capas externas f
 
 Verificações locais em test.sh incluem a separação dos formatos de BIOS e o mapeamento dos recursos dos consoles. O teste em aparelho físico continua pendente.
 
-## Histórico
-# MARKYS Arena Lab 1.0.2
+# MARKYS Arena Lab 1.0.2 (histórico)
 
 Oito clássicos disponíveis. Ludo e Paciência foram removidos. As artes dos demais jogos continuam nos recortes originais dos arquivos de imagem compartilhados. A fonte Oxanium acompanha a licença em src/main/assets/Oxanium-OFL.txt.
 
@@ -46,8 +52,7 @@ Cada plataforma tem uma página própria com acesso à coleção, diretório, ar
 
 Testes locais de regras, entradas e geometria em test.sh. Verificação adicional em Chromium offline de cinco jogos em 320×650, 360×780 e 812×375, com simulações de aviso de derrota e reinício em 360×780. Pendente validação do APK em aparelho Android.
 
-## Histórico
-# MARKYS Arena Lab 1.0.1
+# MARKYS Arena Lab 1.0.1 (histórico)
 
 Em Consoles, abra uma plataforma e toque em Configurações. Navegue entre os módulos usando a seta de retorno. Aplicar grava os ajustes do emulador. Pastas, ferramentas e busca de capas têm efeito imediato. Durante a pausa estão disponíveis os módulos de emulação. Para gerenciar arquivos use o menu da coleção.
 
@@ -55,7 +60,7 @@ A busca automática começa ligada e pode ser desativada por console. Os 12 índ
 
 Testes de catálogo opcionais em ArtTest recebem os 12 índices HTML na ordem de ArtIndex.systems. Não há capas externas incluídas na distribuição. Validação de interface e transferência em Android físico pendente.
 
-# MARKYS Arena Lab 1.0.0
+# MARKYS Arena Lab 1.0.0 (histórico)
 
 Atualização de teste ARM64. O APK usa o mesmo pacote e certificado de laboratório da 0.9.9. A chave privada não acompanha o código.
 
@@ -67,9 +72,7 @@ Atualização de teste ARM64. O APK usa o mesmo pacote e certificado de laborat�
 - Novos controles, faixa de sistema independente, eixo esquerdo proporcional e ajustes visuais nos clássicos. As capas foram preservadas.
 - Validação local de compilação, assinatura, geometria, gráficos EGL e carregamento web offline. Pendente validação em Android físico de desempenho, dispositivos externos, áudio e permissões de pasta.
 
-## Histórico
-
-## Versão 0.9.9 • Arena Lab
+## Versão 0.9.9 • Arena Lab (histórico)
 Atualização da 0.9.8 Lab com o mesmo identificador e certificado de teste. Para GameCube e Wii, abra Consoles → plataforma → Configurações do console → Vídeo e áudio. O mesmo painel está disponível em Pausar. Reabra a partida depois de aplicar mudanças. Os ajustes são por console.
 
 A saída direta em OpenGL faz a apresentação por OpenGL ES com eglSwapBuffers e usa a leitura de pixels para capturas. A opção Compatibilidade mantém a cópia anterior pela CPU. Vulkan não foi implementado. Perfil inicial em 1×, JIT ARM64, Fastmem, CPU em dois núcleos, DSP HLE, reserva de áudio de 110 ms. Shaders assíncronos são opcionais e podem omitir efeitos enquanto compilam. A velocidade compara ciclos executados à taxa do núcleo. O indicador de áudio é a contagem acumulada de esvaziamentos informada pelo AudioTrack. No modo de cópia o contador de quadros pode incluir imagens repetidas.
@@ -82,13 +85,13 @@ Em 0.9.7, Pausar → Controles permite inverter os lados, regular o tamanho, pos
 Em 0.9.6, Sair oferece salvar e sair, retomar ou sair sem salvar. A opção de salvar substitui o estado do jogo. O manche do N64 e o modo analógico de PSP, GameCube, Wii e PS2 usam oito direções de intensidade fixa com zona central neutra. Testes de geometria em cinco tamanhos de área útil. Ainda é preciso testar multitoque e gravação em Android real.
 As capas e o tamanho das ilustrações seguem a versão 0.9.3. Durante a partida, toque em Pausar para ajustar volume, suavização e exibição do controle virtual. As preferências são salvas por console ao fechar o painel. Restaurar padrão recupera o volume integral, o filtro daquele console, o controle na tela e o modo analógico quando disponível. Verificação em computador, sem teste em aparelho Android.
 
-## Coleção de consoles
+## Coleção de consoles (histórico)
 
 Abra Consoles, escolha uma plataforma e toque em Importar jogo. Em Biblioteca, selecione o título e toque em Jogar. Todos os jogos usam a Arena. O seletor de aplicativos foi removido. Use Perfis da Arena para ajustar a imagem de cada console. Os IDs de plataformas, vínculos e arquivos de estado foram mantidos. As notas das versões anteriores descrevem recursos históricos.
 
 Os nomes e símbolos são identidades da interface MARKYS. Créditos e licenças estão na área Consoles e nos arquivos de dependências. Para regenerar os vetores e o catálogo, execute node design/marks.mjs na raiz do projeto. A prancha SVG ilustra as identidades.
 
-## Reprodução interna e limitações
+## Reprodução interna e limitações (histórico)
 
 O leitor prepara uma cópia temporária do disco, de até 10 GiB nos três novos sistemas. É preciso espaço livre equivalente. GameCube aceita ISO, GCM e RVZ. Wii aceita ISO, WBFS e RVZ. PS2 aceita ISO com descritor ISO 9660 e CHD. Os testes de cabeçalho apenas selecionam candidatos para o motor.
 
@@ -111,7 +114,7 @@ Componentes pré-compilados do Libretro, cujas versões baixadas estão identifi
 
 Os endereços latest podem mudar. Revisar as licenças, avisos e a disponibilidade dos fontes correspondentes antes de qualquer redistribuição. Esta entrega é para desenvolvimento privado.
 
-## Histórico das versões anteriores
+## Histórico das versões anteriores (continuação)
 Prévia Android local para Android 8 ou superior. Sem rede, anúncios ou compras.
 Abra a pasta arena099 no Android Studio com JDK 17, Gradle 8.9 e SDK 35.
 Para repetir a compilação independente em Linux, instale Android SDK platform 35, build-tools 35.0.0, Java 21 e Eclipse ECJ 3.39.0. Defina ANDROID_HOME e ECJ (caminho do jar). Execute bash build.sh. A chave gerada serve apenas para teste local e não acompanha o projeto.
@@ -127,7 +130,7 @@ Damas local para duas pessoas ou CPU simples. Captura máxima, damas de longo al
 Puzzle Block usa três peças por rodada. Complete linhas ou colunas. O recorde fica no aparelho.
 Para testar as regras sem empacotar, execute bash test.sh com JDK 17.
 
-## Clássicos adicionados na versão 0.5
+## Clássicos adicionados na versão 0.5 (histórico)
 - Xadrez para duas pessoas no mesmo aparelho. Roque, en passant, promoção, mate e afogamento. A terceira repetição e a regra dos 50 lances encerram automaticamente. Material insuficiente tem detecção parcial.
 - Dominó de compra contra CPU, uma rodada por partida. Escolha a pedra e a extremidade, ou compre se estiver bloqueado.
 - Sinuca livre para dois jogadores locais. Arraste para trás em qualquer ponto e solte. Quem fizer quatro das sete bolas vence. A branca encaçapada passa a vez.
@@ -138,7 +141,7 @@ Para testar as regras sem empacotar, execute bash test.sh com JDK 17.
 
 Sem conexão entre aparelhos. As partidas novas não são restauradas após encerramento do processo. Validação visual e de interação Android pendente.
 
-## NES • integração inicial 0.5
+## NES • integração inicial 0.5 (histórico)
 Versão interna ARM64. Em Consoles, escolha Nintendo NES. Vincule um cartucho .nes próprio e autorizado pelo seletor do Android. Em Biblioteca, selecione o nome e toque em Jogar. A busca abre o mesmo painel.
 Aceita cartuchos iNES simples de até 8 MiB. Não inclui suporte a arquivos compactados, FDS ou a todos os tamanhos NES 2.0. Alguns jogos exigem acessórios ou dados extras. Sem ROMs ou BIOS na distribuição.
 Use o direcional multitoque, A, B, Start e Select ou teclas digitais de um controle. Em segundo plano a execução é suspensa. Salvar substitui um estado local por conteúdo de cartucho. Carregar restaura manualmente. Não há gravação automática de bateria ou sincronização em nuvem. Remover o vínculo não apaga o estado.
@@ -149,7 +152,7 @@ Licença do núcleo em native/COPYING e avisos nos arquivos-fonte. O arquivo nat
 Em Linux x86_64 com Android NDK r27c, defina ANDROID_NDK_HOME e execute bash native/rebuild.sh para reconstruir apenas a biblioteca arm64-v8a. Com GNU Make e g++ execute bash native/rebuild.sh test para testar o núcleo no computador com um programa sintético. O diagnóstico não usa o JNI Android. Execute bash test.sh para regras e controles Java.
 Validação em aparelho pendente: imagens e áudio, botões simultâneos, pausa e rotação, salvar e retomar, reabrir dois jogos diferentes e arquivo removido. Não use a chave de testes em produção.
 
-## Novidades da versão 0.6 • Electric Blue
+## Novidades da versão 0.6 • Electric Blue (histórico)
 Em Consoles, toque na plataforma para selecionar o arquivo ou abrir um jogo previamente vinculado. No Android ARM64 o player tem controle de toque, teclas digitais, pausa, retomada e um estado por sistema e conteúdo. Salve manualmente antes de sair. Para os cinco consoles desta seção, arquivos de até 8 MiB, sem compactação. A verificação inicial de tamanho e formato não garante compatibilidade. Use apenas arquivos próprios e autorizados.
 
 | Console | Formatos | Controles |
@@ -186,7 +189,7 @@ Dependências em native/cores, com respectivos avisos de licença e fontes nas �
 
 Execute bash native/multi-build.sh com NDK r27c para bibliotecas ARM64. Para diagnósticos de computador em Linux x86_64 use bash native/test-next.sh com GNU make, gcc/g++, NASM e cabeçalhos de desenvolvimento de OpenGL. Os testes sintéticos não medem compatibilidade ou desempenho de jogos reais. O diagnóstico do N64 produz amostras de áudio, sem teste auditivo. A revisão de licenças permanece pendente antes da distribuição. Esta entrega não inclui APK.
 
-## Versão 0.8 • Central Electric Blue
+## Versão 0.8 • Central Electric Blue (histórico)
 Em Consoles, as 12 plataformas têm ilustrações próprias. Nove usam um motor interno, incluindo os quatro perfis experimentais PS1, N64, Neo Geo MVS e PSP. Neo Geo depende de BIOS fornecida pelo usuário. A tela identifica separadamente os três atalhos externos. A versão ainda não foi validada em aparelho físico.
 
 - GameCube (ISO, GCM, RVZ) e Wii (ISO, WBFS, RVZ) exigem Dolphin instalado e configurado.
@@ -201,7 +204,7 @@ Em Consoles, as 12 plataformas têm ilustrações próprias. Nove usam um motor 
 - PSP experimental v2.0.2-168-gab9a034. Binário pré-compilado do Libretro em src/main/jniLibs/arm64-v8a/libmarkys_psp.so, obtido em https://buildbot.libretro.com/nightly/android/latest/arm64-v8a/ppsspp_libretro_android.so.zip . O endereço nightly é mutável. SHA-256 da biblioteca ARM64: 5f43638461ba8f4d56c2203d6c5c3b03670a7a191624cbaf6d7f78d789d604d2. O script multi-build.sh compila a ponte, não recompila esse núcleo. Projeto https://github.com/hrydgard/ppsspp . Recursos ppge_atlas.meta e ppge_atlas.zim da pasta assets upstream, avisos em native/PPSSPP-LICENSE.txt. Antes de distribuir, obter e verificar o código-fonte correspondente completo e revisar licenças. Pacote privado de desenvolvimento.
 - bash test.sh verifica os dez clássicos, perfis e roteamento. Para diagnóstico de PSP no computador use bash native/test-psp.sh /caminho/ppsspp_libretro.so com a variante Linux x86_64 do Libretro. SHA-256 utilizada: 7a75f3a2656ae43018605a36ce3378d4dd6a5dc597acbad8b1ce8cdc98332057. O executável sintético avalia retorno de vídeo e amostras e restauração de estado. Não testa jogos, conexão com aplicativos do telefone ou APK.
 
-## 0.9 • Perfis de emulação
+## 0.9 • Perfis de emulação (histórico)
 
 Abra Consoles → Perfis de emulação. Cada motor interno recebe opções na abertura. A suavização é independente por console e vale a partir da próxima partida. O padrão favorece pixels definidos em 2D e suavização em N64, PS1 e PSP. A saída estéreo usa o maior valor entre o mínimo do Android e 60 ms de buffer. Esse valor não é uma medição de latência.
 
@@ -225,7 +228,7 @@ Os valores são escolhas iniciais da Arena. As opções específicas das versõe
 Validação em Linux com programas sintéticos. O teste de Mega Drive alterna NTSC e PAL e verifica o volume de amostras PAL. Neo Geo validado apenas na ausência da BIOS. Sem medição de desempenho em Android, jogos comerciais ou execução dos aplicativos externos.
 Versão 0.9.1 • A importação MVS verifica quatro entradas de 128 KiB na raiz antes de gravar. Testes com dados sintéticos verificam a estrutura e a preservação do arquivo anterior. A validação estrutural não confirma autenticidade ou inicialização.
 
-## 0.9.2 • BIOS locais opcionais
+## 0.9.2 • BIOS locais opcionais (histórico)
 Em Consoles, PlayStation aceita SCPH1001.BIN de 512 KiB com CRC32 37157331 ou ZIP com essa única entrada. O motor pode usar HLE na ausência da BIOS. A inicialização foi testada com um executável de diagnóstico no computador.
 
 Neo Geo usa o ZIP interno neogeo.zip, extraído previamente do RAR pelo usuário. O perfil MVS usa sp-u2.sp1 dos EUA, também reconhecido como usa_2slt.bin com CRC32 e72943de. Sem essas entradas, usa sp-s2.sp1 da Europa. Ambos exigem 000-lo.lo, sfix.sfix e sm1.sm1 na raiz, com 128 KiB cada. A Arena adapta o nome antigo apenas na cópia local. Os estados da Europa são separados dos EUA. Os dois perfis produziram vídeo, áudio e restauração de estado em diagnóstico sintético no Linux. O teste sem BIOS da versão anterior continua disponível.
