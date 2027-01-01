@@ -7,7 +7,7 @@ final class Multi {
     static native boolean state(String path,boolean write);
     static native int disc(int id,String path,String folder,boolean europe,Object surface);
     static native int open(int id,byte[] rom,String dir);
-    static native int frame(int mask,int[] rgb,short[] sound,int[] size,boolean filter,int analog);
+    static native int frame(int mask,int[] rgb,short[] sound,int[] size,boolean filter,int analog,int tx,int ty);
     static native boolean startAudio(int rate,int ms);
     static native int writeAudio(short[] pcm,int count,int volume);
     static native void endAudio();
@@ -64,7 +64,7 @@ final class Multi {
             k.add(new Key(482,310,2,"B",0xff008868));k.add(new Key(604,374,1,"A",BLUE));
             k.add(new Key(635,145,1<<22,"▲",0xffb58205));k.add(new Key(635,273,1<<23,"▼",0xffb58205));
             k.add(new Key(561,209,1<<20,"◀",0xffb58205));k.add(new Key(709,209,1<<21,"▶",0xffb58205));
-        }else if(id==0){
+        }else if(id==0||id>=12){
             k.add(new Key(598,158,512,"X",0xff176be2));
             k.add(new Key(496,257,2,"Y",0xff008c77));
             k.add(new Key(698,257,256,"A",0xffce3450));
@@ -78,7 +78,7 @@ final class Multi {
             k.add(new Key(525,290,1,id==9?"1":"B",GREY));
             k.add(new Key(679,207,256,id==9?"2":"A",BLUE));
         }
-        if(id!=8&&id!=9&&id!=2)k.add(new Key(289,486,4,id==11?"COIN":"SELECT",GREY));
+        if(id!=8&&id!=9&&id!=2)k.add(new Key(289,486,4,id==11||id==15?"COIN":"SELECT",GREY));
         k.add(new Key(id==8||id==9||id==2?400:511,486,8,id==10?"RESET":id==9?"PAUSE":"START",GREY));
         return k.toArray(new Key[0]);
     }

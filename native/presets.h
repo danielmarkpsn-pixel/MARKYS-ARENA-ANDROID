@@ -33,6 +33,15 @@ static const char* preset(const char* key){
     if(!strcmp(key,"clownmdemu_tv_standard"))return mdRegion.standard;
     if(!strcmp(key,"parallel-n64-angrylion-multithread"))return sysconf(_SC_NPROCESSORS_ONLN)>=4?"2":"off";
     static const char* const values[][2]={
+        {"melonds_touch_mode","Touch"},
+        {"melonds_boot_directly","enabled"},
+        {"melonds_screen_layout","Top/Bottom"},
+        {"melonds_screen_gap","0"},
+        {"melonds_opengl_renderer","disabled"},
+        {"citra_touch_touchscreen","enabled"},
+        {"citra_layout_option","Default Top-Bottom Screen"},
+        {"reicast_internal_resolution","640x480"},
+        {"reicast_hle_bios","enabled"},
         {"bsnes_region","auto"},
         {"bsnes_superfx_overclock","100%"},
         {"bsnes_violate_accuracy","disabled"},

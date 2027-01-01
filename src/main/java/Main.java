@@ -406,7 +406,7 @@ public class Main extends Activity {
    add(label("Arena 3D",19,WHITE));
    add(label("Experimental   •   OpenGL ES  /  Vulkan",13,SOFT));
    systemRow(3,9);systemRow(4,10);systemRow(7,11);
-   add(label("Consoles externos",19,WHITE));
+   add(label("Mais plataformas",19,WHITE));
    for(int j=12;j<consoles.length;j++){
     final int platform=j;
     LinearLayout row=signature(j);row.setBackground(fill(Identity.tint(j,22),PANEL));
@@ -487,7 +487,7 @@ public class Main extends Activity {
   "Arcade MVS · Região EUA ou Europa automática · Imagem 4∶3 · Requer neogeo.zip próprio."
  };
  void credits(){
-  String[] titles={Lang.t("Créditos gerais"),"bsnes-mercury","Nestopia","ParaLLEl N64","Dolphin","PCSX ReARMed","PPSSPP","Play!","ClownMDEmu","Gearsystem","Stella 2014","Geolith"};
+  String[] titles={Lang.t("Créditos gerais"),"bsnes-mercury","Nestopia","ParaLLEl N64","Dolphin","PCSX ReARMed","PPSSPP","Play!","ClownMDEmu","Gearsystem","Stella 2014","Geolith","Flycast","Citra","melonDS","MAME 2010"};
   new AlertDialog.Builder(this).setTitle(Lang.t("Créditos e licenças")).setItems(titles,(d,i)->{
    try(java.io.InputStream in=getAssets().open(i==0?"notices/creditos.txt":"notices/"+(i-1)+".txt");java.util.Scanner scan=new java.util.Scanner(in,"UTF-8")){
     String text=scan.useDelimiter("\\A").next();
@@ -499,11 +499,12 @@ public class Main extends Activity {
 
   new AlertDialog.Builder(this).setTitle("Perfis da Arena").setItems(consoles,(d,i)->profile(i)).setNegativeButton(Lang.t("Fechar"),null).show();
  }
- void profile(int i){if(i>=12)systemMenu(i);else new Performance(this,i);}
+ void profile(int i){new Performance(this,i);}
  void internal(int system,String key,String name){
   startActivity(new Intent(this,Nes.class).putExtra("name",name).putExtra("system",system).setData(Uri.parse(key)));
  }
  boolean canPlay(int id,String name){
+  if(id>=12)return !Engines.selected(this,id).isEmpty()||Disc.supported(id,name);
   if(id==6||Identity.gpu(id))return Disc.supported(id,name);
   if(id==11)return bios().exists()&&Disc.supported(id,name);
   if(id==5||id==2)return Disc.supported(id,name);
@@ -514,6 +515,7 @@ public class Main extends Activity {
   int system=Integer.parseInt(data[0]);boolean playable=canPlay(system,data[1]);
   String detail=playable?(Identity.gpu(system)?tuning[system]+" Reserve espaço para a cópia temporária do disco.":"Use Salvar durante a partida e Carregar para retomar."):system==11?"Vincule a BIOS e selecione um cartucho .neo.":"Confira os formatos aceitos  •  "+formats[system];
   boolean external=!Engines.selected(this,system).isEmpty();
+  if(system>=12)detail=Engines.internal(system)+"   •   "+new String[]{"Use CHD ou CDI. GDI com várias faixas exige o aplicativo externo.","Use 3DS ou 3DSX compatível. Requer OpenGL ES 3.2.","Toque na tela inferior para usar a caneta.","Use ZIP do conjunto 0.139 com o nome curto original. Prefira conjuntos completos."}[system-12];
   if(external)detail=Engines.description(this,system);
   AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(consoles[system])
    .setMessage(data[1]+"\n\n"+detail)

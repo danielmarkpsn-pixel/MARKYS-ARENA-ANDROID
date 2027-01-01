@@ -42,7 +42,7 @@ final class Covers {
   for(int hop=0;hop<=3;hop++){
    HttpURLConnection c=(HttpURLConnection)new URL(target).openConnection();
    c.setInstanceFollowRedirects(false);c.setConnectTimeout(4000);c.setReadTimeout(8000);
-   c.setRequestProperty("User-Agent","MarkysArenaLab/1.0.7");
+   c.setRequestProperty("User-Agent","MarkysArenaLab/1.0.8");
    try{
     int code=c.getResponseCode();
     if(code>=300&&code<400){
@@ -178,10 +178,10 @@ final class Covers {
   if(!active.add(id)){if(manual)m.msg("Busca em andamento");return;}
   if(manual)m.msg("Buscando capas no Libretro…");
   queue.execute(()->{
-   int saved=0,unmatched=0,errors=0,skipped=0,consecutive=0,seen=0;
+   int identified=0,saved=0,unmatched=0,errors=0,skipped=0,consecutive=0,seen=0;
    String reason=null;boolean paused=false;
    try{
-    ArtIndex catalog=null;folder(m,id).mkdirs();
+    FileArt index=null;ArtIndex catalog=null;folder(m,id).mkdirs();
     int region=Math.max(0,Math.min(4,m.prefs.getInt("regionArt."+id,0)));
     for(String key:m.files()){
      if(m.isDestroyed()||(!manual&&!m.prefs.getBoolean("autoArt."+id,true)))break;
@@ -201,7 +201,23 @@ final class Covers {
       }catch(IOException bad){catalog=new ArtIndex(new String(get(base,12582912),"UTF-8"));}
       if(id==7||id==3||id==4)catalog.loadCodes(m.getAssets().open("box/serials.gz"));
      }
-     String match=catalog.resolve(id,Folders.stem(name),region);
+     String match=null;
+     {
+      if(index==null)index=new FileArt(m.getAssets().open("identify/"+id+".gz"));
+      index.disc=null;
+      try(InputStream rom=m.getContentResolver().openInputStream(Uri.parse(key))){
+       if(rom!=null)match=index.identify(id,rom);
+      }catch(IOException|SecurityException ignored){}
+      if(index.disc!=null){
+       if(match==null)match=catalog.resolve(id,index.disc,region);
+       if(match==null)try{
+        cache(dest,get(index.gameTdb(),5242880));saved++;identified++;consecutive=0;unmark(dest);
+        Thread.sleep(200);continue;
+       }catch(IOException ignored){}
+      }
+     }
+     if(match!=null)identified++;
+     else if(m.prefs.getBoolean("nameFallback."+id,true))match=catalog.resolve(id,Folders.stem(name),region);
      if(match==null){unmatched++;mark(dest,".miss");continue;}
      try{cache(dest,get(base+match,5242880));saved++;consecutive=0;unmark(dest);}
      catch(IOException ex){
@@ -225,7 +241,7 @@ final class Covers {
    finally{
     prune(m);
     active.remove(id);
-    String status=saved+" novas  •  "+unmatched+" sem correspondência  •  "+errors+" falhas";
+    String status=identified+" identificados pelo arquivo  •  "+saved+" novas  •  "+unmatched+" sem correspondência  •  "+errors+" falhas";
     if(skipped>0)status+="  •  "+skipped+" aguardando nova tentativa";
     if(reason!=null&&errors>0)status+="  •  "+reason;
     else if(paused&&reason!=null)status+="  •  pausado: "+reason;

@@ -35,14 +35,19 @@ final class Engines {
   return "A Arena envia o jogo para "+title(id,p)+". Vídeo, controles e saves são configurados no aplicativo externo.";
  }
  static String active(Main m,int i){if(i==0||i==2||i==8)return Identity.title[i];return Performance.vulkan(m.prefs,i)?name(i)+" · Vulkan":internal(i);}
- static String internal(int id){return id==7?"Play! · OpenGL ES · HLE":id==6?"PPSSPP · Software":"Dolphin · OpenGL ES";}
- static String selected(Main m,int i){return i>=12?packages(i)[0]:m.prefs.getString("engine."+i,"");}
+ static String internal(int id){
+  if(id==12)return "Flycast · OpenGL ES";
+  if(id==13)return "Citra · OpenGL ES 3.2";
+  if(id==14)return "melonDS · Software";
+  if(id==15)return "MAME 2010 · 0.139";
+  return id==7?"Play! · OpenGL ES · HLE":id==6?"PPSSPP · Software":"Dolphin · OpenGL ES";}
+ static String selected(Main m,int i){return m.prefs.getString("engine."+i,"");}
  static String label(Main m,int i){
   String p=selected(m,i);return p.isEmpty()?active(m,i):title(i,p)+" ↗";
  }
  static void options(Main m,int i){
   ArrayList<String> labels=new ArrayList<>(),ids=new ArrayList<>();
-  if(i<12){labels.add(Lang.t("Interno")+" · "+active(m,i));ids.add("");}
+  {labels.add(Lang.t("Interno")+" · "+active(m,i));ids.add("");}
   for(String p:packages(i)){
    Intent launcher=m.getPackageManager().getLaunchIntentForPackage(p);
    String title=title(i,p);

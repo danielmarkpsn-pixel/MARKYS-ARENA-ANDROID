@@ -49,6 +49,7 @@ bool env(unsigned cmd,void* value){
             *(retro_hw_context_type*)value=RETRO_HW_CONTEXT_OPENGLES3;return true;
         case RETRO_ENVIRONMENT_SET_HW_RENDER:return gpu::request((retro_hw_render_callback*)value);
 #endif
+        case RETRO_ENVIRONMENT_GET_CAN_DUPE:*(bool*)value=true;return true;
         case RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY:
         case RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY:
             *(const char**)value=root.c_str();return true;
@@ -122,8 +123,12 @@ size_t batch(const int16_t* src,size_t count){
     if(length)memcpy(sound+n,src,2*length);
     n+=length;return count;
 }
-static int stick;
+static int stick,penX,penY;static bool penDown;
 int16_t input(unsigned port,unsigned device,unsigned index,unsigned id){
+    if(!port&&!index&&device==RETRO_DEVICE_POINTER){
+        if(id==RETRO_DEVICE_ID_POINTER_PRESSED||id==RETRO_DEVICE_ID_POINTER_COUNT)return penDown;
+        return id==RETRO_DEVICE_ID_POINTER_X?penX:id==RETRO_DEVICE_ID_POINTER_Y?penY:0;
+    }
     if(!port&&device==RETRO_DEVICE_ANALOG&&index<2&&id<2){
         if(!index&&stick)return (int16_t)(stick>>(16*id));
         int shift=16+4*index+2*id;
@@ -146,7 +151,10 @@ void render(){
     }
     n=out;
 }
+static void* mapped=MAP_FAILED;
+static size_t mappedSize;
 void shutdownCore(){
+    penDown=false;
 #if !defined(HOST) || defined(VK_TEST)
  if(arena_vk::enabled)arena_vk::stop();
 #endif
@@ -158,6 +166,7 @@ void shutdownCore(){
  if(arena_vk::enabled)arena_vk::release();
 #endif
     if(handle){dlclose(handle);handle=nullptr;}
+    if(mapped!=MAP_FAILED){munmap(mapped,mappedSize);mapped=MAP_FAILED;mappedSize=0;}
     if(!path.empty())std::remove(path.c_str());
     path.clear();bytes.clear();
 }
@@ -196,6 +205,17 @@ bool boot(const char* lib,const char* ext,const char* file=nullptr){
     n=w=h=keys=format=0;
     path=file?file:root+"/markys-session."+ext;
     retro_system_info meta{};get_system_info(&meta);
+    if(!meta.need_fullpath&&file){
+        int fd=open(file,O_RDONLY|O_CLOEXEC|O_NOFOLLOW);
+        if(fd<0)return false;
+        struct stat st{};
+        if(fstat(fd,&st)==0&&st.st_size>0&&st.st_size<=536870912){
+            mappedSize=st.st_size;
+            mapped=mmap(nullptr,mappedSize,PROT_READ|PROT_WRITE,MAP_PRIVATE,fd,0);
+        }
+        ::close(fd);
+        if(mapped==MAP_FAILED)return false;
+    }
     if(meta.need_fullpath&&!file){
         FILE* file=fopen(path.c_str(),"wb");if(!file)return false;
         size_t count=fwrite(bytes.data(),1,bytes.size(),file);
@@ -204,7 +224,7 @@ bool boot(const char* lib,const char* ext,const char* file=nullptr){
     set_environment(env);set_input_poll([](){});set_input_state(input);
     set_audio_sample(sample);set_audio_sample_batch(batch);set_video_refresh(video);
     init();
-    retro_game_info rom{path.c_str(),meta.need_fullpath?nullptr:bytes.data(),meta.need_fullpath?0:bytes.size(),nullptr};
+    retro_game_info rom{path.c_str(),meta.need_fullpath?nullptr:file?mapped:bytes.data(),meta.need_fullpath?0:file?mappedSize:bytes.size(),nullptr};
     if(!load_game(&rom)){deinit();return false;}
     running=true;
     accum=left=right=0;divisor=strcmp(ext,"md")==0?5:1;
@@ -227,7 +247,8 @@ API(jboolean,state)(JNIEnv* e,jclass,jstring name,jboolean write){
 }
 API(jint,disc)(JNIEnv* e,jclass,jint id,jstring filename,jstring dir,jboolean europe,jobject view){
     europeanMvs=id==11&&europe;
-    const char* library=(id==3||id==4)?"libmarkys_dolphin.so":id==7?"libmarkys_play.so":id==6?"libmarkys_psp.so":id==5?"libmarkys_psx.so":id==2?"libmarkys_n64.so":id==11?"libmarkys_neo.so":nullptr;
+    const char* library=id==12?"libmarkys_flycast.so":id==13?"libmarkys_citra.so":
+        id==14?"libmarkys_melonds.so":id==15?"libmarkys_mame2010.so":(id==3||id==4)?"libmarkys_dolphin.so":id==7?"libmarkys_play.so":id==6?"libmarkys_psp.so":id==5?"libmarkys_psx.so":id==2?"libmarkys_n64.so":id==11?"libmarkys_neo.so":nullptr;
     if(!library)return 0;
     auto base=e->GetStringUTFChars(dir,nullptr);if(!base)return 0;
     root=base;e->ReleaseStringUTFChars(dir,base);
@@ -235,7 +256,7 @@ API(jint,disc)(JNIEnv* e,jclass,jint id,jstring filename,jstring dir,jboolean eu
     arena_vk::enabled=(profile&4096)&&(id==3||id==4||id==6);
     bool ok=boot(library,"disc",file);
     e->ReleaseStringUTFChars(filename,file);
-    if(ok&&arena_vk::enabled){auto window=view?ANativeWindow_fromSurface(e,view):nullptr;ok=window&&arena_vk::start(window,id==6);if(window)ANativeWindow_release(window);}else if(ok&&(id==3||id==4||id==7))ok=gpu::start(id==7);
+    if(ok&&arena_vk::enabled){auto window=view?ANativeWindow_fromSurface(e,view):nullptr;ok=window&&arena_vk::start(window,id==6);if(window)ANativeWindow_release(window);}else if(ok&&(id==3||id==4||id==7||id==12||id==13))ok=gpu::start(id==7);
     if(!ok){shutdownCore();return 0;}
     retro_system_av_info av{};get_system_av_info(&av);
     int rate=std::lround(av.timing.sample_rate),fps=std::lround(av.timing.fps*100);
@@ -261,7 +282,7 @@ API(jint,open)(JNIEnv* e,jclass,jint id,jbyteArray rom,jstring dir){
     if(rate<8000||rate>130000||fps<3000||fps>8000){shutdownCore();return 0;}
     return (rate<<14)|fps;
 }
-API(jint,frame)(JNIEnv* e,jclass,jint buttons,jintArray rgb,jshortArray pcm,jintArray dims,jboolean filter,jint analog){stick=analog;
+API(jint,frame)(JNIEnv* e,jclass,jint buttons,jintArray rgb,jshortArray pcm,jintArray dims,jboolean filter,jint analog,jint tx,jint ty){stick=analog;penDown=tx>=-32767&&ty>=-32767;penX=tx;penY=ty;
     gpu::smooth=filter;sent=failed=false;
     if(!running)return 0;
     keys=buttons;render();

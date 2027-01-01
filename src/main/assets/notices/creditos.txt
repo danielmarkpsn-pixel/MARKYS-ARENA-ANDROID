@@ -77,3 +77,14 @@ MARKYS Arena. Los clásicos en WebView fueron adaptados de
 arena-games.markysconvites.com para uso local y sin conexión. Ningún juego
 comercial, BIOS o aplicación de terceros acompaña la aplicación; los
 archivos de juego son siempre del propio usuario.
+
+1.0.8 • Núcleos ARM64 / ARM64 cores
+Flycast https://github.com/libretro/flycast
+Citra https://github.com/libretro/citra
+melonDS https://github.com/libretro/melonDS
+MAME 2010 https://github.com/libretro/mame2010-libretro
+Builds https://buildbot.libretro.com/nightly/android/latest/arm64-v8a/
+Metadados e capas / Metadata and art
+https://github.com/libretro/libretro-database
+https://github.com/libretro-thumbnails
+https://www.gametdb.com/

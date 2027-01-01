@@ -9,7 +9,7 @@ class PadTest {
   for(int[] size:new int[][]{{320,260},{360,740},{800,330},{1080,1080},{1440,720}}){
    p.fit(size[0],size[1]);
    assert p.left>=-.001&&p.top>=-.001;
-   for(int id=0;id<12;id++){
+   for(int id=0;id<16;id++){
     Multi.Key[] keys=Multi.layout(id);
     for(Multi.Key k:keys)assert Multi.mask(keys,p.x(p.left+k.x*p.scale),p.y(p.top+k.y*p.scale))==k.mask;
    }
@@ -34,6 +34,6 @@ class PadTest {
   int both=PadGeometry.maskAll(face,648,306);
   assert (both&256)!=0&&(both&1)!=0:both;
   assert PadGeometry.maskAll(face,598,356)==1;
-  System.out.println("5 pad sizes / 12 layouts / 8 directions + center OK");
+  System.out.println("5 pad sizes / 16 layouts / 8 directions + center OK");
  }
 }

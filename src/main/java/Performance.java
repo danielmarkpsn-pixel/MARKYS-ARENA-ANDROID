@@ -77,6 +77,11 @@ final class Performance {
   label("Libretro Thumbnails",18,ink);
   label("A Arena busca as imagens por título no Libretro e no GitHub. Seus arquivos de jogo ficam no celular. Capas locais têm prioridade. As buscas usam internet e podem consumir dados móveis.",14,Main.SOFT);
   if(Covers.metered(m))label("Agora você está em dados móveis: a busca automática fica pausada. A busca manual usa internet.",13,ink);
+  {
+   label("A Arena lê o código interno ou calcula o CRC32 no aparelho. Só a referência da capa vai ao Libretro ou GameTDB.",14,Main.SOFT);
+   Switch fallback=toggle("Usar nome se o arquivo não for reconhecido",prefs.getBoolean("nameFallback."+i,true));
+   fallback.setOnCheckedChangeListener((v,on)->prefs.edit().putBoolean("nameFallback."+i,on).apply());
+  }
   Switch auto=toggle("Buscar ao atualizar a coleção",prefs.getBoolean("autoArt."+i,true));
   auto.setOnCheckedChangeListener((v,on)->{prefs.edit().putBoolean("autoArt."+i,on).apply();if(on)Covers.fetch(m,i,false);});
   label("Preferência para títulos sem região",15,ink);
@@ -111,12 +116,6 @@ final class Performance {
   label("Configurações",23,Main.WHITE).setTypeface(Typeface.DEFAULT_BOLD);
   label("As mudanças entram em vigor ao reabrir o jogo.",14,Main.SOFT);
   home=rows;
-  if(i>=12&&host instanceof Main){
-   tools((Main)host,i);
-   scroll=new ScrollView(a);open(sheets.getOrDefault(start,home));
-   dialog=new AlertDialog.Builder(a).setView(scroll).setPositiveButton(Lang.t("Fechar"),null).create();
-   dialog.show();return;
-  }
   module("Sistema",gc(i)?"Processador e execução em dois núcleos":"Processamento do console");
   module("Interface","Indicadores e aparência da partida");
   Switch meter=toggle("Mostrar velocidade e falhas de áudio",prefs.getBoolean("meter."+i,gc(i)));

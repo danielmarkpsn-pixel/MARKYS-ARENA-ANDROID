@@ -1,5 +1,10 @@
-# MARKYS Arena Lab 1.0.7
+# MARKYS Arena Lab 1.0.8
 
+## 1.0.8 • Motores internos e capas
+
+O pacote labci108 instala em paralelo. Dreamcast usa Flycast (CDI e CHD), Nintendo 3DS usa Citra (3DS e 3DSX compatíveis), Nintendo DS usa melonDS (NDS) e arcade usa MAME 2010 (ZIP 0.139 com nome curto). Integrações experimentais. Há alternativas externas no menu Motor. No Android o renderizador de Citra requer OpenGL ES 3.2. Para GDI use o leitor externo. Não há ROMs ou BIOS incluídas. PS2 continua com Play! ou NetherSX2 externo. Builds ARM64 do Libretro são identificados por SHA-256 em native/prebuilt/internal.sha256. Fontes e avisos em Créditos. Esta edição de teste inclui MAME 2010 com restrição de uso comercial. Não publicar como edição monetizada.
+
+Capas usa primeiro identificadores internos, CRC de cartuchos e de integrantes de ZIP, e o catálogo Libretro. GameTDB é uma alternativa por ID para discos Nintendo. O nome é opcional e as imagens locais têm prioridade. O leitor limita a busca de seriais aos primeiros 4 MiB e a descompactação de ZIP a 32 MiB. Formatos comprimidos sem identificador visível, traduções, hacks e dumps alterados podem exigir associação manual. Para reconstruir os índices, execute tools/index_art.py com Python e msgpack, passando a pasta rdb de libretro/libretro-database e o arquivo metadata/mame2010.xml de libretro/mame2010-libretro. O teste native/nds-test.cpp usa um binário mínimo gerado em diretório temporário com o núcleo Linux.
 ## Integrações da versão 1.0.7
 
 O pacote de teste do Actions usa com.markys.arena.labci107 e chave temporária. Instala em paralelo à edição anterior. As quatro plataformas novas usam aplicativos instalados separadamente. Citra, DraStic e MAME4droid recebem uma URI com permissão de leitura. Reicast, GENPlusDroid e N64oid abrem para seleção manual. O encaminhamento depende da versão instalada. Os arquivos de BIOS e as configurações de cada aplicativo permanecem nele.
