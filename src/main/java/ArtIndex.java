@@ -1,0 +1,38 @@
+package com.markys.arena;
+import java.util.*;
+import java.util.regex.*;
+import java.net.*;
+import java.io.*;
+
+final class ArtIndex {
+ static final String[] systems={"Nintendo - Super Nintendo Entertainment System","Nintendo - Nintendo Entertainment System","Nintendo - Nintendo 64","Nintendo - GameCube","Nintendo - Wii","Sony - PlayStation","Sony - PlayStation Portable","Sony - PlayStation 2","Sega - Mega Drive - Genesis","Sega - Master System - Mark III","Atari - 2600","SNK - Neo Geo"};
+ static String base(int id){return "https://thumbnails.libretro.com/"+systems[id].replace(" ","%20")+"/Named_Boxarts/";}
+ static String norm(String s){
+  return java.text.Normalizer.normalize(s,java.text.Normalizer.Form.NFD).toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]","");
+ }
+ static String simple(String s){return norm(s.replaceAll("\\s*[(](USA|World|Europe|Japan|Brazil|Australia|En|Rev |Disc |[A-Z][a-z],).*","").replaceAll("\\[[^]]*\\]",""));}
+ final Map<String,String> full=new HashMap<>(),shortNames=new HashMap<>();
+ static void put(Map<String,String> m,String key,String link){
+  if(key.isEmpty())return;String old=m.putIfAbsent(key,link);if(old!=null&&!link.equals(old))m.put(key,"");
+ }
+ ArtIndex(String html)throws IOException{
+  Matcher match=Pattern.compile("href=\"([^\":/?#]+[.]png)\"").matcher(html);
+  while(match.find()){
+   String link=match.group(1);
+   try{
+    String title=URLDecoder.decode(link.substring(0,link.length()-4).replace("+","%2B"),"UTF-8");
+    put(full,norm(title),link);put(shortNames,simple(title),link);
+   }catch(IllegalArgumentException ignored){}
+  }
+  if(full.isEmpty())throw new IOException("Catálogo vazio");
+ }
+ static final String[] region={"USA","Europe","Japan","Brazil","World"};
+ String find(String name,int preference){
+  String value=full.get(norm(name));
+  if(value==null&&norm(name).equals(simple(name))){
+   value=full.get(norm(name+region[preference]));
+   if(value==null)value=shortNames.get(simple(name));
+  }
+  return value==null||value.isEmpty()?null:value;
+ }
+}

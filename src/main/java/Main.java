@@ -1,0 +1,634 @@
+package com.markys.arena;
+import android.app.*;
+import android.os.*;
+import android.content.*;
+import android.database.Cursor;
+import android.provider.OpenableColumns;
+import android.net.Uri;
+import android.graphics.*;
+import android.graphics.drawable.GradientDrawable;
+import android.view.*;
+import android.widget.*;
+import java.util.*;
+
+public class Main extends Activity {
+ static final int BG=0xff05080d, PANEL=0xff101a28, WHITE=0xfff3f8ff, BLUE=0xff009dff, SOFT=0xffacc1d7;
+ String[] games={"Snake Attack","Xadrez","Damas","Dominó","Sinuca","Puzzle Block","Sweet Blast","Space Attack"};
+ String[] consoles=Identity.title;
+ String[] formats={"sfc smc","nes","z64 n64 v64","iso gcm rvz","iso wbfs rvz","chd bin pbp exe","iso cso pbp","iso chd","md gen bin","sms","a26 bin","neo"};
+ String[] tabs={"Início","Clássicos","Consoles","Biblioteca"};
+ SharedPreferences prefs;
+ LinearLayout root,list;
+ int page,pick;
+ Board board;
+ int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);}
+ GradientDrawable fill(int a,int b){
+  GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{a,b});
+  g.setCornerRadius(dp(18));return g;
+ }
+ LinearLayout box(boolean horizontal){
+  LinearLayout b=new LinearLayout(this);b.setOrientation(horizontal?0:1);return b;
+ }
+ TextView label(String s,int size,int color){
+  TextView t=new TextView(this);t.setText(Lang.t(s));t.setTextSize(size);t.setTextColor(color);
+  t.setTypeface(Typeface.create("sans-serif-medium",0));t.setGravity(Gravity.CENTER_VERTICAL);
+  t.setPadding(dp(8),dp(7),dp(8),dp(7));return t;
+ }
+ void add(View v){list.addView(v,new LinearLayout.LayoutParams(-1,-2));}
+ void card(String title,String hint,View.OnClickListener click){
+  LinearLayout c=box(false);c.setBackground(fill(PANEL,0xff101e30));c.setPadding(dp(10),dp(6),dp(10),dp(6));
+  c.addView(label(title,18,WHITE));c.addView(label(hint,13,SOFT));c.setOnClickListener(click);
+  LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(9);list.addView(c,p);
+ }
+ Bitmap brand,art,extra,systems,next,finalpads;
+ Bitmap atlas(String name){
+  return BitmapFactory.decodeResource(getResources(),getResources().getIdentifier(name,"drawable",getPackageName()));
+ }
+ class Picture extends View {
+  Bitmap img; Rect region; float ratio;
+  Paint brush=new Paint(3);
+  Picture(Bitmap img,Rect region,String description){
+   super(Main.this);this.img=img;this.region=region;
+   ratio=(float)region.height()/region.width();setContentDescription(description);
+  }
+  protected void onMeasure(int w,int h){
+   int width=MeasureSpec.getSize(w);int height=Math.round(width*ratio);
+   setMeasuredDimension(width,resolveSize(height,h));
+  }
+  protected void onDraw(Canvas c){
+   float width=Math.min(getWidth(),getHeight()/ratio),height=width*ratio;
+   float l=(getWidth()-width)/2f,t=(getHeight()-height)/2f;
+   RectF dest=new RectF(l,t,l+width,t+height);
+   Path mask=new Path();mask.addRoundRect(dest,dp(13),dp(13),Path.Direction.CW);c.clipPath(mask);
+   c.drawBitmap(img,region,dest,brush);
+  }
+ }
+ class Symbol extends View {
+  Paint pen=new Paint(1);int id;
+  Symbol(int id,int color){
+   super(Main.this);this.id=id;pen.setColor(color);pen.setStrokeWidth(1.8f);
+   pen.setStyle(Paint.Style.STROKE);pen.setStrokeCap(Paint.Cap.ROUND);pen.setStrokeJoin(Paint.Join.ROUND);
+  }
+  protected void onDraw(Canvas c){
+   float scale=Math.min(getHeight(),getWidth())/25f;c.translate(getWidth()/2f,getHeight()/2f);c.scale(scale,scale);c.translate(-12,-12);
+   if(id==0){
+    Path h=new Path();h.moveTo(2,11);h.lineTo(12,2);h.lineTo(22,11);h.moveTo(5,9);h.lineTo(5,21);h.lineTo(10,21);h.lineTo(10,14);h.lineTo(14,14);h.lineTo(14,21);h.lineTo(19,21);h.lineTo(19,9);c.drawPath(h,pen);
+   }else if(id==1){
+    c.drawCircle(12,6,4,pen);c.drawLine(7,11,17,11,pen);c.drawLine(10,11,7,18,pen);c.drawLine(14,11,17,18,pen);c.drawRoundRect(5,18,19,21,1,1,pen);
+   }else if(id==2){
+    Path g=new Path();g.moveTo(7,6);g.lineTo(17,6);g.cubicTo(22,6,24,23,19,19);g.lineTo(15,15);g.lineTo(9,15);g.lineTo(5,19);g.cubicTo(0,23,2,6,7,6);c.drawPath(g,pen);
+    c.drawLine(6,11,10,11,pen);c.drawLine(8,9,8,13,pen);c.drawPoint(15,12,pen);c.drawPoint(18,10,pen);
+   }else if(id==3){
+    for(int i=0;i<3;i++){if(i==2)c.rotate(-14,15,4);c.drawRoundRect(3+i*6,4,7+i*6,20,1,1,pen);}
+   }else{c.drawCircle(10,10,7,pen);c.drawLine(15,15,21,21,pen);}
+  }
+ }
+ void header(){
+  LinearLayout row=box(true);row.setGravity(Gravity.CENTER_VERTICAL);
+  row.addView(new Picture(brand,new Rect(1041,66,1325,136),"Markys Arena Games"),dp(158),dp(50));
+  row.addView(new Space(this),new LinearLayout.LayoutParams(0,1,1));
+  TextView language=label(Lang.code().toUpperCase(Locale.ROOT),15,BLUE);language.setMinWidth(dp(44));language.setMinHeight(dp(48));language.setGravity(17);
+  language.setOnClickListener(v->Lang.choose(this));row.addView(language);
+  Symbol search=new Symbol(4,WHITE);search.setContentDescription("Buscar");search.setOnClickListener(v->search());
+  FrameLayout hit=new FrameLayout(this);hit.addView(search,new FrameLayout.LayoutParams(dp(24),dp(24),17));hit.setOnClickListener(v->search());row.addView(hit,dp(48),dp(48));add(row);
+ }
+ void search(){
+  EditText query=new EditText(this);query.setHint(Lang.t("Jogo, console ou arquivo"));query.setSingleLine();
+  ListView results=new ListView(this);ArrayList<String> names=new ArrayList<>();ArrayList<Runnable> actions=new ArrayList<>();
+  ArrayAdapter<String> items=new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,names);results.setAdapter(items);
+  LinearLayout panel=box(false);panel.addView(query);panel.addView(results,-1,dp(265));
+  AlertDialog dialog=new AlertDialog.Builder(this).setView(panel).setNegativeButton(Lang.t("Voltar"),null).create();
+  Runnable filter=()->{
+   String q=query.getText().toString().toLowerCase(Locale.ROOT).trim();names.clear();actions.clear();
+   for(String game:games)if(Lang.t(game).toLowerCase(Locale.ROOT).contains(q)){
+    names.add(Lang.t(game)+"  •  "+Lang.t("Jogar"));actions.add(()->launch(game));}
+   for(int i=0;i<12;i++){final int j=i;if((consoles[i]+" "+aliases[i]).toLowerCase(Locale.ROOT).contains(q)){names.add(consoles[i]+"  •  Importar");actions.add(()->choose(j));}}
+   for(String key:files()){String file=prefs.getString(key,"").split(":",2)[1];if(file.toLowerCase(Locale.ROOT).contains(q)){names.add(file);actions.add(()->entry(key));}}
+   if(names.isEmpty())names.add("Nenhum resultado");items.notifyDataSetChanged();
+  };
+  query.addTextChangedListener(new android.text.TextWatcher(){
+   public void afterTextChanged(android.text.Editable e){filter.run();}
+   public void beforeTextChanged(CharSequence s,int a,int b,int c){}
+   public void onTextChanged(CharSequence s,int a,int b,int c){}
+  });
+  results.setOnItemClickListener((p,v,i,l)->{if(i<actions.size()){dialog.dismiss();actions.get(i).run();}});
+  filter.run();dialog.show();
+ }
+ String[] aliases={"SNES","NES","N64","GC","Wii","PS1","PSP","PS2","Genesis","SMS","Atari","NeoGeo"};
+ LinearLayout signature(int id){
+  LinearLayout line=box(true);line.setGravity(Gravity.CENTER_VERTICAL);line.setPadding(dp(12),dp(10),dp(12),dp(10));
+  ImageView symbol=new ImageView(this);
+  symbol.setImageResource(getResources().getIdentifier("console_"+id,"drawable",getPackageName()));
+  symbol.setContentDescription(consoles[id]);line.addView(symbol,dp(90),dp(90));
+  LinearLayout lines=box(false);
+  TextView name=label(consoles[id],24,WHITE);name.setLetterSpacing(.09f);name.setSingleLine();name.setAutoSizeTextTypeUniformWithConfiguration(14,24,1,android.util.TypedValue.COMPLEX_UNIT_SP);name.setTypeface(ArenaUI.font(this));name.setPadding(dp(14),0,0,0);
+  TextView platform=label(formats[id].toUpperCase(Locale.ROOT).replace(" ","  ·  "),12,Identity.ink[id]);platform.setPadding(dp(14),dp(2),0,0);
+  lines.addView(name);lines.addView(platform);line.addView(lines,new LinearLayout.LayoutParams(0,-2,1));
+  return line;
+ }
+ void systemRow(int id,int artIndex){
+  int count=0;
+  for(String key:files())if(prefs.getString(key,"").startsWith(id+":"))count++;
+  LinearLayout line=box(true);line.setGravity(Gravity.CENTER_VERTICAL);
+  GradientDrawable shell=fill(0xff102d4a,0xff081324);shell.setStroke(dp(1),0xff164369);
+  line.setBackground(shell);line.setPadding(dp(7),dp(7),dp(9),dp(7));
+  Bitmap sheet=artIndex>=8?finalpads:artIndex>=4?next:systems;
+  artIndex%=4;
+  int size=sheet.getWidth()/2,x=artIndex%2*size,y=artIndex/2*size;
+  line.addView(new Picture(sheet,new Rect(x+4,y+4,x+size-4,y+size-4),consoles[id]),dp(92),dp(92));
+  LinearLayout info=box(false);
+  info.addView(label(consoles[id],18,WHITE));
+  info.addView(label(formats[id].toUpperCase(Locale.ROOT).replace(" ","  ·  "),12,0xff54dfff));
+  if(Identity.gpu(id))info.addView(label("Experimental",12,SOFT));
+  info.addView(label(count==0?"Importar jogo":count==1?"1 jogo vinculado":count+" jogos vinculados",13,SOFT));
+  line.addView(info,new LinearLayout.LayoutParams(0,-2,1));
+  line.addView(label("›",26,BLUE));
+  line.setOnClickListener(v->systemMenu(id));
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(11);list.addView(line,lp);
+ }
+ void directory(int kind){
+  Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(1|64|128|(kind==60?2:0));
+  startActivityForResult(intent,kind);
+ }
+ String folderName(String key){
+  String s=prefs.getString(key,null);if(s==null)return "Escolher pasta";
+  String path=android.provider.DocumentsContract.getTreeDocumentId(Uri.parse(s));
+  return path.substring(Math.max(path.lastIndexOf('/'),path.lastIndexOf(':'))+1);
+ }
+ void manage(){
+  String[] options={"Pasta da Arena   •   "+folderName(Folders.ROOT),"Pasta de jogos por console","Atualizar pastas vinculadas"};
+  new AlertDialog.Builder(this).setTitle("Pastas da Arena").setItems(options,(d,i)->{
+   if(i==0)directory(60);
+   else if(i==1){
+    String[] labels=consoles.clone();for(int n=0;n<12;n++)labels[n]+="   /   "+folderName(Folders.game(n));
+    new AlertDialog.Builder(this).setTitle("Selecione o console").setItems(labels,(a,n)->directory(70+n)).show();
+   }else{
+    for(int n=0;n<12;n++){String path=prefs.getString(Folders.game(n),null);if(path!=null)index(70+n,Uri.parse(path),true);}
+    if(prefs.contains(Folders.ROOT))refresh(60);else msg("Atualizando coleções…");
+   }
+  }).show();
+ }
+ void refresh(int code){
+  String key=code==60?Folders.ROOT:code==61?Identity.biosKey(5):code==62?Identity.biosKey(11):Folders.game(code-70);
+  if(code>=70&&prefs.contains(Folders.ROOT))index(60,Uri.parse(prefs.getString(Folders.ROOT,"")),true);
+  String stored=prefs.getString(key,null);if(stored!=null)index(code,Uri.parse(stored));
+ }
+ void index(int code,Uri uri){index(code,uri,false);}
+ void index(int code,Uri uri,boolean silent){
+  if(code>=70)for(int j=0;j<12;j++)if(j!=code-70&&uri.toString().equals(prefs.getString(Folders.game(j),""))){
+   if(!silent)msg("Esta pasta já pertence a "+consoles[j]+". Selecione uma pasta exclusiva.");return;
+  }
+  int console=code-70;int biosId=code==61?5:code==62?11:-1;
+  String key=code==60?Folders.ROOT:code==61?Identity.biosKey(5):code==62?Identity.biosKey(11):Folders.game(console);
+  io.execute(()->{
+   try{
+    ContentResolver cr=getContentResolver();
+    Map<String,String> found=new LinkedHashMap<>();
+    if(code==60){
+     Uri root=Folders.root(uri);
+     Folders.sub(cr,root,"save");Folders.sub(cr,root,"snaps");
+     Uri covers=Folders.sub(cr,root,"capas");
+     Folders.list(cr,covers,(file,name,dir)->{
+      if(!dir&&name.toLowerCase(Locale.ROOT).matches(".+\\.(png|jpg|jpeg|webp)"))
+       found.put("art."+Folders.stem(name).toLowerCase(Locale.ROOT),file.toString());
+     });
+    }else Folders.scan(cr,uri,biosId>=0||prefs.getBoolean("deep."+console,true),(file,name,dir)->{
+     String lower=name.toLowerCase(Locale.ROOT);
+     if(biosId>=0){
+      if(Identity.accepts(biosId,lower))found.put(name,file.toString());
+     }else if(lower.contains(".")&&Arrays.asList(formats[console].split(" ")).contains(lower.substring(lower.lastIndexOf('.')+1))){
+      found.put(file.toString(),console+":"+name);
+     }
+    });
+    runOnUiThread(()->{
+     if(isDestroyed())return;
+     SharedPreferences.Editor edit=prefs.edit().putString(key,uri.toString());
+     if(code>=70){
+      String old=prefs.getString(key,"")+"/document/";
+      for(String k:files())if(k.startsWith(old)&&prefs.getString(k,"").startsWith(console+":")&&!found.containsKey(k))edit.remove(k);
+     }
+     if(code==60)for(String k:prefs.getAll().keySet())if(k.startsWith("art."))edit.remove(k);
+     if(biosId<0)for(Map.Entry<String,String> e:found.entrySet())
+      if(code==60||!prefs.contains(e.getKey())||prefs.getString(e.getKey(),"").startsWith(console+":"))edit.putString(e.getKey(),e.getValue());
+     edit.apply();
+     if(code>=70)Covers.fetch(this,console,false);
+     if(silent){if(page==3&&(selected==console||code==60)&&board==null&&arcade==null&&table==null)show(3);return;}
+     if(code>=70){selected=console;browsing=true;}
+     if(biosId>=0){
+      if(found.isEmpty())msg(biosId==5?"Selecione uma pasta com SCPH1001.BIN ou SCPH1001.ZIP.":"Selecione uma pasta com neogeo.zip.");
+      else{
+       String[] names=found.keySet().toArray(new String[0]);
+       new AlertDialog.Builder(this).setTitle(consoles[biosId]+"   /   BIOS").setItems(names,(d,i)->installBios(Uri.parse(found.get(names[i])),biosId==5)).show();
+      }
+     }else{
+      msg(code==60?"Pastas prontas • save, snaps e capas. Capas encontradas: "+found.size():consoles[console]+" • Jogos encontrados: "+found.size());show(3);
+     }
+    });
+   }catch(Exception e){if(!silent)runOnUiThread(()->msg("Não foi possível acessar a pasta. Confira as permissões e selecione outra pasta."));}
+  });
+ }
+ static final java.util.concurrent.ExecutorService io=java.util.concurrent.Executors.newSingleThreadExecutor();
+ void libraryItem(String key,String name,int id,boolean playable){
+  String art=Covers.local(this,id,name);
+  String hint=consoles[id]+(playable?"  •  ▶  Jogar":"  •  Ver requisitos");
+  LinearLayout row=box(true);row.setGravity(Gravity.CENTER_VERTICAL);row.setBackground(fill(PANEL,0xff101e30));
+  ImageView cover=new ImageView(this);cover.setScaleType(ImageView.ScaleType.CENTER_INSIDE);row.addView(cover,dp(72),dp(88));
+  LinearLayout info=box(false);info.addView(label(name,16,WHITE));info.addView(label(hint,13,SOFT));row.addView(info,new LinearLayout.LayoutParams(0,-2,1));
+  row.setOnClickListener(v->entry(key));add(row);
+  if(art==null)cover.setImageResource(getResources().getIdentifier("console_"+id,"drawable",getPackageName()));else loadCover(cover,art);
+ }
+ void loadCover(ImageView cover,String art){
+  io.execute(()->{
+   try{
+    Uri u=Uri.parse(art);BitmapFactory.Options opt=new BitmapFactory.Options();opt.inJustDecodeBounds=true;
+    try(java.io.InputStream in=getContentResolver().openInputStream(u)){BitmapFactory.decodeStream(in,null,opt);}
+    opt.inJustDecodeBounds=false;opt.inSampleSize=1;
+    while(Math.max(opt.outWidth,opt.outHeight)/opt.inSampleSize>320)opt.inSampleSize*=2;
+    try(java.io.InputStream in=getContentResolver().openInputStream(u)){
+     Bitmap b=BitmapFactory.decodeStream(in,null,opt);runOnUiThread(()->cover.setImageBitmap(b));
+    }
+   }catch(Exception ignored){}
+  });
+ }
+ int selected=-1;
+ void consolePair(int i,String a,String b,Runnable x,String c,String d,Runnable y){
+  LinearLayout line=box(true);line.setBaselineAligned(false);
+  for(int k=0;k<2;k++){
+   LinearLayout item=box(false);item.setGravity(Gravity.CENTER_VERTICAL);
+   item.setPadding(dp(6),dp(5),dp(6),dp(5));
+   GradientDrawable shell=fill(Identity.tint(i,18),0xff081728);shell.setStroke(dp(1),Identity.tint(i,32));item.setBackground(shell);
+   TextView head=label(k==0?a:c,16,WHITE);head.setTypeface(ArenaUI.font(this));item.addView(head);
+   TextView sub=label(k==0?b:d,13,Identity.ink[i]);sub.setMaxLines(2);sub.setEllipsize(android.text.TextUtils.TruncateAt.END);item.addView(sub);
+   Runnable action=k==0?x:y;item.setOnClickListener(v->action.run());
+   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1);lp.setMargins(k==0?0:dp(4),0,k==0?dp(4):0,dp(8));line.addView(item,lp);
+  }
+  add(line);
+ }
+ boolean browsing;
+ void browse(int i){selected=i;browsing=true;show(3);}
+ void openModule(int id,String name){new Performance(this,id,null,name);}
+ protected void onResume(){
+  super.onResume();
+  if(page==3&&selected>=0&&!browsing&&board==null&&table==null&&arcade==null)show(3);
+ }
+ void systemMenu(int id){browsing=false;selected=id;show(3);}
+ void collection(int i){
+  if(i<0){
+   add(label("Minhas coleções",28,WHITE));
+   card("Pastas da Arena","Saves, capturas e capas",v->manage());
+   int[] total=new int[12];
+   for(String key:files())total[Integer.parseInt(prefs.getString(key,"").split(":",2)[0])]++;
+   for(int j=0;j<12;j++){final int k=j;card(consoles[k],total[k]+" jogos   •   Abrir console   ›",v->systemMenu(k));}
+   return;
+  }
+  add(signature(i));
+  String folder=prefs.getString(Folders.game(i),null);
+  ArrayList<String> games=new ArrayList<>();
+  for(String key:files())if(prefs.getString(key,"").startsWith(i+":"))games.add(key);
+  games.sort((a,b)->prefs.getString(a,"").compareToIgnoreCase(prefs.getString(b,"")));
+  if(!browsing){
+   String recent=prefs.getString("recent."+i,"");
+   boolean known=games.contains(recent);
+   add(label("ÚLTIMO JOGADO",12,Identity.ink[i]));
+   if(known)libraryItem(recent,prefs.getString(recent,"").split(":",2)[1],i,true);
+   else card("Escolher jogo",games.isEmpty()?"Vincule uma pasta ou abra um arquivo":"Abrir coleção   ›",v->browse(i));
+   add(label("BIBLIOTECA",12,Identity.ink[i]));
+   consolePair(i,"Carregar jogo",games.size()+" na coleção",()->browse(i),"Diretório de jogos",folderName(Folders.game(i)),()->directory(70+i));
+   consolePair(i,"Abrir arquivo",formats[i],()->choose(i),"Atualizar pasta",folder==null?"Vincular pasta":"Procurar novos jogos",()->{if(folder==null)directory(70+i);else{msg("Lendo pasta…");refresh(70+i);}});
+   add(label("AJUSTES",12,Identity.ink[i]));
+   if(Engines.packages(i).length>0){
+    card(Lang.t("Motor")+"   /   "+Engines.label(this,i),Lang.t("Escolher emulador"),v->Engines.options(this,i));
+    if(!Engines.selected(this,i).isEmpty())card(i==7?"BIOS   /   "+Engines.name(i):Engines.name(i)+" ↗",Lang.t("Configurar no aplicativo instalado"),v->Engines.settings(this,i));
+    else if(i==7)card("BIOS   /   Play!",Lang.t("HLE sem BIOS externa. Para usar BIOS, escolha NetherSX2."),v->Engines.options(this,i));
+   }
+   if(Identity.hasBios(i))card("Selecionar BIOS",biosDetail(i),v->biosMenu(i));
+   if(Engines.selected(this,i).isEmpty()){
+   consolePair(i,"Controles","Toque e gamepad",()->openModule(i,"Controles"),"Geral","Todos os ajustes",()->profile(i));
+   consolePair(i,"Gráficos",Performance.gc(i)?"Filtros e shaders":"Filtros de tela",()->openModule(i,"Gráficos"),"Áudio","Motor e latência",()->openModule(i,"Áudio"));
+   }
+   consolePair(i,"Capas","Buscar e gerenciar",()->openModule(i,"Capas dos jogos"),"Ferramentas","Gerenciar coleção",()->openModule(i,"Ferramentas"));
+   return;
+  }
+  card("‹  Menu do console",consoles[i],v->systemMenu(i));
+  if(games.isEmpty())card("Escolher diretório de jogos",formats[i],v->directory(70+i));
+  card("Abrir arquivo",formats[i],v->choose(i));
+  add(label( "JOGOS    /    "+games.size(),14,Identity.ink[i]));
+  Shelf.render(this,i,games);
+ }
+ void section(String name,int target){
+  LinearLayout row=box(true);TextView title=label(name,21,WHITE);title.setTypeface(Typeface.DEFAULT,3);
+  row.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+  TextView more=label("Ver todos",14,BLUE);more.setMinHeight(dp(48));more.setOnClickListener(v->show(target));row.addView(more);add(row);
+ }
+ void tiles(int first){
+  LinearLayout row=box(true);
+  String[] titles={"Xadrez","Dominó","Sinuca","SNES","Mega Drive","Master System","Damas","Puzzle Block","Sweet Blast","Space Attack"};
+  for(int i=first;i<first+(first>=6?2:3);i++){
+   final int index=first==9?i-1:i;LinearLayout tile=box(false);
+   if(first==3&&systems==null)systems=atlas("systems");
+   Bitmap sheet=first==3?systems:first==9?extra:art;
+   int w=sheet.getWidth()/3,h=sheet.getHeight()/(first==9?1:3),x=(first==9&&i==10?2:i%3)*w,y=first==9?0:i/3*h;
+   if(first==3){w=sheet.getWidth()/2;h=sheet.getHeight()/2;x=(i-3)%2*w;y=(i-3)/2*h;}
+   tile.addView(new Picture(sheet,new Rect(x+6,y+6,x+w-6,y+h-6),titles[index]),-1,-2);
+   TextView title=label(titles[index],first==3?12:14,WHITE);title.setTypeface(ArenaUI.font(this));title.setGravity(17);title.setPadding(0,dp(6),0,dp(6));tile.addView(title);
+   tile.setOnClickListener(v->{
+    if(first==3)systemMenu(new int[]{0,8,9}[index-3]);
+    else launch(titles[index]);
+   });
+   LinearLayout.LayoutParams spec=new LinearLayout.LayoutParams(0,-2,1);spec.setMargins(dp(3),0,dp(3),0);row.addView(tile,spec);
+  }add(row);
+ }
+ public void onCreate(Bundle b){
+  super.onCreate(b);Lang.init(this);brand=atlas("brand");art=atlas("covers");extra=atlas("extra");prefs=getSharedPreferences("arena",0);
+  root=box(false);root.setBackgroundColor(BG);setContentView(root);
+  root.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
+  if(Build.VERSION.SDK_INT<35)getWindow().getDecorView().setSystemUiVisibility(1792);
+  if(b!=null)pick=b.getInt("pick");
+  if(b!=null){selected=b.getInt("selected",-1);browsing=b.getBoolean("browsing");}
+  show(b==null?0:b.getInt("page"));
+  if(b==null)addContentView(new Opening(this),new ViewGroup.LayoutParams(-1,-1));
+  if(b==null&&prefs.contains(Folders.ROOT))index(60,Uri.parse(prefs.getString(Folders.ROOT,"")),true);
+  if(b==null)for(int j=0;j<12;j++){String path=prefs.getString(Folders.game(j),null);if(path!=null)index(70+j,Uri.parse(path),true);}
+ }
+ protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putBoolean("browsing",browsing);b.putInt("selected",selected);b.putInt("pick",pick);b.putInt("page",page);}
+ void show(int n){
+  arcade=null;table=null;if(board!=null)board.pause();board=null;page=n;root.removeAllViews();
+  ScrollView sc=new ScrollView(this);list=box(false);list.setPadding(dp(12),dp(6),dp(12),dp(18));sc.addView(list);sc.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{int pad=Math.max(dp(12),(r-l-dp(540))/2);if(list.getPaddingLeft()!=pad)list.setPadding(pad,dp(6),pad,dp(18));});
+  root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
+  header();
+  if(n==0||n==1){
+   Picture banner=new Picture(brand,new Rect(1045,150,1519,390),"Jogar Snake Attack");
+   banner.setOnClickListener(v->launch(games[0]));add(banner);
+   TextView score=label("OFFLINE     /     Recorde   "+prefs.getInt("best",0),12,SOFT);score.setGravity(17);add(score);
+   if(n==0){
+    section("Clássicos",1);tiles(0);
+    section("Consoles",2);tiles(3);
+    add(label("8 clássicos   •   12 consoles",13,SOFT));
+   }else{
+    add(label("Jogar offline",21,WHITE));tiles(0);tiles(6);tiles(9);
+   }
+  }else if(n==2){
+   if(systems==null)systems=atlas("systems");
+   if(finalpads==null)finalpads=atlas("finalpads");
+   add(label("Consoles",30,WHITE));
+   card("Pastas da Arena","Jogos, save, snaps e capas",v->manage());
+   card("Perfis da Arena","Configurar vídeo, áudio e desempenho   ›",v->profiles());
+   add(label("Cartuchos",13,BLUE));
+   systemRow(0,0);systemRow(8,1);systemRow(9,2);systemRow(10,3);systemRow(1,8);
+   if(next==null)next=atlas("next");
+   add(label("Arcade, portátil e 3D",19,WHITE));
+   systemRow(5,4);systemRow(2,5);systemRow(11,7);systemRow(6,6);
+   add(label("Arena 3D",19,WHITE));
+   add(label("Experimental   •   Requer OpenGL ES",13,SOFT));
+   systemRow(3,9);systemRow(4,10);systemRow(7,11);
+   card("Créditos e licenças","Componentes de código aberto",v->credits());
+  }else{
+   collection(selected);
+  }
+  LinearLayout nav=box(true);nav.setBackgroundColor(PANEL);root.addView(nav,-1,-2);
+  for(int i=0;i<4;i++){
+   final int id=i;int color=n==i?BLUE:WHITE;
+   LinearLayout item=box(false);item.setGravity(17);item.addView(new Symbol(i,color),dp(26),dp(26));
+   TextView t=label(tabs[i],12,color);t.setPadding(0,dp(3),0,0);t.setGravity(17);item.addView(t);
+   item.setOnClickListener(v->{selected=-1;show(id);});item.setSelected(i==n);nav.addView(item,new LinearLayout.LayoutParams(0,dp(66),1));
+  }
+ }
+ Set<String> files(){return GameFiles.select(prefs.getAll());}
+ java.io.File bios(){return new java.io.File(getFilesDir(),"platform-11/neogeo.zip");}
+ java.io.File psBios(){return new java.io.File(getFilesDir(),"platform-5/SCPH1001.BIN");}
+ String biosDetail(int id){
+  boolean ready=(id==5?psBios():bios()).exists();
+  return (id==5?"SCPH1001.BIN ou ZIP":"neogeo.zip")+"   •   "+(ready?"Vinculada":id==5?"Opcional":"Necessária");
+ }
+ void biosMenu(int id){
+  if(!Identity.hasBios(id))return;
+  int request=id==5?61:62;
+  String key=Identity.biosKey(id);
+  ArrayList<String> actions=new ArrayList<>();
+  actions.add("Escolher arquivo");actions.add("Escolher pasta de BIOS");
+  if(prefs.contains(key))actions.add("Pesquisar em "+folderName(key));
+  new AlertDialog.Builder(this).setTitle(consoles[id]+"   /   BIOS")
+   .setItems(actions.toArray(new String[0]),(d,choice)->{
+    if(choice==0)startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),id==5?12:11);
+    else if(choice==1)directory(request);else refresh(request);
+   }).setNegativeButton(Lang.t("Voltar"),null).show();
+ }
+ void installBios(Uri uri,boolean ps){
+  Nes.worker.execute(()->{
+   android.util.AtomicFile dest=new android.util.AtomicFile(ps?psBios():bios());
+
+   try(java.io.InputStream in=getContentResolver().openInputStream(uri)){
+    if(in==null)throw new java.io.IOException();
+    java.io.ByteArrayOutputStream raw=new java.io.ByteArrayOutputStream();byte[] block=new byte[16384];int count,total=0;
+    while((count=in.read(block))!=-1){
+     total+=count;if(total>16*Disc.MB)throw new java.io.IOException();
+     raw.write(block,0,count);
+    }
+    Bios.Writer save=data->{
+     java.io.FileOutputStream out=dest.startWrite();
+     try{out.write(data);dest.finishWrite(out);}
+     catch(java.io.IOException|RuntimeException err){dest.failWrite(out);throw err;}
+    };
+    if(ps)save.save(Bios.ps1(raw.toByteArray()));else Bios.install(raw.toByteArray(),save);
+    runOnUiThread(()->{if(isDestroyed())return;int id=ps?5:11;msg("BIOS vinculada ao "+consoles[id]);if(selected==id&&page==3&&arcade==null&&table==null&&board==null)systemMenu(id);});
+   }catch(Exception ex){
+
+    runOnUiThread(()->msg(ps?"Verifique SCPH1001.BIN ou seu ZIP.":"Verifique neogeo.zip (até 16 MB). MVS requer sp-u2.sp1 (ou usa_2slt.bin compatível ou sp-s2.sp1), 000-lo.lo, sfix.sfix e sm1.sm1 na raiz."));
+   }
+  });
+ }
+ final String[] tuning={
+  "Região automática · Super FX a 100% · Sem corte de bordas.",
+  "Região automática · Limite original de sprites · Redução de estalos DMC.",
+  "Renderização por software · Até duas linhas de execução para vídeo.",
+  "Experimental · OpenGL ES 3.0 ou superior · Controle analógico ou direcional.",
+  "Experimental · OpenGL ES 3.0 ou superior · Sem apontador ou movimentos.",
+  "Região e BIOS automáticas · Dithering ativo · Áudio gaussiano · Sem pular quadros.",
+  "Experimental · Resolução original · Proporção 16∶9 · Sem pular quadros.",
+  "Experimental · OpenGL ES 3.2 · Suporte a discos ISO e CHD.",
+  "Região e frequência pelo cabeçalho · Filtro de áudio ativo · Sem expansão lateral.",
+  "Região, frequência e mapper automáticos · Som FM automático · Limites originais de sprites.",
+  "Cor de 24 bits · Filtro de áudio a 60% · Sem mistura entre quadros.",
+  "Arcade MVS · Região EUA ou Europa automática · Imagem 4∶3 · Requer neogeo.zip próprio."
+ };
+ void credits(){
+  String[] titles={"bsnes-mercury","Nestopia","ParaLLEl N64","Dolphin","PCSX ReARMed","PPSSPP","Play!","ClownMDEmu","Gearsystem","Stella 2014","Geolith"};
+  new AlertDialog.Builder(this).setTitle("Créditos e licenças").setItems(titles,(d,i)->{
+   try(java.io.InputStream in=getAssets().open("notices/"+i+".txt");java.util.Scanner scan=new java.util.Scanner(in,"UTF-8")){
+    String text=scan.useDelimiter("\\A").next();
+    new AlertDialog.Builder(this).setTitle(titles[i]).setMessage(text).setPositiveButton(Lang.t("Fechar"),null).show();
+   }catch(Exception e){msg("Aviso indisponível.");}
+  }).setNegativeButton(Lang.t("Voltar"),null).show();
+ }
+ void profiles(){
+
+  new AlertDialog.Builder(this).setTitle("Perfis da Arena").setItems(consoles,(d,i)->profile(i)).setNegativeButton(Lang.t("Fechar"),null).show();
+ }
+ void profile(int i){new Performance(this,i);}
+ void internal(int system,String key,String name){
+  startActivity(new Intent(this,Nes.class).putExtra("name",name).putExtra("system",system).setData(Uri.parse(key)));
+ }
+ boolean canPlay(int id,String name){
+  if(id==6||Identity.gpu(id))return Disc.supported(id,name);
+  if(id==11)return bios().exists()&&Disc.supported(id,name);
+  if(id==5||id==2)return Disc.supported(id,name);
+  return id>=0&&id<consoles.length;
+ }
+ void entry(String key){
+  String[] data=prefs.getString(key,"").split(":",2);
+  int system=Integer.parseInt(data[0]);boolean playable=canPlay(system,data[1]);
+  String detail=playable?(Identity.gpu(system)?tuning[system]+" Reserve espaço para a cópia temporária do disco.":"Use Salvar durante a partida e Carregar para retomar."):system==11?"Vincule a BIOS e selecione um cartucho .neo.":"Confira os formatos aceitos  •  "+formats[system];
+  boolean external=!Engines.selected(this,system).isEmpty();
+  if(external)detail=Engines.label(this,system)+" · "+Lang.t("Configurar no aplicativo instalado");
+  AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(consoles[system])
+   .setMessage(data[1]+"\n\n"+detail)
+   .setNegativeButton(Lang.t("Voltar"),null)
+   .setNeutralButton(Lang.t("Remover"),(d,w)->new AlertDialog.Builder(this).setTitle("Remover vínculo?")
+    .setMessage("O arquivo original e o estado salvo serão preservados.")
+    .setNegativeButton(Lang.t("Cancelar"),null).setPositiveButton(Lang.t("Remover"),(dd,ww)->{
+      try{getContentResolver().releasePersistableUriPermission(Uri.parse(key),1);}catch(SecurityException ignored){}
+      prefs.edit().remove(key).apply();show(3);
+    }).show());
+  if(system==4&&!external){
+   Switch nc=new Switch(this);nc.setPadding(dp(20),dp(12),dp(20),dp(12));
+   nc.setChecked(prefs.getBoolean("wii."+key,false));
+   nc.setText(nc.isChecked()?"Wii Remote + Nunchuk":"Wii Classic");
+   nc.setOnCheckedChangeListener((v,on)->{nc.setText(on?"Wii Remote + Nunchuk":"Wii Classic");prefs.edit().putBoolean("wii."+key,on).apply();});
+   dialog.setView(nc);
+  }
+  if(playable)dialog.setPositiveButton(Lang.t("Jogar"),(d,w)->Engines.play(this,system,key,data[1]));
+  dialog.show();
+ }
+ void choose(int i){
+  pick=i;startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE).addFlags(65),10);
+ }
+ void msg(String s){Toast.makeText(this,Lang.t(s),Toast.LENGTH_LONG).show();}
+ protected void onActivityResult(int r,int code,Intent data){
+  super.onActivityResult(r,code,data);
+  if(r>=300&&r<305){
+   if(code==RESULT_FIRST_USER){msg("Modo de compatibilidade");nativeLaunch(games[r-300]);}
+   return;
+  }
+  if(r==60||r==61||r==62||(r>=70&&r<82)){
+   if(code==RESULT_OK&&data!=null&&data.getData()!=null){
+    Uri uri=data.getData();
+    try{getContentResolver().takePersistableUriPermission(uri,r==60?3:1);msg("Preparando pasta…");index(r,uri);}
+    catch(SecurityException e){msg("Escolha uma pasta com acesso permitido.");}
+   }
+   return;
+  }
+  if((r==11||r==12)&&code==RESULT_OK&&data!=null&&data.getData()!=null){installBios(data.getData(),r==12);return;}if(r!=10||code!=RESULT_OK||data==null||data.getData()==null)return;
+  Uri u=data.getData();String key=u.toString();
+  if(prefs.contains(key)){msg("Já está na biblioteca.");return;}
+  try(Cursor c=getContentResolver().query(u,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)){
+   if(c==null||!c.moveToFirst()){msg("Arquivo indisponível.");return;}
+   String name=c.getString(0);int dot=name.lastIndexOf('.');
+   if(dot<0||!Arrays.asList(formats[pick].split(" ")).contains(name.substring(dot+1).toLowerCase(Locale.ROOT))){msg("Extensão esperada: "+formats[pick]);return;}
+   for(String exists:files())if(GameFiles.identity(prefs.getString(exists,"")).equals(GameFiles.identity(pick+":"+name))){msg(Lang.t("Já está na biblioteca."));return;}
+   getContentResolver().takePersistableUriPermission(u,1);
+   selected=pick;browsing=true;prefs.edit().putString(key,pick+":"+name).apply();Covers.fetch(this,pick,false);show(3);
+  }catch(RuntimeException e){msg("Não foi possível vincular o arquivo.");}
+ }
+ Table table;
+ void web(int index){startActivityForResult(new Intent(this,WebClassic.class).putExtra("game",index),300+index);}
+ void launch(String name){
+  int index=Arrays.asList(games).indexOf(name);
+  if(index==2)ArenaUI.panel(this,"Damas","Escolha a mesa","Jogue contra a Arena ou divida o aparelho com outra pessoa.","Contra a CPU",()->web(2),"Dois jogadores",()->openTable(2));
+  else if(index>=0&&index<=4)web(index);
+  else nativeLaunch(name);
+ }
+ void nativeLaunch(String name){
+  if(name.equals(games[0]))start();
+  else if(name.equals(games[2]))openTable(1);
+  else if(name.equals(games[5]))openTable(0);
+  else openClassic(Arrays.asList(games).indexOf(name));
+ }
+ Arcade arcade;
+ void matchBar(String title){
+  LinearLayout strip=box(true);strip.setGravity(Gravity.CENTER_VERTICAL);strip.setBackground(fill(0xff071223,0xff103660));
+  TextView back=label("‹",30,BLUE);back.setGravity(17);back.setOnClickListener(v->onBackPressed());strip.addView(back,dp(48),-1);
+  TextView name=label(title,17,WHITE);name.setTypeface(ArenaUI.font(this));name.setMaxLines(1);name.setAutoSizeTextTypeUniformWithConfiguration(14,24,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+  strip.addView(name,new LinearLayout.LayoutParams(0,-2,1));
+  TextView badge=label("MARKYS   /   ARENA",10,0xffffce79);badge.setLetterSpacing(.12f);badge.setTypeface(Typeface.DEFAULT_BOLD);strip.addView(badge);
+  root.addView(strip,-1,dp(54));
+ }
+ void openClassic(int id){
+  root.removeAllViews();
+  matchBar(games[id]);
+  if(id==6||id==7){LinearLayout bar=(LinearLayout)root.getChildAt(0);bar.removeViewAt(2);TextView sound=label(prefs.getBoolean("sfx",true)?"SFX ON":"SFX OFF",13,BLUE);sound.setGravity(17);sound.setOnClickListener(v->{boolean on=!prefs.getBoolean("sfx",true);prefs.edit().putBoolean("sfx",on).apply();sound.setText(on?"SFX ON":"SFX OFF");});bar.addView(sound,dp(88),dp(48));}
+  arcade=new Arcade(this,id);root.addView(arcade,new LinearLayout.LayoutParams(-1,0,1));
+  TextView guide=label(arcade.game.help,13,SOFT);guide.setGravity(17);root.addView(guide,-1,-2);
+  TextView restart=label("Nova partida",15,WHITE);restart.setGravity(17);ArenaUI.style(restart,true);
+  restart.setOnClickListener(v->{arcade.pause();if(arcade.game.end.isEmpty())confirm(()->openClassic(id));else openClassic(id);});
+  footer(restart);
+ }
+ void openTable(int mode){
+  root.removeAllViews();
+  matchBar(mode==0?"Puzzle Block":"Damas");
+  TextView status=label("",16,WHITE);status.setGravity(17);root.addView(status,-1,-2);
+  table=new Table(this,status,mode);root.addView(table,new LinearLayout.LayoutParams(-1,0,1));
+  TextView help=label(mode==0?"Escolha um bloco e toque no canto superior esquerdo do encaixe.":"Toque na peça e depois no destino azul.",13,SOFT);
+  help.setGravity(17);root.addView(help,-1,-2);
+  TextView reset=label("Nova partida",15,WHITE);reset.setGravity(17);ArenaUI.style(reset,true);
+  reset.setOnClickListener(v->{if(table.finished)openTable(mode);else confirm(()->openTable(mode));});
+  footer(reset);
+ }
+ void footer(TextView v){
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(dp(14),dp(6),dp(14),dp(10));root.addView(v,lp);
+ }
+ void confirm(Runnable action){
+  ArenaUI.panel(this,"Partida em andamento","Encerrar partida?","O progresso desta rodada será perdido.","Continuar jogando",this::unpause,"Encerrar",action);
+ }
+ void unpause(){if(arcade!=null){arcade.paused=false;arcade.last=0;arcade.invalidate();}}
+ void finished(String name,String outcome,String detail,Runnable replay){
+  ArenaUI.result(this,name,outcome,detail,"Jogar novamente",replay,()->show(1));
+ }
+ void start(){
+  root.removeAllViews();board=new Board();
+  TextView top=label("‹   Voltar       /       Snake Attack",18,BLUE);top.setOnClickListener(v->show(page));root.addView(top,-1,dp(48));
+  root.addView(board,new LinearLayout.LayoutParams(-1,0,1));
+  TextView action=label("Toque para iniciar ou pausar  •  Deslize para virar",13,WHITE);action.setGravity(17);action.setOnClickListener(v->board.toggle());root.addView(action,-1,dp(54));
+ }
+ public void onBackPressed(){if(arcade!=null){arcade.pause();if(arcade.game.end.isEmpty())confirm(()->show(page));else show(page);return;}if(table!=null&&!table.finished){confirm(()->show(page));return;}if(table!=null||board!=null)show(page);else if(page==3&&selected>=0&&browsing)systemMenu(selected);else if(page==3&&selected>=0){selected=-1;show(3);}else if(page!=0)show(0);else super.onBackPressed();}
+ protected void onPause(){if(arcade!=null)arcade.pause();if(board!=null)board.pause();super.onPause();}
+ class Board extends View implements Runnable{
+  Snake s=new Snake();boolean running;float x,y;
+  Paint p=new Paint(1);
+  Board(){super(Main.this);setBackgroundColor(BG);}
+  void pause(){running=false;removeCallbacks(this);invalidate();}
+  void toggle(){
+   if(running){pause();return;}
+   if(s.dead)s=new Snake();
+   running=true;postDelayed(this,220);invalidate();
+  }
+  public void run(){
+   if(!running)return;
+   s.step();if(s.score()>prefs.getInt("best",0))prefs.edit().putInt("best",s.score()).apply();
+   if(s.dead){pause();finished("Snake Attack","Fim de jogo",s.score()+" pontos",()->{s=new Snake();toggle();});}else postDelayed(this,Math.max(78,215-s.score()/2));invalidate();
+  }
+  public boolean onTouchEvent(MotionEvent e){
+   if(e.getAction()==0){x=e.getX();y=e.getY();}
+   if(e.getAction()==1){
+    float a=e.getX()-x,b=e.getY()-y;
+    if(Math.max(Math.abs(a),Math.abs(b))<dp(12))toggle();
+    else if(!s.dead){s.turn(Math.abs(a)>Math.abs(b)?(a>0?1:-1):(b>0?16:-16));if(!running)toggle();}
+   }return true;
+  }
+  protected void onDraw(Canvas c){
+   float w=getWidth()/2f,h=getHeight()/2f,u=Math.max(1,Math.min(w*2-dp(24),h*2-dp(52))/16);
+   p.setTextAlign(Paint.Align.CENTER);p.setTextSize(dp(16));p.setColor(WHITE);
+   c.drawText("Pontos  "+s.score()+"     /     Recorde  "+prefs.getInt("best",0),w,h-8*u-dp(10),p);
+   c.translate(w-8*u,h-8*u);
+   for(int i=0;i<256;i++){
+    float a=i%16*u,b=i/16*u;
+    int segment=s.body.indexOf(i);p.setColor(segment==0?WHITE:segment>0?Color.rgb(0,Math.max(90,215-segment*8),255):PANEL);
+    c.drawRoundRect(a+1,b+1,a+u-1,b+u-1,u*.2f,u*.2f,p);
+    if(i==s.food&&!s.body.contains(i)){p.setColor(0xffff6a92);c.drawCircle(a+u/2,b+u/2,u*.35f,p);}
+   }
+   if(!running){
+    p.setColor(0xed05080d);c.drawRect(0,6*u,16*u,10*u,p);p.setColor(BLUE);p.setTextSize(Math.min(dp(19),u));
+    c.drawText(s.dead?(s.body.size()==256?"Vitória!":"Fim de jogo")+" • Reiniciar":"Toque para jogar",8*u,8.3f*u,p);
+   }
+  }
+ }
+}

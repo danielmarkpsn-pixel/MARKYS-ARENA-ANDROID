@@ -1,0 +1,23 @@
+package com.markys.arena;
+import java.io.*;
+import java.nio.*;
+import java.nio.file.*;
+class GpuTest {
+ static void delete(File f){if(f.isDirectory())for(File c:f.listFiles())delete(c);f.delete();}
+ public static void main(String[] args)throws Exception{
+  for(int id:new int[]{3,4,7}){
+   for(Multi.Key key:Multi.layout(id))assert Multi.mask(Multi.layout(id),key.x,key.y)==key.mask;
+   byte[] h=new byte[34816];long length=8L*1024*Disc.MB;
+   DiscTest.invalid(id,"iso",h,length);
+   if(id==7)System.arraycopy("CD001".getBytes("US-ASCII"),0,h,32769,5);
+   else ByteBuffer.wrap(h).putInt(id==3?28:24,id==3?0xc2339f3d:0x5d1c9ea3);
+   Disc.validate(id,"iso",h,length);DiscTest.invalid(id,"iso",h,11L*1024*Disc.MB);
+  }
+  File temp=Files.createTempDirectory("arena-gpu").toFile();
+  try{
+   for(int pass=0;pass<2;pass++)DolphinAssets.prepare(temp,new FileInputStream("src/main/assets/dolphin-sys.zip"));
+   assert new File(temp,"dolphin-emu/Sys/GC/dsp_coef.bin").length()==4096;
+  }finally{delete(temp);}
+  System.out.println("Dolphin Sys + large discs + GPU controls OK");
+ }
+}

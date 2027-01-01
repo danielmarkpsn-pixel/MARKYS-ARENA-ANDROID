@@ -1,0 +1,189 @@
+package com.markys.arena;
+import android.app.*;
+import android.content.*;
+import android.view.*;
+import android.widget.*;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+
+final class Performance {
+ static boolean gc(int id){return id==3||id==4;}
+ static int latency(SharedPreferences p,int i){return p.getInt("latency."+i,gc(i)?110:60);}
+ static int flags(SharedPreferences p,int i){return p.getInt("gpu.flags."+i,21);}
+ static boolean direct(SharedPreferences p,int i){return Identity.gpu(i)&&p.getBoolean("direct."+i,true);}
+ final Activity a;final int id,ink;final SharedPreferences prefs;LinearLayout rows;
+ int dp(int px){return Math.round(px*a.getResources().getDisplayMetrics().density);}
+ TextView label(String s,int size,int color){
+  TextView v=new TextView(a);v.setText(Lang.t(s));v.setTextColor(color);v.setTextSize(size);v.setPadding(0,dp(6),0,dp(6));rows.addView(v);return v;
+ }
+ void title(String s){TextView v=label(s,13,ink);v.setTypeface(Typeface.DEFAULT_BOLD);v.setLetterSpacing(.09f);}
+ Switch toggle(String name,boolean enabled){
+  Switch v=new Switch(a);v.setText(Lang.t(name));v.setTextColor(Main.WHITE);v.setChecked(enabled);v.setMinHeight(dp(48));rows.addView(v);return v;
+ }
+ RadioGroup options(String[] items,int selected){
+  RadioGroup group=new RadioGroup(a);group.setOrientation(1);
+  for(int i=0;i<items.length;i++){
+   RadioButton b=new RadioButton(a);b.setId(View.generateViewId());b.setText(Lang.t(items[i]));b.setTextColor(Main.WHITE);
+   b.setMinHeight(dp(45));group.addView(b);if(i==selected)b.setChecked(true);
+  }
+  rows.addView(group);return group;
+ }
+ int option(RadioGroup group){return group.indexOfChild(group.findViewById(group.getCheckedRadioButtonId()));}
+ final java.util.Map<String,LinearLayout> sheets=new java.util.HashMap<>();
+ LinearLayout home,body;
+ ScrollView scroll;
+ AlertDialog dialog;
+ void open(LinearLayout next){
+  body=next;scroll.removeAllViews();scroll.addView(next);scroll.scrollTo(0,0);
+  next.setAlpha(.6f);next.animate().alpha(1).setDuration(140).start();
+ }
+ TextView link(String name,String subtitle,Runnable tap){
+  TextView v=label("",16,Main.WHITE);
+  name=Lang.t(name);subtitle=Lang.t(subtitle);
+  android.text.SpannableString line=new android.text.SpannableString(name+"    ›\n"+subtitle);
+  int at=name.length()+6;
+  line.setSpan(new android.text.style.ForegroundColorSpan(Main.SOFT),at,line.length(),33);
+  line.setSpan(new android.text.style.RelativeSizeSpan(.82f),at,line.length(),33);
+  v.setText(line);v.setLineSpacing(dp(3),1);v.setPadding(dp(15),dp(12),dp(12),dp(12));
+  GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{Identity.tint(id,22),0xff0b1a30});
+  g.setStroke(dp(1),Identity.tint(id,38));g.setCornerRadius(dp(15));v.setBackground(g);
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(8);v.setLayoutParams(lp);
+  v.setOnClickListener(w->tap.run());return v;
+ }
+ void module(String name,String detail){
+  rows=home;
+  LinearLayout sheet=new LinearLayout(a);sheets.put(name,sheet);sheet.setOrientation(1);
+  sheet.setPadding(dp(18),dp(12),dp(18),dp(16));sheet.setBackgroundColor(Main.BG);
+  link(name,detail,()->open(sheet));rows=sheet;
+  TextView back=label("‹   Módulos     /     "+Identity.title[id],14,ink);back.setMinHeight(dp(44));back.setOnClickListener(v->open(home));
+  label(name,24,Main.WHITE).setTypeface(Typeface.DEFAULT_BOLD);
+ }
+ void tools(Main m,int i){
+  module("Pastas e arquivos","Jogos, subpastas e dados da Arena");
+  label("Alterações de pastas e buscas são imediatas.",13,Main.SOFT);
+  Switch deep=toggle("Pesquisar subpastas",prefs.getBoolean("deep."+i,true));
+  deep.setOnCheckedChangeListener((v,on)->{prefs.edit().putBoolean("deep."+i,on).apply();m.refresh(70+i);});
+  link("Diretório de jogos",m.folderName(Folders.game(i)),()->{dialog.dismiss();m.directory(70+i);});
+  if(Identity.hasBios(i))link("Selecionar BIOS",m.biosDetail(i),()->{dialog.dismiss();m.biosMenu(i);});
+  link("Dados da Arena",m.folderName(Folders.ROOT)+"   •   save, snaps e capas",()->{dialog.dismiss();m.directory(60);});
+  module("Capas dos jogos","Busca online e imagens armazenadas");
+  label("Libretro Thumbnails",18,ink);
+  label("A Arena consulta a lista da plataforma e pede as imagens pelo título correspondente. Seus arquivos de jogo ficam no celular. Capas locais têm prioridade. As buscas usam internet e podem consumir dados móveis.",14,Main.SOFT);
+  Switch auto=toggle("Buscar ao atualizar a coleção",prefs.getBoolean("autoArt."+i,false));
+  auto.setOnCheckedChangeListener((v,on)->{prefs.edit().putBoolean("autoArt."+i,on).apply();if(on)Covers.fetch(m,i,false);});
+  label("Preferência para títulos sem região",15,ink);
+  RadioGroup region=options(new String[]{"Estados Unidos","Europa","Japão","Brasil","Mundial"},prefs.getInt("regionArt."+i,0));
+  region.setOnCheckedChangeListener((g,key)->prefs.edit().putInt("regionArt."+i,option(g)).apply());
+  label("As opções de capas são salvas imediatamente. A preferência vale para novas buscas.",13,Main.SOFT);
+  link("Buscar capas ausentes",prefs.getString("lastArt."+i,"Consultar o catálogo agora"),()->{dialog.dismiss();Covers.fetch(m,i,true);});
+  link("Limpar imagens baixadas","Preserva capas locais e jogos",()->{
+   if(Covers.active.contains(i)){m.msg("Aguarde a busca terminar");return;}
+   new AlertDialog.Builder(a).setTitle("Limpar capas deste console?").setMessage("A busca automática também será desligada.").setNegativeButton(Lang.t("Cancelar"),null).setPositiveButton(Lang.t("Limpar"),(d,w)->{
+    auto.setChecked(false);dialog.dismiss();prefs.edit().remove("lastArt."+i).apply();
+    Covers.queue.execute(()->{
+     java.io.File[] items=Covers.folder(m,i).listFiles();if(items!=null)for(java.io.File f:items)f.delete();
+     m.runOnUiThread(()->{if(!m.isDestroyed()&&m.page==3&&m.selected==i&&m.arcade==null&&m.table==null&&m.board==null)m.show(3);});
+    });
+   }).show();
+  });
+  module("Ferramentas","Atualizar coleção e importar arquivos");
+  link("Pastas e arquivos","Diretórios e subpastas",()->open(sheets.get("Pastas e arquivos")));
+  link("Atualizar biblioteca",m.folderName(Folders.game(i)),()->{dialog.dismiss();if(prefs.contains(Folders.game(i)))m.refresh(70+i);else m.directory(70+i);});
+  link("Importar um jogo",m.formats[i],()->{dialog.dismiss();m.choose(i);});
+ }
+ Performance(Activity host,int i){this(host,i,null);}
+ Performance(Activity host,int i,Switch sync){this(host,i,sync,"");}
+ Performance(Activity host,int i,Switch sync,String start){
+  a=host;id=i;ink=Identity.ink[i];prefs=a.getSharedPreferences("arena",0);
+  rows=new LinearLayout(a);rows.setOrientation(1);rows.setPadding(dp(18),dp(16),dp(18),dp(16));
+  GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Identity.tint(i,20),Main.BG});
+  rows.setBackground(bg);
+  title("ARENA   /   "+Identity.title[i]);
+  label("Configurações",23,Main.WHITE).setTypeface(Typeface.DEFAULT_BOLD);
+  label("As mudanças entram em vigor ao reabrir o jogo.",14,Main.SOFT);
+  home=rows;
+  module("Sistema",gc(i)?"Processador e execução em dois núcleos":"Processamento do console");
+  module("Interface","Indicadores e aparência da partida");
+  Switch meter=toggle("Mostrar velocidade e falhas de áudio",prefs.getBoolean("meter."+i,gc(i)));
+  LinearLayout general=sheets.get("Sistema");
+  module("Controles","Toque, USB, Bluetooth e tela cheia");
+  title("ENTRADA");
+  RadioGroup input=options(new String[]{"Toque + controle físico","USB / Bluetooth  •  tela cheia"},prefs.getBoolean("pad."+i,true)?0:1);
+  label("Conecte pelo Android. Toque no jogo para abrir o menu em tela cheia.",13,Main.SOFT);
+  for(int number:InputDevice.getDeviceIds()){InputDevice dev=InputDevice.getDevice(number);if(dev!=null&&!dev.isVirtual()&&(dev.supportsSource(InputDevice.SOURCE_GAMEPAD)||dev.supportsSource(InputDevice.SOURCE_JOYSTICK)))label("Conectado   •   "+dev.getName(),14,ink);}
+  if(i==4)label("Escolha Classic ou Nunchuk ao abrir cada jogo.",14,ink);
+  module("Gráficos",gc(i)?"Filtros, renderização e shaders":"Filtros de tela");
+  LinearLayout graphics=rows;
+  title("VÍDEO   /   FILTRO DE TELA");
+  RadioGroup fx=options(new String[]{"Nítido  •  sem suavização","CRT  •  linhas horizontais","LCD  •  grade fina"},prefs.getInt("fx."+i,0));
+  rows=sheets.get("Interface");
+  Switch logo=toggle("Mostrar imagem do console na barra",prefs.getBoolean("mark."+i,true));
+  rows=general;
+  title("CPU   /   EMULAÇÃO");
+  RadioGroup cpu=gc(i)?options(new String[]{"JIT ARM64  •  desempenho","Interpretador com cache  •  diagnóstico lento"},(flags(prefs,i)&256)==0?0:1):null;
+  if(i==7){title("PLAY!   •   OPENGL ES 3.2");label("HLE sem BIOS externa. Para usar BIOS, escolha NetherSX2.",14,Main.SOFT);}else if(cpu==null)label("Processador definido pelo núcleo integrado.",14,Main.SOFT);
+  rows=graphics;
+  RadioGroup output=null,compilation=null;Switch[] tuning=new Switch[6];
+  module("Áudio","Volume, motor de saída e latência");
+  LinearLayout audio=rows;rows=graphics;
+  if(Identity.gpu(i)){
+   title("OPENGL ES   •   RESOLUÇÃO NATIVA");
+   output=options(new String[]{"Direto na GPU","Compatibilidade • cópia pela CPU"},direct(prefs,i)?0:1);
+   label("Se a imagem ficar preta ou invertida, use Compatibilidade.",13,Main.SOFT);
+  }
+  if(gc(i)){
+   int mask=flags(prefs,i);
+   title("SHADERS   /   COMPILAÇÃO");
+   compilation=options(new String[]{"Síncrona","Assíncrona  •  pular efeitos em preparo","UberShaders  •  síncrona","UberShaders  •  assíncrona"},(mask&2048)!=0?3:(mask&1024)!=0?2:(mask&2)!=0?1:0);
+   module("Avançado","Quadros, profundidade e acesso à imagem");
+   LinearLayout advanced=rows;
+   String[] labels={"CPU em dois núcleos","Shaders assíncronos","Ignorar quadros duplicados","DSP de alta precisão (LLE)","Profundidade rápida","Acesso da CPU à imagem (EFB)"};
+   for(int k=0;k<6;k++)if(k!=1){rows=k==0?general:k==3?audio:advanced;tuning[k]=toggle(labels[k],(mask&(1<<k))!=0);}
+   label("Ative EFB se o jogo exigir leitura da imagem pela CPU.",13,Main.SOFT);
+   rows=audio;label("Desligado usa DSP HLE. LLE exige mais processamento.",13,Main.SOFT);
+   rows=graphics;label("A compilação assíncrona pode ocultar efeitos durante o preparo.",13,Main.SOFT);
+  }
+  rows=audio;
+  SeekBar volume=new SeekBar(a);volume.setMax(100);volume.setProgress(prefs.getInt("volume."+i,100));
+  if(sync==null){
+   TextView level=label("Volume   "+volume.getProgress()+"%",16,ink);
+   volume.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+    public void onProgressChanged(SeekBar b,int n,boolean user){level.setText("Volume   "+n+"%");}
+    public void onStartTrackingTouch(SeekBar b){}
+    public void onStopTrackingTouch(SeekBar b){}
+   });rows.addView(volume,-1,dp(48));
+  }else label("Ajuste o volume no menu de pausa.",14,ink);
+  title("ÁUDIO   /   MOTOR");
+  RadioGroup engine=options(new String[]{"AudioTrack","AAudio  •  nativo"},prefs.getBoolean("aa."+i,false)?1:0);
+  Switch push=gc(i)?toggle("Enviar áudio em blocos em vez de por quadro",(flags(prefs,i)&512)!=0):null;
+  title("ÁUDIO   /   RESERVA");
+  int[] values={40,60,110,160};int pos=0;
+  for(int k=0;k<values.length;k++)if(values[k]==latency(prefs,i))pos=k;
+  RadioGroup buffer=options(new String[]{"40 ms  •  baixa latência","60 ms  •  equilibrado","110 ms  •  estabilidade","160 ms  •  maior proteção contra cortes"},pos);
+  label("Uma reserva maior ajuda em oscilações breves e pode atrasar o som.",13,Main.SOFT);
+  if(host instanceof Main)tools((Main)host,i);
+  rows=home;
+  RadioGroup mode=output,shaders=compilation;
+  scroll=new ScrollView(a);open(sheets.getOrDefault(start,home));
+  dialog=new AlertDialog.Builder(a).setView(scroll).setPositiveButton(Lang.t("Aplicar"),(d,w)->{
+   SharedPreferences.Editor edit=prefs.edit().putInt("latency."+i,values[option(buffer)]).putBoolean("meter."+i,meter.isChecked());
+   edit.putBoolean("mark."+i,logo.isChecked());
+   if(sync==null)edit.putInt("volume."+i,volume.getProgress());
+   edit.putInt("fx."+i,option(fx)).putBoolean("aa."+i,option(engine)==1).putBoolean("pad."+i,option(input)==0);
+   if(mode!=null)edit.putBoolean("direct."+i,option(mode)==0);
+   if(gc(i)){
+    int bits=option(cpu)*256+(push.isChecked()?512:0);for(int k=0;k<6;k++)if(k!=1&&tuning[k].isChecked())bits|=1<<k;
+    bits|=new int[]{0,2,1024,2048}[option(shaders)];
+    edit.putInt("gpu.flags."+i,bits);
+   }
+   if(sync!=null)sync.setChecked(option(input)==0);edit.apply();
+  }).setNeutralButton(Lang.t("Padrão"),(d,w)->prefs.edit().remove("mark."+i).remove("aa."+i).remove("fx."+i).remove("pad."+i).remove("direct."+i).remove("gpu.flags."+i).remove("latency."+i).remove("meter."+i).apply()).setNegativeButton(Lang.t("Cancelar"),null).create();
+  dialog.setOnKeyListener((d,key,event)->{
+   if(key!=KeyEvent.KEYCODE_BACK||body==home)return false;
+   if(event.getAction()==KeyEvent.ACTION_UP)open(home);
+   return true;
+  });
+  dialog.show();
+  dialog.getWindow().setLayout(Math.min(dp(520),a.getResources().getDisplayMetrics().widthPixels),-2);
+ }
+}

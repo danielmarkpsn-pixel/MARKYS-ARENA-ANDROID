@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' version '8.7.3' }
+android {
+ namespace 'com.markys.arena'
+ compileSdk 35
+ defaultConfig {
+  applicationId 'com.markys.arena.lab'
+  minSdk 26
+  targetSdk 35
+  versionCode 23
+  versionName '1.0.4'
+ }
+}
+def coreOutput = layout.buildDirectory.dir('arenaCores')
+android.sourceSets.main.jniLibs.srcDir(coreOutput)
+tasks.register('unpackArenaCores') {
+ inputs.files fileTree('native/prebuilt') { include '*.so.gz' }
+ outputs.dir coreOutput
+ doLast {
+  def dest = new File(coreOutput.get().asFile, 'arm64-v8a')
+  dest.mkdirs()
+  fileTree('native/prebuilt').matching { include '*.so.gz' }.each { f ->
+   new java.util.zip.GZIPInputStream(f.newInputStream()).withCloseable { inp ->
+    new File(dest, f.name - '.gz').withOutputStream { out -> out << inp }
+   }
+  }
+ }
+}
+preBuild.dependsOn unpackArenaCores

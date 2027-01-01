@@ -1,0 +1,47 @@
+package com.markys.arena;
+
+class AllGames {
+    static void move(Chess c,int i,int j){
+        assert c.legal(i,j):i+" -> "+j;
+        c.tap(i%8*100,i/8*100);c.tap(j%8*100,j/8*100);
+    }
+    static int count(Chess c,int depth){
+        if(depth==0)return 1;
+        int n=0;
+        for(int i=0;i<64;i++)if(c.a[i]*c.side>0)for(int j=0;j<64;j++)if(c.legal(i,j)){
+            Chess d=new Chess();d.a=c.a.clone();d.side=c.side;d.moved=c.moved;d.ep=c.ep;
+            move(d,i,j);n+=count(d,depth-1);
+        }
+        return n;
+    }
+    public static void main(String[] args){
+        Chess c=new Chess();assert count(c,3)==8902;
+        move(c,53,45);move(c,12,28);move(c,54,38);move(c,3,39);
+        assert c.end.contains("Mate");
+        c=new Chess();move(c,52,36);move(c,8,16);move(c,36,28);move(c,11,27);move(c,28,19);assert c.a[27]==0;
+        c=new Chess();c.a[61]=c.a[62]=0;move(c,60,62);assert c.a[61]==4;
+        for(int trial=0;trial<60;trial++){
+            Domino d=new Domino();
+            for(int k=0;k<100&&d.end.isEmpty();k++){
+                int p=d.option(d.hand);
+                if(p>=0){int i=d.hand.indexOf(p);d.tap(i%8*100+40,600+i/8*145);}
+                d.tap(d.fits(p,true)?100:600,460);
+                assert d.hand.size()+d.deck.size()+d.line.size()+d.bot.size()==28;
+                for(int j=1;j<d.line.size();j++)assert d.line.get(j-1)%10==d.line.get(j)/10;
+            }
+            assert !d.end.isEmpty();
+            Sweets sw=new Sweets();assert sw.match()==0&&sw.possible();
+            outer:for(int i=0;i<64;i++)for(int j:new int[]{i+1,i+8})if(j<64&&(j==i+8||i%8<7)){
+                sw.tap(i%8*100,i/8*100);sw.tap(j%8*100,j/8*100);if(sw.score>0)break outer;
+            }
+            assert sw.moves==24&&sw.match()==0&&sw.score>=30;
+        }
+        Pool p=new Pool();p.tap(400,500);p.drag(400,820);p.release();
+        for(int i=0;i<2000&&p.rolling;i++)p.tick();
+        assert !p.rolling&&p.balls.contains(p.cue)&&p.balls.size()+p.scores[0]+p.scores[1]==8;
+        SpaceAttack sp=new SpaceAttack();sp.tap(2,1);
+        for(int i=0;i<10000&&sp.active();i++)sp.tick();assert !sp.end.isEmpty();
+        for(int id:new int[]{1,3,4,6,7})assert !Classic.create(id).help.isEmpty();
+        System.out.println("5 arcade games OK");
+    }
+}

@@ -1,0 +1,28 @@
+package com.markys.arena;
+class RoutesTest {
+    public static void main(String[] args)throws Exception{
+        java.util.HashSet<String> names=new java.util.HashSet<>();
+        java.util.HashSet<Integer> colors=new java.util.HashSet<>();
+        for(int i=0;i<12;i++){
+            assert names.add(Identity.title[i])&&colors.add(Identity.ink[i]);
+            assert new java.io.File("src/main/res/drawable-nodpi/console_"+i+".webp").isFile();
+            assert Identity.hasBios(i)==(i==5||i==11);
+            assert Identity.accepts(i,"NEOGEO.ZIP")==(i==11);
+            assert Identity.accepts(i,"scph1001.bin")==(i==5);
+            assert Identity.accepts(i,"SCPH1001.ZIP")==(i==5);
+            assert !Identity.accepts(i,"other.zip");
+            assert Identity.gpu(i)==(i==3||i==4||i==7);
+        }
+        assert Identity.title[4].equals("Wii");
+        assert !Identity.biosKey(5).equals(Identity.biosKey(11));
+        assert Disc.supported(3,"game.GCM")&&!Disc.supported(4,"game.gcm");
+        assert Disc.supported(4,"game.wbfs")&&!Disc.supported(3,"game.wbfs");
+        assert Disc.supported(7,"game.chd")&&!Disc.supported(7,"game.zip");
+
+        for(Multi.Key key:Multi.layout(6))assert Multi.mask(Multi.layout(6),key.x,key.y)==key.mask;
+        Disc.validate(6,"iso",new byte[32],1800L*Disc.MB);
+        Disc.validate(6,"cso","CISO0000".getBytes("US-ASCII"),8192);
+        Disc.validate(6,"pbp","\0PBP0000".getBytes("US-ASCII"),8192);
+        System.out.println("12 routes / PSP formats and buttons OK");
+    }
+}

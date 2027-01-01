@@ -1,0 +1,90 @@
+#pragma once
+#include <cctype>
+struct Territory {const char* region;const char* standard;};
+inline Territory territory(const std::vector<unsigned char>& data){
+    std::string code;
+    if(data.size()>=512)for(int i=496;i<512;i++){
+        int c=std::toupper(data[i]);
+        if(!c)break;
+        if(c!=' ')code+=char(c);
+    }
+    unsigned mask=0;
+    if(code=="JAPAN")mask=1;
+    else if(code=="EUROPE")mask=8;
+    else if(code=="USA")mask=4;
+    else if(code.size()==1&&std::isxdigit(code[0])&&code!="E")
+        mask=std::isdigit(code[0])?code[0]-'0':10+code[0]-'A';
+    else for(char c:code){
+        if(c=='J')mask|=1;
+        else if(c=='U')mask|=4;
+        else if(c=='E')mask|=8;
+        else {mask=0;break;}
+    }
+    if(mask&4)return {"elsewhere","ntsc"};
+    if(mask&8)return {"elsewhere","pal"};
+    if(mask&1)return {"japan","ntsc"};
+    return {"elsewhere","ntsc"};
+}
+static bool europeanMvs=false;
+static Territory mdRegion={"elsewhere","ntsc"};
+static const char* preset(const char* key){
+    if(!strcmp(key,"geolith_region"))return europeanMvs?"eu":"us";
+    if(!strcmp(key,"clownmdemu_overseas_region"))return mdRegion.region;
+    if(!strcmp(key,"clownmdemu_tv_standard"))return mdRegion.standard;
+    if(!strcmp(key,"parallel-n64-angrylion-multithread"))return sysconf(_SC_NPROCESSORS_ONLN)>=4?"2":"off";
+    static const char* const values[][2]={
+        {"bsnes_region","auto"},
+        {"bsnes_superfx_overclock","100%"},
+        {"bsnes_violate_accuracy","disabled"},
+        {"bsnes_crop_overscan","disabled"},
+        {"bsnes_gamma_ramp","disabled"},
+        {"bsnes_chip_hle","HLE"},
+        {"parallel-n64-gfxplugin","angrylion"},
+        {"parallel-n64-rspplugin","cxd4"},
+        {"parallel-n64-cpucore","cached interpreter"},
+        {"ppsspp_backend","Software"},
+        {"ppsspp_software_rendering","enabled"},
+        {"ppsspp_internal_resolution","480x272"},
+        {"ppsspp_frameskip","0"},
+        {"ppsspp_auto_frameskip","disabled"},
+        {"clownmdemu_input_protocol","standard"},
+        {"clownmdemu_lowpass_filter","enabled"},
+        {"clownmdemu_ladder_effect","enabled"},
+        {"clownmdemu_cd_addon","disabled"},
+        {"clownmdemu_widescreen_tiles","0"},
+        {"gearsystem_system","Master System / Mark III"},
+        {"gearsystem_region","Auto"},
+        {"gearsystem_timing","Auto"},
+        {"gearsystem_mapper","Auto"},
+        {"gearsystem_ym2413","Auto"},
+        {"gearsystem_aspect_ratio","4:3 DAR"},
+        {"gearsystem_bios_sms","Disabled"},
+        {"gearsystem_no_sprite_limit","Disabled"},
+        {"gearsystem_up_down_allowed","Disabled"},
+        {"gearsystem_hide_left_bar","Auto"},
+        {"gearsystem_overscan","Disabled"},
+        {"stella2014_color_depth","24bit"},
+        {"stella2014_mix_frames","disabled"},
+        {"stella2014_low_pass_filter","enabled"},
+        {"stella2014_low_pass_range","60"},
+        {"pcsx_rearmed_region","auto"},
+        {"pcsx_rearmed_bios","auto"},
+        {"pcsx_rearmed_dithering","enabled"},
+        {"pcsx_rearmed_frameskip_type","disabled"},
+        {"pcsx_rearmed_gpu_thread_rendering","auto"},
+        {"pcsx_rearmed_neon_enhancement_enable","disabled"},
+        {"pcsx_rearmed_neon_interlace_enable_v2","auto"},
+        {"pcsx_rearmed_spu_interpolation","gaussian"},
+        {"pcsx_rearmed_spu_thread","disabled"},
+        {"pcsx_rearmed_show_overscan","disabled"},
+        {"geolith_system_type","mvs"},
+        {"geolith_region","us"},
+        {"geolith_aspect","4:3"},
+        {"geolith_overscan_t","0"},
+        {"geolith_overscan_b","0"},
+        {"geolith_overscan_l","0"},
+        {"geolith_overscan_r","0"},
+    };
+    for(auto& opt:values)if(!strcmp(key,opt[0]))return opt[1];
+    return nullptr;
+}

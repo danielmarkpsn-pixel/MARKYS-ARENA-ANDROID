@@ -1,0 +1,189 @@
+Início|Home|Inicio
+Clássicos|Classics|Clásicos
+Consoles|Consoles|Consolas
+Biblioteca|Library|Biblioteca
+Jogar offline|Play offline|Jugar sin conexión
+Jogar|Play|Jugar
+Xadrez|Chess|Ajedrez
+Damas|Checkers|Damas
+Dominó|Dominoes|Dominó
+Sinuca|Pool|Billar
+Minhas coleções|My collections|Mis colecciones
+Último jogado|Last played|Último juego
+Escolher jogo|Choose game|Elegir juego
+Abrir coleção   ›|Open collection   ›|Abrir colección   ›
+Vincule uma pasta ou abra um arquivo|Choose a folder or open a file|Elige una carpeta o abre un archivo
+Carregar jogo|Load game|Cargar juego
+Diretório de jogos|Game directory|Directorio de juegos
+Abrir arquivo|Open file|Abrir archivo
+Atualizar pasta|Refresh folder|Actualizar carpeta
+Vincular pasta|Link folder|Vincular carpeta
+Procurar novos jogos|Scan for games|Buscar juegos
+Ajustes|Settings|Ajustes
+Motor|Engine|Motor
+Interno|Built-in|Interno
+Escolher emulador|Choose emulator|Elegir emulador
+Configurar no aplicativo instalado|Set up in installed app|Configurar en la aplicación instalada
+HLE sem BIOS externa. Para usar BIOS, escolha NetherSX2.|HLE without external BIOS. Choose NetherSX2 for BIOS support.|HLE sin BIOS externa. Elige NetherSX2 para usar BIOS.
+Não instalado|Not installed|No instalado
+Falha ao abrir o emulador|Could not open emulator|No se pudo abrir el emulador
+Retomar partida|Resume|Continuar
+Restaurar padrão|Restore defaults|Restablecer
+Configurar vídeo e áudio   ›|Video and audio settings   ›|Configurar vídeo y audio   ›
+Mostrar controles  •  desligue para tela cheia|Show controls  •  turn off for full screen|Mostrar controles  •  desactiva para pantalla completa
+Direcional à direita|D-pad on right|Cruceta a la derecha
+Resposta tátil|Haptic feedback|Respuesta háptica
+Usar manche no lugar da cruz|Use stick instead of D-pad|Usar palanca en vez de cruceta
+Controles|Controls|Controles
+Toque e gamepad|Touch and gamepad|Táctil y mando
+Geral|General|General
+Todos os ajustes|All settings|Todos los ajustes
+Gráficos|Graphics|Gráficos
+Áudio|Audio|Audio
+Motor e latência|Engine and latency|Motor y latencia
+Capas|Covers|Portadas
+Buscar e gerenciar|Find and manage|Buscar y gestionar
+Ferramentas|Tools|Herramientas
+Gerenciar coleção|Manage collection|Gestionar colección
+Grade|Grid|Cuadrícula
+Lista|List|Lista
+Carrossel|Carousel|Carrusel
+Menu do console|Console menu|Menú de consola
+‹  Menu do console|‹  Console menu|‹  Menú de consola
+Escolher diretório de jogos|Choose games folder|Elegir carpeta de juegos
+Escolher pasta|Choose folder|Elegir carpeta
+Já está na biblioteca.|Already in library.|Ya está en la biblioteca.
+Pastas da Arena|Arena folders|Carpetas de Arena
+Perfis da Arena|Arena profiles|Perfiles de Arena
+Cartuchos|Cartridges|Cartuchos
+Arcade, portátil e 3D|Arcade, handheld and 3D|Arcade, portátil y 3D
+Importar jogo|Import game|Importar juego
+Créditos e licenças|Credits and licenses|Créditos y licencias
+Componentes de código aberto|Open source components|Componentes de código abierto
+Configurações|Settings|Configuración
+Sistema|System|Sistema
+Interface|Interface|Interfaz
+Filtros e shaders|Filters and shaders|Filtros y shaders
+Filtros de tela|Screen filters|Filtros de pantalla
+Avançado|Advanced|Avanzado
+Pastas e arquivos|Folders and files|Carpetas y archivos
+Capas dos jogos|Game covers|Portadas de juegos
+Selecionar BIOS|Select BIOS|Seleccionar BIOS
+Escolher arquivo|Choose file|Elegir archivo
+Escolher pasta de BIOS|Choose BIOS folder|Elegir carpeta de BIOS
+Aplicar|Apply|Aplicar
+Padrão|Default|Predeterminado
+Cancelar|Cancel|Cancelar
+Voltar|Back|Volver
+Remover|Remove|Quitar
+Fechar|Close|Cerrar
+‹ Sair|‹ Exit|‹ Salir
+Salvar partida|Save game|Guardar partida
+Carregar partida|Load save|Cargar partida
+Sair do jogo|Exit game|Salir del juego
+Sair sem salvar|Exit without saving|Salir sin guardar
+Salvar e sair|Save and exit|Guardar y salir
+Nova partida|New game|Nueva partida
+Jogar novamente|Play again|Jugar de nuevo
+Voltar aos clássicos|Back to classics|Volver a clásicos
+Próxima rodada|Next round|Siguiente ronda
+Vitória|Victory|Victoria
+Derrota|Defeat|Derrota
+Empate|Draw|Empate
+Fim de jogo|Game over|Fin del juego
+Fim de partida|Game over|Fin de partida
+Encerrar partida?|End game?|¿Terminar partida?
+Recomeçar?|Restart?|¿Reiniciar?
+Continuar jogando|Keep playing|Seguir jugando
+Encerrar|End game|Terminar
+O progresso desta rodada será perdido.|Progress in this round will be lost.|Perderás el progreso de esta ronda.
+O placar será zerado.|Scores will reset.|Se reiniciará el marcador.
+Contra a CPU|Against CPU|Contra la CPU
+Dois jogadores|Two players|Dos jugadores
+Escolha a mesa|Choose a match|Elige una partida
+Toque para decolar|Tap to launch|Toca para despegar
+Toque para continuar|Tap to resume|Toca para continuar
+Arraste para pilotar. Tiro automático. Destrua 30 drones.|Drag to fly. Auto-fire. Destroy 30 drones.|Arrastra para pilotar. Disparo automático. Destruye 30 drones.
+Troque vizinhos para alinhar 3 ou mais doces. Meta de 1.500 pontos.|Swap neighbors to match 3 or more. Target 1,500 points.|Intercambia dulces para alinear 3 o más. Meta de 1.500 puntos.
+CPU em dois núcleos|Dual core|Doble núcleo
+Direto na GPU|Direct GPU|Directo en GPU
+Mostrar velocidade e falhas de áudio|Show speed and audio glitches|Mostrar velocidad y fallos de audio
+Mostrar imagem do console na barra|Show console on toolbar|Mostrar consola en la barra
+Toque + controle físico|Touch + gamepad|Toque y mando
+USB / Bluetooth  •  tela cheia|USB / Bluetooth  •  full screen|USB / Bluetooth  •  pantalla completa
+As mudanças entram em vigor ao reabrir o jogo.|Changes apply when reopening the game.|Los cambios se aplican al volver a abrir el juego.
+Buscar capas ausentes|Find missing covers|Buscar portadas faltantes
+Pesquisar subpastas|Scan subfolders|Buscar en subcarpetas
+Buscar ao atualizar a coleção|Search when refreshing collection|Buscar al actualizar la colección
+Limpar imagens baixadas|Clear downloaded images|Borrar imágenes descargadas
+Atualizar biblioteca|Refresh library|Actualizar biblioteca
+Importar um jogo|Import a game|Importar juego
+Módulos|Modules|Módulos
+Jogos, subpastas e dados da Arena|Games, subfolders and Arena data|Juegos, subcarpetas y datos de Arena
+Alterações de pastas e buscas são imediatas.|Folder changes and searches take effect immediately.|Los cambios de carpetas y búsquedas son inmediatos.
+Dados da Arena|Arena data|Datos de Arena
+Busca online e imagens armazenadas|Online search and saved art|Búsqueda en línea e imágenes guardadas
+Preferência para títulos sem região|Region for untagged titles|Región para juegos sin región
+Estados Unidos|United States|Estados Unidos
+Japão|Japan|Japón
+Brasil|Brazil|Brasil
+Mundial|World|Mundial
+As opções de capas são salvas imediatamente. A preferência vale para novas buscas.|Cover options are saved immediately and apply to new searches.|Las opciones se guardan de inmediato y se aplican a nuevas búsquedas.
+Consultar o catálogo agora|Search catalog now|Buscar en catálogo
+Preserva capas locais e jogos|Keeps local covers and games|Conserva portadas locales y juegos
+Aguarde a busca terminar|Wait for search to finish|Espera a que termine la búsqueda
+Limpar capas deste console?|Clear covers for this console?|¿Borrar las portadas de esta consola?
+A busca automática também será desligada.|Automatic search will also be disabled.|La búsqueda automática también se desactivará.
+Atualizar coleção e importar arquivos|Refresh collection and import files|Actualizar colección e importar archivos
+Diretórios e subpastas|Folders and subfolders|Directorios y subcarpetas
+Processador e execução em dois núcleos|CPU and dual core|Procesador y doble núcleo
+Processamento do console|Console processor|Procesamiento de la consola
+Indicadores e aparência da partida|Indicators and appearance|Indicadores y apariencia
+Toque, USB, Bluetooth e tela cheia|Touch, USB, Bluetooth and fullscreen|Táctil, USB, Bluetooth y pantalla completa
+Conecte pelo Android. Toque no jogo para abrir o menu em tela cheia.|Pair in Android. Tap the game to open the fullscreen menu.|Conecta desde Android. Toca el juego para abrir el menú en pantalla completa.
+Escolha Classic ou Nunchuk ao abrir cada jogo.|Choose Classic or Nunchuk when opening a game.|Elige Classic o Nunchuk al abrir el juego.
+Filtros, renderização e shaders|Filters, rendering and shaders|Filtros, renderizado y shaders
+VÍDEO   /   FILTRO DE TELA|VIDEO   /   SCREEN FILTER|VÍDEO   /   FILTRO DE PANTALLA
+Nítido  •  sem suavização|Sharp  •  no smoothing|Nítido  •  sin suavizado
+CRT  •  linhas horizontais|CRT  •  scanlines|CRT  •  líneas horizontales
+LCD  •  grade fina|LCD  •  fine grid|LCD  •  cuadrícula fina
+CPU   /   EMULAÇÃO|CPU   /   EMULATION|CPU   /   EMULACIÓN
+JIT ARM64  •  desempenho|JIT ARM64  •  performance|JIT ARM64  •  rendimiento
+Interpretador com cache  •  diagnóstico lento|Cached interpreter  •  slow diagnostics|Intérprete con caché  •  diagnóstico lento
+Processador definido pelo núcleo integrado.|CPU set by the built-in core.|CPU definida por el núcleo integrado.
+Volume, motor de saída e latência|Volume, output and latency|Volumen, salida y latencia
+OPENGL ES   •   RESOLUÇÃO NATIVA|OPENGL ES   •   NATIVE RESOLUTION|OPENGL ES   •   RESOLUCIÓN NATIVA
+Compatibilidade • cópia pela CPU|Compatibility • CPU copy|Compatibilidad • copia por CPU
+Se a imagem ficar preta ou invertida, use Compatibilidade.|Use Compatibility if the screen is black or inverted.|Usa Compatibilidad si la imagen está negra o invertida.
+SHADERS   /   COMPILAÇÃO|SHADERS   /   COMPILATION|SHADERS   /   COMPILACIÓN
+Síncrona|Synchronous|Síncrona
+Assíncrona  •  pular efeitos em preparo|Async  •  skip pending effects|Asíncrona  •  omitir efectos pendientes
+UberShaders  •  síncrona|UberShaders  •  synchronous|UberShaders  •  síncrona
+UberShaders  •  assíncrona|UberShaders  •  asynchronous|UberShaders  •  asíncrona
+Quadros, profundidade e acesso à imagem|Frames, depth and image access|Fotogramas, profundidad y acceso
+Ignorar quadros duplicados|Skip duplicate frames|Omitir fotogramas duplicados
+DSP de alta precisão (LLE)|High precision DSP (LLE)|DSP de alta precisión (LLE)
+Profundidade rápida|Fast depth|Profundidad rápida
+Acesso da CPU à imagem (EFB)|CPU image access (EFB)|Acceso de CPU a imagen (EFB)
+Ative EFB se o jogo exigir leitura da imagem pela CPU.|Enable EFB if the game requires CPU reads.|Activa EFB si el juego requiere lectura de CPU.
+Desligado usa DSP HLE. LLE exige mais processamento.|Off uses DSP HLE. LLE needs more processing.|Desactivado usa DSP HLE. LLE requiere más procesamiento.
+A compilação assíncrona pode ocultar efeitos durante o preparo.|Async compilation can hide pending effects.|La compilación asíncrona puede ocultar efectos pendientes.
+Ajuste o volume no menu de pausa.|Set volume in the pause menu.|Ajusta el volumen en el menú de pausa.
+ÁUDIO   /   MOTOR|AUDIO   /   OUTPUT|AUDIO   /   MOTOR
+Enviar áudio em blocos em vez de por quadro|Send audio in batches instead of per frame|Enviar audio en bloques en lugar de por fotograma
+ÁUDIO   /   RESERVA|AUDIO   /   BUFFER|AUDIO   /   BÚFER
+40 ms  •  baixa latência|40 ms  •  low latency|40 ms  •  baja latencia
+60 ms  •  equilibrado|60 ms  •  balanced|60 ms  •  equilibrado
+110 ms  •  estabilidade|110 ms  •  stability|110 ms  •  estabilidad
+160 ms  •  maior proteção contra cortes|160 ms  •  extra buffering|160 ms  •  mayor protección contra cortes
+Uma reserva maior ajuda em oscilações breves e pode atrasar o som.|A larger buffer helps brief glitches but can delay sound.|Un búfer mayor reduce cortes breves y puede retrasar el sonido.
+Jogo, console ou arquivo|Game, console or file|Juego, consola o archivo
+PAUSA|PAUSE|PAUSA
+Partida em andamento|Match in progress|Partida en curso
+Toque para decolar|Tap to launch|Toca para despegar
+Tamanho|Size|Tamaño
+Posição vertical|Vertical position|Posición vertical
+Zona neutra do manche|Stick dead zone|Zona muerta de la palanca
+Capturar tela   •   PNG|Screenshot   •   PNG|Captura   •   PNG
+Você venceu|You won|Ganaste
+CPU venceu|CPU won|Ganó la CPU

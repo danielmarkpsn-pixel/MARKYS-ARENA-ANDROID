@@ -1,0 +1,10 @@
+<resources>
+ <color name="night">#030a19</color>
+ <style name="ArenaBase" parent="@android:style/Theme.Material.NoActionBar">
+  <item name="android:windowBackground">@color/night</item>
+  <item name="android:statusBarColor">@color/night</item>
+  <item name="android:navigationBarColor">@color/night</item>
+  <item name="android:colorAccent">#46adff</item>
+ </style>
+ <style name="ArenaLaunch" parent="ArenaBase"/>
+</resources>

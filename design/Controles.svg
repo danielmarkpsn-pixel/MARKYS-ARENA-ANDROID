@@ -1,0 +1,186 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1320' height='1000'><defs><linearGradient id='glass' x2='0' y2='1'><stop stop-color='#123864'/><stop offset='1' stop-color='#071a31'/></linearGradient><linearGradient id='key' x2='0' y2='1'><stop stop-color='#304867'/><stop offset='1' stop-color='#071327'/></linearGradient></defs><g font-family='DejaVu Sans' font-weight='bold' text-anchor='middle'>
+<rect x='0.000000' y='0.000000' width='1320.000000' height='1000.000000' rx='0.000000' fill='#08111f'/>
+<text x='660.000000' y='55.000000' font-size='28' fill='#f0f6ff'>MARKYS  /  ARENA     •     Controles por console</text>
+<text x='660.000000' y='91.000000' font-size='17' fill='#98b5d3'>Estudo de distribuição   ·   Área útil abaixo da barra de jogo</text>
+<text x='447.000000' y='151.000000' font-size='18' fill='#5bf1da'>PULSO    /    PSP     •     Direcional à esquerda</text>
+<g transform='translate(42 175)'>
+<rect x='-5.000000' y='-5.000000' width='820.000000' height='340.000000' rx='20.000000' fill='#1b3651'/>
+<rect x='0.000000' y='0.000000' width='810.000000' height='330.000000' rx='16.000000' fill='#050b13'/>
+<rect x='141.000000' y='16.500000' width='528.000000' height='297.000000' rx='0.000000' fill='url(#glass)'/>
+<text x='405.000000' y='157.000000' font-size='18' fill='#5bf1da'>ÁREA DE JOGO</text>
+<text x='405.000000' y='187.000000' font-size='16' fill='white'>16 ∶ 9</text>
+<g transform='translate(0.077465 78.000000) scale(0.352113)'>
+<rect x='4.000000' y='3.000000' width='384.000000' height='561.000000' rx='42.000000' fill='#112d3a'/>
+<rect x='154.000000' y='553.000000' width='84.000000' height='5.000000' rx='2.000000' fill='#5bf1da'/>
+<rect x='36.000000' y='105.000000' width='320.000000' height='320.000000' rx='160.000000' fill='#153843'/>
+<circle cx='196' cy='265' r='152' fill='none' stroke='#5bf1da' stroke-width='3'/>
+<path transform='rotate(0 196 265)' d='M196 118v15' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(15 196 265)' d='M196 118v6' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(30 196 265)' d='M196 118v6' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(45 196 265)' d='M196 118v15' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(60 196 265)' d='M196 118v6' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(75 196 265)' d='M196 118v6' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(90 196 265)' d='M196 118v15' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(105 196 265)' d='M196 118v6' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(120 196 265)' d='M196 118v6' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(135 196 265)' d='M196 118v15' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(150 196 265)' d='M196 118v6' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(165 196 265)' d='M196 118v6' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(180 196 265)' d='M196 118v15' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(195 196 265)' d='M196 118v6' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(210 196 265)' d='M196 118v6' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(225 196 265)' d='M196 118v15' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(240 196 265)' d='M196 118v6' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(255 196 265)' d='M196 118v6' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(270 196 265)' d='M196 118v15' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(285 196 265)' d='M196 118v6' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(300 196 265)' d='M196 118v6' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(315 196 265)' d='M196 118v15' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(330 196 265)' d='M196 118v6' stroke='#5bf1da' stroke-width='4'/>
+<path transform='rotate(345 196 265)' d='M196 118v6' stroke='#5bf1da' stroke-width='4'/>
+<rect x='129.000000' y='198.000000' width='134.000000' height='134.000000' rx='65.000000' fill='#5bf1da'/>
+<rect x='131.000000' y='200.000000' width='130.000000' height='130.000000' rx='65.000000' fill='url(#key)'/>
+<text x='196.000000' y='278.000000' font-size='38' fill='white'>●</text>
+<rect x='55.000000' y='11.000000' width='148.000000' height='88.000000' rx='22.000000' fill='#3f5871'/>
+<rect x='57.000000' y='13.000000' width='144.000000' height='84.000000' rx='22.000000' fill='url(#key)'/>
+<text x='129.000000' y='68.000000' font-size='38' fill='white'>L</text>
+<rect x='104.000000' y='457.000000' width='184.000000' height='88.000000' rx='22.000000' fill='#3f5871'/>
+<rect x='106.000000' y='459.000000' width='180.000000' height='84.000000' rx='22.000000' fill='url(#key)'/>
+<text x='196.000000' y='510.000000' font-size='26' fill='white'>SELECT</text>
+</g>
+<g transform='translate(528.232394 78.000000) scale(0.352113)'>
+<rect x='408.000000' y='3.000000' width='384.000000' height='561.000000' rx='42.000000' fill='#112d3a'/>
+<rect x='558.000000' y='553.000000' width='84.000000' height='5.000000' rx='2.000000' fill='#5bf1da'/>
+<rect x='537.000000' y='97.000000' width='122.000000' height='122.000000' rx='59.000000' fill='#007c68'/>
+<rect x='539.000000' y='99.000000' width='118.000000' height='118.000000' rx='59.000000' fill='url(#key)'/>
+<text x='598.000000' y='171.000000' font-size='38' fill='white'>△</text>
+<rect x='435.000000' y='196.000000' width='122.000000' height='122.000000' rx='59.000000' fill='#9b327d'/>
+<rect x='437.000000' y='198.000000' width='118.000000' height='118.000000' rx='59.000000' fill='url(#key)'/>
+<text x='496.000000' y='270.000000' font-size='38' fill='white'>□</text>
+<rect x='637.000000' y='196.000000' width='122.000000' height='122.000000' rx='59.000000' fill='#c52a44'/>
+<rect x='639.000000' y='198.000000' width='118.000000' height='118.000000' rx='59.000000' fill='url(#key)'/>
+<text x='698.000000' y='270.000000' font-size='38' fill='white'>○</text>
+<rect x='537.000000' y='295.000000' width='122.000000' height='122.000000' rx='59.000000' fill='#5bf1da'/>
+<rect x='539.000000' y='297.000000' width='118.000000' height='118.000000' rx='59.000000' fill='url(#key)'/>
+<text x='598.000000' y='369.000000' font-size='38' fill='white'>×</text>
+<rect x='597.000000' y='11.000000' width='148.000000' height='88.000000' rx='22.000000' fill='#3f5871'/>
+<rect x='599.000000' y='13.000000' width='144.000000' height='84.000000' rx='22.000000' fill='url(#key)'/>
+<text x='671.000000' y='68.000000' font-size='38' fill='white'>R</text>
+<rect x='508.000000' y='457.000000' width='184.000000' height='88.000000' rx='22.000000' fill='#3f5871'/>
+<rect x='510.000000' y='459.000000' width='180.000000' height='84.000000' rx='22.000000' fill='url(#key)'/>
+<text x='600.000000' y='510.000000' font-size='26' fill='white'>START</text>
+</g>
+</g>
+<text x='447.000000' y='578.000000' font-size='18' fill='#6baaff'>NEXO    /    PS2     •     Direcional à direita</text>
+<g transform='translate(42 605)'>
+<rect x='-5.000000' y='-5.000000' width='820.000000' height='340.000000' rx='20.000000' fill='#1b3651'/>
+<rect x='0.000000' y='0.000000' width='810.000000' height='330.000000' rx='16.000000' fill='#050b13'/>
+<rect x='185.000000' y='0.000000' width='440.000000' height='330.000000' rx='0.000000' fill='url(#glass)'/>
+<text x='405.000000' y='157.000000' font-size='18' fill='#6baaff'>ÁREA DE JOGO</text>
+<text x='405.000000' y='187.000000' font-size='16' fill='white'>4 ∶ 3</text>
+<g transform='translate(625.000000 40.150000) scale(0.462500)'>
+<rect x='4.000000' y='3.000000' width='384.000000' height='561.000000' rx='42.000000' fill='#13253f'/>
+<rect x='154.000000' y='553.000000' width='84.000000' height='5.000000' rx='2.000000' fill='#6baaff'/>
+<rect x='36.000000' y='105.000000' width='320.000000' height='320.000000' rx='160.000000' fill='#182c4a'/>
+<rect x='142.000000' y='107.000000' width='108.000000' height='108.000000' rx='52.000000' fill='#6baaff'/>
+<rect x='144.000000' y='109.000000' width='104.000000' height='104.000000' rx='52.000000' fill='url(#key)'/>
+<text x='196.000000' y='174.000000' font-size='38' fill='white'>▲</text>
+<rect x='142.000000' y='315.000000' width='108.000000' height='108.000000' rx='52.000000' fill='#6baaff'/>
+<rect x='144.000000' y='317.000000' width='104.000000' height='104.000000' rx='52.000000' fill='url(#key)'/>
+<text x='196.000000' y='382.000000' font-size='38' fill='white'>▼</text>
+<rect x='38.000000' y='211.000000' width='108.000000' height='108.000000' rx='52.000000' fill='#6baaff'/>
+<rect x='40.000000' y='213.000000' width='104.000000' height='104.000000' rx='52.000000' fill='url(#key)'/>
+<text x='92.000000' y='278.000000' font-size='38' fill='white'>◀</text>
+<rect x='246.000000' y='211.000000' width='108.000000' height='108.000000' rx='52.000000' fill='#6baaff'/>
+<rect x='248.000000' y='213.000000' width='104.000000' height='104.000000' rx='52.000000' fill='url(#key)'/>
+<text x='300.000000' y='278.000000' font-size='38' fill='white'>▶</text>
+<rect x='22.000000' y='8.000000' width='148.000000' height='88.000000' rx='22.000000' fill='#3f5871'/>
+<rect x='24.000000' y='10.000000' width='144.000000' height='84.000000' rx='22.000000' fill='url(#key)'/>
+<text x='96.000000' y='61.000000' font-size='26' fill='white'>L1</text>
+<rect x='190.000000' y='8.000000' width='148.000000' height='88.000000' rx='22.000000' fill='#3f5871'/>
+<rect x='192.000000' y='10.000000' width='144.000000' height='84.000000' rx='22.000000' fill='url(#key)'/>
+<text x='264.000000' y='61.000000' font-size='26' fill='white'>L2</text>
+<rect x='104.000000' y='457.000000' width='184.000000' height='88.000000' rx='22.000000' fill='#3f5871'/>
+<rect x='106.000000' y='459.000000' width='180.000000' height='84.000000' rx='22.000000' fill='url(#key)'/>
+<text x='196.000000' y='510.000000' font-size='26' fill='white'>SELECT</text>
+</g>
+<g transform='translate(-185.000000 40.150000) scale(0.462500)'>
+<rect x='408.000000' y='3.000000' width='384.000000' height='561.000000' rx='42.000000' fill='#13253f'/>
+<rect x='558.000000' y='553.000000' width='84.000000' height='5.000000' rx='2.000000' fill='#6baaff'/>
+<rect x='537.000000' y='97.000000' width='122.000000' height='122.000000' rx='59.000000' fill='#007c68'/>
+<rect x='539.000000' y='99.000000' width='118.000000' height='118.000000' rx='59.000000' fill='url(#key)'/>
+<text x='598.000000' y='171.000000' font-size='38' fill='white'>△</text>
+<rect x='435.000000' y='196.000000' width='122.000000' height='122.000000' rx='59.000000' fill='#9b327d'/>
+<rect x='437.000000' y='198.000000' width='118.000000' height='118.000000' rx='59.000000' fill='url(#key)'/>
+<text x='496.000000' y='270.000000' font-size='38' fill='white'>□</text>
+<rect x='637.000000' y='196.000000' width='122.000000' height='122.000000' rx='59.000000' fill='#c52a44'/>
+<rect x='639.000000' y='198.000000' width='118.000000' height='118.000000' rx='59.000000' fill='url(#key)'/>
+<text x='698.000000' y='270.000000' font-size='38' fill='white'>○</text>
+<rect x='537.000000' y='295.000000' width='122.000000' height='122.000000' rx='59.000000' fill='#6baaff'/>
+<rect x='539.000000' y='297.000000' width='118.000000' height='118.000000' rx='59.000000' fill='url(#key)'/>
+<text x='598.000000' y='369.000000' font-size='38' fill='white'>×</text>
+<rect x='462.000000' y='8.000000' width='148.000000' height='88.000000' rx='22.000000' fill='#3f5871'/>
+<rect x='464.000000' y='10.000000' width='144.000000' height='84.000000' rx='22.000000' fill='url(#key)'/>
+<text x='536.000000' y='61.000000' font-size='26' fill='white'>R2</text>
+<rect x='630.000000' y='8.000000' width='148.000000' height='88.000000' rx='22.000000' fill='#3f5871'/>
+<rect x='632.000000' y='10.000000' width='144.000000' height='84.000000' rx='22.000000' fill='url(#key)'/>
+<text x='704.000000' y='61.000000' font-size='26' fill='white'>R1</text>
+<rect x='508.000000' y='457.000000' width='184.000000' height='88.000000' rx='22.000000' fill='#3f5871'/>
+<rect x='510.000000' y='459.000000' width='180.000000' height='84.000000' rx='22.000000' fill='url(#key)'/>
+<text x='600.000000' y='510.000000' font-size='26' fill='white'>START</text>
+</g>
+</g>
+<text x='1085.000000' y='151.000000' font-size='18' fill='#bda1ff'>PRISMA    /    Super Nintendo</text>
+<g transform='translate(895 175)'>
+<rect x='-5.000000' y='-5.000000' width='390.000000' height='770.000000' rx='20.000000' fill='#1b3651'/>
+<rect x='0.000000' y='0.000000' width='380.000000' height='760.000000' rx='16.000000' fill='#050b13'/>
+<rect x='0.000000' y='75.500000' width='380.000000' height='285.000000' rx='0.000000' fill='url(#glass)'/>
+<text x='190.000000' y='210.000000' font-size='18' fill='#bda1ff'>ÁREA DE JOGO</text>
+<text x='190.000000' y='240.000000' font-size='16' fill='white'>4 ∶ 3</text>
+<g transform='translate(32.126761 436.000000) scale(0.394366)'>
+<rect x='4.000000' y='3.000000' width='384.000000' height='561.000000' rx='42.000000' fill='#1c243f'/>
+<rect x='154.000000' y='553.000000' width='84.000000' height='5.000000' rx='2.000000' fill='#bda1ff'/>
+<rect x='36.000000' y='105.000000' width='320.000000' height='320.000000' rx='160.000000' fill='#252b4a'/>
+<rect x='142.000000' y='107.000000' width='108.000000' height='108.000000' rx='52.000000' fill='#bda1ff'/>
+<rect x='144.000000' y='109.000000' width='104.000000' height='104.000000' rx='52.000000' fill='url(#key)'/>
+<text x='196.000000' y='174.000000' font-size='38' fill='white'>▲</text>
+<rect x='142.000000' y='315.000000' width='108.000000' height='108.000000' rx='52.000000' fill='#bda1ff'/>
+<rect x='144.000000' y='317.000000' width='104.000000' height='104.000000' rx='52.000000' fill='url(#key)'/>
+<text x='196.000000' y='382.000000' font-size='38' fill='white'>▼</text>
+<rect x='38.000000' y='211.000000' width='108.000000' height='108.000000' rx='52.000000' fill='#bda1ff'/>
+<rect x='40.000000' y='213.000000' width='104.000000' height='104.000000' rx='52.000000' fill='url(#key)'/>
+<text x='92.000000' y='278.000000' font-size='38' fill='white'>◀</text>
+<rect x='246.000000' y='211.000000' width='108.000000' height='108.000000' rx='52.000000' fill='#bda1ff'/>
+<rect x='248.000000' y='213.000000' width='104.000000' height='104.000000' rx='52.000000' fill='url(#key)'/>
+<text x='300.000000' y='278.000000' font-size='38' fill='white'>▶</text>
+<rect x='55.000000' y='11.000000' width='148.000000' height='88.000000' rx='22.000000' fill='#3f5871'/>
+<rect x='57.000000' y='13.000000' width='144.000000' height='84.000000' rx='22.000000' fill='url(#key)'/>
+<text x='129.000000' y='68.000000' font-size='38' fill='white'>L</text>
+<rect x='104.000000' y='457.000000' width='184.000000' height='88.000000' rx='22.000000' fill='#3f5871'/>
+<rect x='106.000000' y='459.000000' width='180.000000' height='84.000000' rx='22.000000' fill='url(#key)'/>
+<text x='196.000000' y='510.000000' font-size='26' fill='white'>SELECT</text>
+</g>
+<g transform='translate(32.380282 436.000000) scale(0.394366)'>
+<rect x='408.000000' y='3.000000' width='384.000000' height='561.000000' rx='42.000000' fill='#1c243f'/>
+<rect x='558.000000' y='553.000000' width='84.000000' height='5.000000' rx='2.000000' fill='#bda1ff'/>
+<rect x='537.000000' y='97.000000' width='122.000000' height='122.000000' rx='59.000000' fill='#176be2'/>
+<rect x='539.000000' y='99.000000' width='118.000000' height='118.000000' rx='59.000000' fill='url(#key)'/>
+<text x='598.000000' y='171.000000' font-size='38' fill='white'>X</text>
+<rect x='435.000000' y='196.000000' width='122.000000' height='122.000000' rx='59.000000' fill='#008c77'/>
+<rect x='437.000000' y='198.000000' width='118.000000' height='118.000000' rx='59.000000' fill='url(#key)'/>
+<text x='496.000000' y='270.000000' font-size='38' fill='white'>Y</text>
+<rect x='637.000000' y='196.000000' width='122.000000' height='122.000000' rx='59.000000' fill='#ce3450'/>
+<rect x='639.000000' y='198.000000' width='118.000000' height='118.000000' rx='59.000000' fill='url(#key)'/>
+<text x='698.000000' y='270.000000' font-size='38' fill='white'>A</text>
+<rect x='537.000000' y='295.000000' width='122.000000' height='122.000000' rx='59.000000' fill='#ae6800'/>
+<rect x='539.000000' y='297.000000' width='118.000000' height='118.000000' rx='59.000000' fill='url(#key)'/>
+<text x='598.000000' y='369.000000' font-size='38' fill='white'>B</text>
+<rect x='597.000000' y='11.000000' width='148.000000' height='88.000000' rx='22.000000' fill='#3f5871'/>
+<rect x='599.000000' y='13.000000' width='144.000000' height='84.000000' rx='22.000000' fill='url(#key)'/>
+<text x='671.000000' y='68.000000' font-size='38' fill='white'>R</text>
+<rect x='508.000000' y='457.000000' width='184.000000' height='88.000000' rx='22.000000' fill='#3f5871'/>
+<rect x='510.000000' y='459.000000' width='180.000000' height='84.000000' rx='22.000000' fill='url(#key)'/>
+<text x='600.000000' y='510.000000' font-size='26' fill='white'>START</text>
+</g>
+</g>
+</g></svg>

@@ -1,0 +1,72 @@
+package com.markys.arena;
+import java.io.*;
+import java.util.zip.*;
+final class Bios {
+ static final String[] names={"sp-u2.sp1","000-lo.lo","sfix.sfix","sm1.sm1","sp-s2.sp1","usa_2slt.bin"};
+ interface Writer {void save(byte[] data)throws IOException;}
+ static byte[] ps1(byte[] input)throws IOException{
+  if(input.length!=524288){
+   try(ZipInputStream zip=new ZipInputStream(new ByteArrayInputStream(input))){
+    ZipEntry item=zip.getNextEntry();
+    if(item==null||!"SCPH1001.BIN".equalsIgnoreCase(item.getName()))throw new IOException();
+    byte[] bin=new byte[524288];new DataInputStream(zip).readFully(bin);
+    if(zip.read()!=-1||zip.getNextEntry()!=null)throw new IOException();
+    input=bin;
+   }
+  }
+  CRC32 crc=new CRC32();crc.update(input);
+  if(crc.getValue()!=0x37157331L)throw new IOException();
+  return input;
+ }
+ static void install(byte[] data,Writer writer)throws IOException {
+  boolean[] found=new boolean[names.length];
+  byte[] alias=null;
+  int total=0,entries=0;
+  byte[] buf=new byte[8192];
+  try(ZipInputStream zip=new ZipInputStream(new ByteArrayInputStream(data))){
+   ZipEntry e;
+   while((e=zip.getNextEntry())!=null){
+    if(++entries>512)throw new IOException();
+    ByteArrayOutputStream old=names[5].equals(e.getName())?new ByteArrayOutputStream():null;
+    int size=0,n;
+    while((n=zip.read(buf))!=-1){
+     if(old!=null)old.write(buf,0,n);
+     total+=n;size+=n;
+     if(total>32*1024*1024)throw new IOException();
+    }
+    for(int i=0;i<names.length;i++)if(names[i].equals(e.getName())){
+     if(found[i]||size!=131072)throw new IOException(names[i]);
+     if(i==5){
+      if(e.getCrc()!=0xe72943deL)continue;
+      alias=old.toByteArray();
+     }
+     found[i]=true;
+    }
+   }
+  }
+  if(!found[0]&&!found[4]&&!found[5])throw new IOException("MVS");
+  for(int i=1;i<=3;i++)if(!found[i])throw new IOException(names[i]);
+  if(!found[0]&&alias!=null){
+   ByteArrayOutputStream normalized=new ByteArrayOutputStream();
+   try(ZipOutputStream out=new ZipOutputStream(normalized);
+       ZipInputStream in=new ZipInputStream(new ByteArrayInputStream(data))){
+    out.putNextEntry(new ZipEntry(names[0]));out.write(alias);out.closeEntry();
+    ZipEntry entry;
+    while((entry=in.getNextEntry())!=null){
+     for(int i=1;i<=3;i++)if(names[i].equals(entry.getName())){
+      out.putNextEntry(new ZipEntry(names[i]));
+      int n;while((n=in.read(buf))!=-1)out.write(buf,0,n);
+      out.closeEntry();
+     }
+    }
+   }
+   data=normalized.toByteArray();
+  }
+  writer.save(data);
+ }
+ static boolean europe(File file)throws IOException{
+  try(ZipFile z=new ZipFile(file)){
+   return z.getEntry(names[0])==null&&z.getEntry(names[4])!=null;
+  }
+ }
+}

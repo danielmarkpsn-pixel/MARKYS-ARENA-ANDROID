@@ -1,0 +1,105 @@
+package com.markys.arena;
+import java.util.*;
+
+class Chess extends Classic {
+    // Pawn, knight, bishop, rook, queen, king. Positive pieces start below.
+    int[] a=new int[64];
+    int side=1,sel=-1,ep=-1,promotion=-1,half=0;
+    long moved;
+    Map<String,Integer> repeats=new HashMap<>();
+    Chess(){
+        int[] back={4,2,3,5,6,3,2,4};
+        for(int i=0;i<8;i++){a[i]=-back[i];a[i+8]=-1;a[i+48]=1;a[i+56]=back[i];}
+        help="Dois jogadores • Toque na peça e no destino.";
+        record();
+    }
+    boolean reaches(int i,int j,boolean attack){
+        if(i==j||a[i]==0)return false;
+        int dx=j%8-i%8,dy=j/8-i/8,x=Math.abs(dx),y=Math.abs(dy);
+        int kind=Math.abs(a[i]),s=Integer.signum(a[i]);
+        if(kind==1){
+            if(x==1&&dy==-s)return attack||a[j]!=0||j==ep;
+            return !attack&&x==0&&a[j]==0&&(dy==-s||
+                (dy==-2*s&&i/8==(s==1?6:1)&&a[i-8*s]==0));
+        }
+        if(kind==2)return x*y==2;
+        if(kind==6)return Math.max(x,y)==1;
+        if(x==y?kind==4:(x*y!=0||kind==3))return false;
+        int step=Integer.signum(dx)+8*Integer.signum(dy);
+        for(int k=i+step;k!=j;k+=step)if(a[k]!=0)return false;
+        return true;
+    }
+    boolean attacked(int j){
+        for(int i=0;i<64;i++)if(a[i]*side<0&&reaches(i,j,true))return true;
+        return false;
+    }
+    boolean check(){
+        for(int i=0;i<64;i++)if(a[i]==side*6)return attacked(i);
+        return true;
+    }
+    boolean legal(int i,int j){
+        if(a[i]*side<=0||a[j]*side>0||Math.abs(a[j])==6)return false;
+        if(!reaches(i,j,false)){
+            if(a[i]!=6*side||i!=(side==1?60:4)||Math.abs(j-i)!=2)return false;
+            int rook=j>i?i+3:i-4;
+            if((moved&((1L<<i)|(1L<<rook)))!=0||a[rook]!=4*side||check())return false;
+            for(int k=Math.min(i,rook)+1;k<Math.max(i,rook);k++)if(a[k]!=0)return false;
+            if(!legal(i,(i+j)/2))return false;
+        }
+        int[] save=a;a=a.clone();shift(i,j);boolean ok=!check();a=save;return ok;
+    }
+    void shift(int i,int j){
+        if(j==ep&&Math.abs(a[i])==1&&i%8!=j%8)a[j+8*side]=0;
+        if(Math.abs(a[i])==6&&Math.abs(i-j)==2){
+            int rook=j>i?i+3:i-4;a[(i+j)/2]=a[rook];a[rook]=0;
+        }
+        a[j]=a[i];a[i]=0;
+    }
+    int record(){
+        long rights=0;
+        for(int k:new int[]{4,60})for(int r:new int[]{k-4,k+3})
+            if((moved&((1L<<k)|(1L<<r)))==0)rights|=1L<<r;
+        int target=-1;
+        if(ep>=0)for(int i=0;i<64;i++)if(a[i]==side&&legal(i,ep))target=ep;
+        return repeats.merge(Arrays.toString(a)+":"+side+":"+rights+":"+target,1,Integer::sum);
+    }
+    void finish(){
+        side=-side;promotion=-1;sel=-1;
+        boolean any=false;int material=0;
+        for(int i=0;i<64;i++){
+            int p=Math.abs(a[i]);
+            if(p!=0&&p!=6)material+=p==2||p==3?1:2;
+            if(!any&&a[i]*side>0)for(int j=0;j<64;j++)if(legal(i,j)){any=true;break;}
+        }
+        if(!any)end=check()?(side==1?"Mate • Pretas vencem":"Mate • Brancas vencem"):"Empate por afogamento";
+        else if(half>=100||material<2||record()>=3)end="Empate";
+    }
+    void tap(int x,int y){
+        if(promotion>=0){
+            if(y>=840){a[promotion]=side*(5-x/200);finish();}
+            return;
+        }
+        if(y>=800)return;
+        int j=x/100+8*(y/100);
+        if(a[j]*side>0){sel=j;return;}
+        if(sel<0||!legal(sel,j))return;
+        boolean pawn=Math.abs(a[sel])==1;
+        half=pawn||a[j]!=0?0:half+1;
+        moved|=(1L<<sel)|(1L<<j);
+        shift(sel,j);ep=pawn&&Math.abs(sel-j)==16?(sel+j)/2:-1;
+        if(pawn&&(j<8||j>=56))promotion=j;else finish();
+    }
+    void draw(Surface s){
+        for(int i=0;i<64;i++){
+            int x=i%8*100,y=i/8*100;
+            s.box(x,y,100,100,0,i==sel?0xff0089cc:(i+i/8)%2==0?0xffa2bfd4:0xff42628b);
+            if(a[i]!=0){
+                String piece=" ♟♞♝♜♛♚".substring(Math.abs(a[i]),Math.abs(a[i])+1);
+                s.text(piece,x+50,y+53,78,0x77000000);s.text(piece,x+50,y+49,78,a[i]>0?white:ink);
+            }
+            if(sel>=0&&promotion<0&&legal(sel,i))s.dot(x+50,y+50,13,gold);
+        }
+        if(promotion>=0)for(int i=0;i<4;i++)s.text(new String[]{"Dama","Torre","Bispo","Cavalo"}[i],100+200*i,910,40,sky);
+        else s.text((side==1?"Brancas":"Pretas")+(check()?"  •  Xeque":""),400,900,46,sky);
+    }
+}

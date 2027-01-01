@@ -1,0 +1,658 @@
+package com.markys.arena;
+
+import android.app.Activity;
+import android.content.res.Configuration;
+import android.graphics.*;
+import android.media.*;
+import android.os.Bundle;
+import android.util.AtomicFile;
+import android.view.*;
+import android.widget.*;
+import java.io.*;
+import java.security.MessageDigest;
+import java.util.concurrent.*;
+import java.util.concurrent.locks.LockSupport;
+
+public class Nes extends Activity {
+    static native int open(byte[] rom,String dir);
+    static native int frame(int mask,int[] rgb,short[] sound);
+    static native byte[] save();
+    static native boolean load(byte[] data);
+    static native void close();
+    static final ExecutorService worker=Executors.newSingleThreadExecutor();
+    volatile boolean done,background=true,paused,ready;
+    volatile int touches,buttons,physical,axesMask;
+    final ConcurrentLinkedQueue<Integer> requests=new ConcurrentLinkedQueue<>();
+    int id;boolean multi;
+    SurfaceView screen;
+    Pad pad;
+    Deck stage;
+    Pad actions;
+    boolean swap,haptics;
+    int reach,deckSize,dead;
+    LinearLayout bar;
+    boolean nc,full;
+    volatile int aux,thumb,external;
+    View effect;
+    static int pair(float x,float y){
+        return (Math.round(Math.max(-1,Math.min(1,x))*32767)&65535)|(Math.round(Math.max(-1,Math.min(1,y))*32767)<<16);
+    }
+    void setFull(boolean enabled){
+        full=enabled;bar.setVisibility(full?View.GONE:View.VISIBLE);
+        pad.setVisibility(bar.getVisibility());actions.setVisibility(bar.getVisibility());
+        loading.setVisibility(full||ready&&!prefs.getBoolean("meter."+id,Performance.gc(id))?View.GONE:View.VISIBLE);
+        getWindow().getDecorView().setSystemUiVisibility(full?5894:0);stage.requestLayout();
+    }
+    TextView hold(String label,int mask){
+        TextView v=key(label,()->{});v.setTextSize(12);v.setTypeface(Typeface.DEFAULT_BOLD);
+        v.setOnTouchListener((button,e)->{
+            int a=e.getActionMasked();
+            if(a==MotionEvent.ACTION_DOWN&&!paused){aux|=mask;button.setBackgroundColor(Identity.tint(id,45));}
+            if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL){aux&=~mask;button.setBackgroundColor(Color.TRANSPARENT);}
+            return true;
+        });return v;
+    }
+    void releasePads(){aux=thumb=external=0;pad.release();actions.release();}
+    class Deck extends ViewGroup {
+        Deck(){super(Nes.this);setMotionEventSplittingEnabled(true);setBackgroundColor(Main.BG);}
+        DeckPlan plan;
+        void measurePanel(View v,int w,int h){
+            v.measure(MeasureSpec.makeMeasureSpec(w,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(h,MeasureSpec.EXACTLY));
+        }
+        protected void onMeasure(int ws,int hs){
+            int w=MeasureSpec.getSize(ws),h=MeasureSpec.getSize(hs);
+            setMeasuredDimension(w,h);
+            plan=new DeckPlan(w,h,deckSize,reach,swap,pad.getVisibility()==VISIBLE,id==6);
+            measurePanel(screen,plan.w,plan.h);measurePanel(effect,plan.w,plan.h);
+            measurePanel(pad,plan.arm,plan.height);measurePanel(actions,plan.arm,plan.height);
+        }
+        protected void onLayout(boolean changed,int l,int t,int r,int b){
+            DeckPlan p=plan;
+            screen.layout(p.x,p.y,p.x+p.w,p.y+p.h);effect.layout(p.x,p.y,p.x+p.w,p.y+p.h);
+            pad.layout(p.left,p.top,p.left+p.arm,p.top+p.height);
+            actions.layout(p.right,p.top,p.right+p.arm,p.top+p.height);
+        }
+    }
+    View preview;
+    class Preview extends View {
+        final SeekBar size,position;
+        final Switch flip;
+        final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        Preview(SeekBar size,SeekBar position,Switch flip){
+            super(Nes.this);this.size=size;this.position=position;this.flip=flip;
+            setContentDescription("Prévia da área de jogo e dos controles");
+        }
+        protected void onDraw(Canvas c){
+            int ww=stage.getWidth(),hh=stage.getHeight();
+            if(ww==0||hh==0)return;
+            DeckPlan p=new DeckPlan(ww,hh,size.getProgress(),position.getProgress(),flip.isChecked(),true,id==6);
+            float scale=Math.min((getWidth()-dp(8))/(float)ww,(getHeight()-dp(8))/(float)hh);
+            c.translate((getWidth()-ww*scale)/2,(getHeight()-hh*scale)/2);c.scale(scale,scale);
+            float unit=Math.min(ww,hh)/40f;
+            paint.setColor(0xff040810);c.drawRoundRect(0,0,ww,hh,unit,unit,paint);
+            float ratio=id==6?16f/9:4f/3;
+            float w=Math.min(p.w,p.h*ratio),h=w/ratio,cx=p.x+p.w*.5f,cy=p.h*.5f;
+            paint.setColor(Identity.tint(id,38));c.drawRoundRect(cx-w/2,cy-h/2,cx+w/2,cy+h/2,unit,unit,paint);
+            paint.setColor(Main.WHITE);paint.setTextSize(Math.min(w/6,h/4));paint.setTextAlign(Paint.Align.CENTER);
+            c.drawText(id==6?"16∶9":"4∶3",cx,cy-(paint.ascent()+paint.descent())/2,paint);
+            for(int j=0;j<2;j++){
+                float x=j==0?p.left:p.right;
+                float y=p.top,r=p.arm*.12f;
+                paint.setColor(Identity.tint(id,18));c.drawRoundRect(x+unit/2,y,x+p.arm-unit/2,y+p.height,unit,unit,paint);
+                x+=p.arm*.5f;y+=p.height*.5f;
+                paint.setColor(Identity.ink[id]);
+                if(j==0){c.drawRect(x-r*2,y-r*.65f,x+r*2,y+r*.65f,paint);c.drawRect(x-r*.65f,y-r*2,x+r*.65f,y+r*2,paint);}
+                else for(int k=0;k<4;k++){c.drawCircle(x,y-r*1.6f,r*.8f,paint);c.rotate(90,x,y);}
+            }
+        }
+    }
+    SeekBar adjustment(LinearLayout group,String caption,int min,int max,int initial){
+        TextView text=caption("",14,Main.WHITE);
+        group.addView(text);
+        SeekBar seek=new SeekBar(this);seek.setMin(min);seek.setMax(max);
+        android.content.res.ColorStateList color=android.content.res.ColorStateList.valueOf(Identity.ink[id]);
+        seek.setThumbTintList(color);seek.setProgressTintList(color);
+        seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onProgressChanged(SeekBar b,int value,boolean user){text.setText(Lang.t(caption)+"    "+value+"%");if(preview!=null)preview.invalidate();}
+            public void onStartTrackingTouch(SeekBar b){}
+            public void onStopTrackingTouch(SeekBar b){}
+        });
+        seek.setProgress(initial);text.setText(Lang.t(caption)+"    "+initial+"%");group.addView(seek,-1,dp(44));return seek;
+    }
+    TextView pause;
+    AtomicFile state;
+    int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
+    TextView key(String name,Runnable action){
+        TextView b=new TextView(this);b.setText(Lang.t(name));b.setGravity(17);b.setTextSize(14);b.setTextColor(Main.WHITE);
+        b.setOnClickListener(v->action.run());return b;
+    }
+    volatile boolean smooth;
+    volatile int volume;
+    android.content.SharedPreferences prefs;
+    boolean defaultSmooth(){return Identity.gpu(id)||id==2||id==5||id==6;}
+    TextView caption(String text,int size,int color){
+        TextView t=new TextView(this);t.setText(Lang.t(text));t.setTextSize(size);t.setTextColor(color);
+        t.setPadding(0,dp(5),0,dp(5));return t;
+    }
+    boolean exiting;
+    public void onBackPressed(){if(full)toggle();else askExit();}
+    void askExit(){
+        if(exiting||paused)return;
+        if(!ready){finish();return;}
+        paused=true;releasePads();axesMask=physical=0;
+        new android.app.AlertDialog.Builder(this)
+          .setTitle(Identity.title[id]+"   /   Sair da partida?")
+          .setMessage("Salvar substitui o progresso gravado deste jogo. Se a gravação falhar, a partida permanece aberta.")
+          .setNeutralButton(Lang.t("Retomar"),null)
+          .setNegativeButton(Lang.t("Sair sem salvar"),(d,w)->{exiting=true;finish();})
+          .setPositiveButton(Lang.t("Salvar e sair"),(d,w)->{exiting=true;requests.offer(3);})
+          .setOnDismissListener(d->{if(!exiting)paused=false;}).show();
+    }
+    void toggle(){
+        if(paused||done)return;
+        paused=true;axesMask=physical=0;releasePads();
+        int ink=Identity.ink[id];
+        android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this).create();
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(22),dp(18),dp(22),dp(18));
+        android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TL_BR,new int[]{Identity.tint(id,23),Main.BG});
+        bg.setCornerRadius(dp(24));bg.setStroke(dp(1),Identity.tint(id,44));panel.setBackground(bg);
+        panel.addView(caption("MARKYS   /   ARENA      •      "+Lang.t("PAUSA"),12,ink));
+        LinearLayout header=new LinearLayout(this);header.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView icon=new ImageView(this);
+        icon.setImageResource(getResources().getIdentifier("console_"+id,"drawable",getPackageName()));
+        header.addView(icon,dp(60),dp(60));
+        TextView title=caption("  "+Identity.title[id],24,Main.WHITE);title.setTypeface(ArenaUI.font(this));title.setSingleLine();title.setAutoSizeTextTypeUniformWithConfiguration(12,24,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        header.addView(title);panel.addView(header);
+        TextView game=caption(getIntent().getStringExtra("name"),14,Main.SOFT);
+        game.setMaxLines(2);game.setEllipsize(android.text.TextUtils.TruncateAt.END);panel.addView(game);
+        panel.addView(caption((id==6?"16∶9":"4∶3")+"    •    "+(Identity.gpu(id)?"OpenGL ES":"Imagem original")+"    •    Estéreo",13,ink));
+        TextView level=caption("Volume   "+volume+"%",15,Main.WHITE);panel.addView(level);
+        SeekBar slider=new SeekBar(this);slider.setMax(100);slider.setProgress(volume);
+        android.content.res.ColorStateList accent=android.content.res.ColorStateList.valueOf(ink);
+        slider.setProgressTintList(accent);slider.setThumbTintList(accent);
+        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onProgressChanged(SeekBar b,int v,boolean fromUser){volume=v;level.setText("Volume   "+v+"%");}
+            public void onStartTrackingTouch(SeekBar b){}
+            public void onStopTrackingTouch(SeekBar b){}
+        });
+        panel.addView(slider,-1,dp(42));
+        Switch controls=new Switch(this);
+        panel.addView(key("Salvar partida",()->{requests.offer(1);dialog.dismiss();}),-1,dp(48));
+        panel.addView(key("Carregar partida",()->{requests.offer(2);dialog.dismiss();}),-1,dp(48));
+        panel.addView(key("Sair do jogo",()->{dialog.dismiss();screen.postDelayed(this::askExit,120);}),-1,dp(48));
+        controls.setText(Lang.t("Mostrar controles  •  desligue para tela cheia"));controls.setChecked(pad.getVisibility()==View.VISIBLE);
+        for(Switch sw:new Switch[]{controls}){sw.setTextColor(Main.WHITE);sw.setMinHeight(dp(48));panel.addView(sw);}
+        if(!stats.isEmpty())panel.addView(caption(stats,14,ink));
+        TextView perf=key("Configurar vídeo e áudio   ›",()->new Performance(this,id,controls));perf.setTextColor(ink);panel.addView(perf,-1,dp(48));
+        TextView capture=key("Capturar tela   •   PNG",()->{
+            if(!prefs.contains(Folders.ROOT)){note("Escolha a pasta da Arena em Biblioteca > Pastas da Arena.");return;}
+            requests.offer(4);
+        });
+        capture.setTextColor(ink);panel.addView(capture,-1,dp(48));
+        TextView heading=caption("CONTROLES   /   "+Identity.title[id],13,ink);
+        heading.setLetterSpacing(.09f);panel.addView(heading);
+        LinearLayout settings=new LinearLayout(this);settings.setOrientation(LinearLayout.VERTICAL);panel.addView(settings);
+        settings.setVisibility(controls.isChecked()?View.VISIBLE:View.GONE);
+        controls.setOnCheckedChangeListener((b,v)->settings.setVisibility(v?View.VISIBLE:View.GONE));
+        Switch flip=new Switch(this),feedback=new Switch(this),analog=new Switch(this);
+        flip.setText(Lang.t("Direcional à direita"));flip.setChecked(swap);
+        feedback.setText(Lang.t("Resposta tátil"));feedback.setChecked(haptics);
+        analog.setText(Lang.t("Usar manche no lugar da cruz"));analog.setChecked(pad.stick);
+        for(Switch setting:new Switch[]{flip,feedback,analog}){
+            setting.setTextColor(Main.WHITE);setting.setMinHeight(dp(48));settings.addView(setting);
+        }
+        boolean canStick=id==2||id==6||Identity.gpu(id);
+        analog.setVisibility(canStick?View.VISIBLE:View.GONE);
+        SeekBar sizing=adjustment(settings,"Tamanho",80,120,deckSize);
+        SeekBar vertical=adjustment(settings,"Posição vertical",0,100,reach);
+        preview=new Preview(sizing,vertical,flip);
+        settings.addView(preview,3,new LinearLayout.LayoutParams(-1,dp(122)));
+        flip.setOnCheckedChangeListener((v,checked)->{if(preview!=null)preview.invalidate();});
+        SeekBar neutral=adjustment(settings,"Zona neutra do manche",10,45,dead);
+        neutral.setVisibility(canStick?View.VISIBLE:View.GONE);
+        settings.getChildAt(settings.getChildCount()-2).setVisibility(canStick?View.VISIBLE:View.GONE);
+        TextView reset=key("Restaurar padrão",()->{slider.setProgress(100);controls.setChecked(true);analog.setChecked(true);flip.setChecked(false);feedback.setChecked(false);sizing.setProgress(100);vertical.setProgress(60);neutral.setProgress(24);});
+        reset.setTextColor(ink);panel.addView(reset,-1,dp(46));
+        TextView resume=key("Retomar partida",dialog::dismiss);
+        android.graphics.drawable.GradientDrawable button=new android.graphics.drawable.GradientDrawable();
+        button.setCornerRadius(dp(14));button.setColor(ink);resume.setBackground(button);
+        resume.setTextColor(Main.BG);resume.setTypeface(Typeface.DEFAULT_BOLD);panel.addView(resume,-1,dp(50));
+        panel.removeView(resume);
+        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+        LinearLayout shell=new LinearLayout(this);shell.setOrientation(LinearLayout.VERTICAL);
+        panel.setBackground(null);shell.setBackground(bg);shell.setPadding(dp(8),dp(6),dp(8),dp(10));
+        shell.addView(scroll,new LinearLayout.LayoutParams(-1,-2,1));shell.addView(resume,-1,dp(48));
+        dialog.setView(shell);
+        dialog.setOnDismissListener(d->{
+            preview=null;setFull(!controls.isChecked());pad.setVisibility(controls.isChecked()?View.VISIBLE:View.GONE);
+            actions.setVisibility(pad.getVisibility());
+            swap=flip.isChecked();haptics=feedback.isChecked();pad.stick=analog.isChecked();
+            deckSize=sizing.getProgress();reach=vertical.getProgress();dead=neutral.getProgress();
+            releasePads();stage.requestLayout();
+            prefs.edit().putBoolean("swap."+id,swap).putBoolean("haptic."+id,haptics)
+                .putInt("size."+id,deckSize).putInt("reach."+id,reach).putInt("dead."+id,dead)
+                .putInt("volume."+id,volume)
+                .putBoolean("pad."+id,controls.isChecked()).putBoolean("stick."+id,pad.stick).apply();
+            touches=axesMask=physical=0;pad.invalidate();paused=false;
+        });
+        dialog.show();
+        Window side=dialog.getWindow();side.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
+        side.setLayout(Math.min(dp(385),getResources().getDisplayMetrics().widthPixels-dp(12)),WindowManager.LayoutParams.MATCH_PARENT);
+        side.setDimAmount(.46f);shell.setTranslationX(dp(96));shell.animate().translationX(0).setDuration(180).start();
+        dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+    }
+    public void onCreate(Bundle bundle){
+        super.onCreate(bundle);Lang.init(this);id=getIntent().getIntExtra("system",1);multi=id!=1;
+        prefs=getSharedPreferences("arena",0);smooth=false;nc=id==4&&prefs.getBoolean("wii."+getIntent().getDataString(),false);
+        swap=prefs.getBoolean("swap."+id,false);haptics=prefs.getBoolean("haptic."+id,false);
+        deckSize=prefs.getInt("size."+id,100);reach=prefs.getInt("reach."+id,60);dead=prefs.getInt("dead."+id,24);
+        volume=prefs.getInt("volume."+id,100);
+        LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setBackgroundColor(Main.BG);
+        root.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
+        bar=new LinearLayout(this);bar.setBackgroundColor(Identity.tint(id,17));
+        ImageView mark=new ImageView(this);
+        mark.setImageResource(getResources().getIdentifier("console_"+id,"drawable",getPackageName()));
+        mark.setContentDescription(Identity.title[id]);mark.setPadding(dp(7),dp(7),dp(7),dp(7));
+        if(prefs.getBoolean("mark."+id,true))bar.addView(mark,dp(42),dp(48));
+        pause=key("Menu",this::toggle);pause.setTextColor(Identity.ink[id]);
+        java.util.List<TextView> strip=new java.util.ArrayList<>();
+        strip.add(key("‹ Sair",this::askExit));strip.add(pause);
+        for(Multi.Key k:Multi.layout(id))if(k.mask==4||k.mask==8)strip.add(hold(id==4?(nc?(k.mask==4?"2":"1"):(k.mask==4?"−":"+")):k.label,k.mask));
+        for(TextView v:strip)
+            bar.addView(v,new LinearLayout.LayoutParams(0,dp(48),1));
+        root.addView(bar,-1,-2);
+        loading=key("Preparando  •  "+Identity.title[id],()->{});loading.setTextColor(Identity.ink[id]);root.addView(loading,-1,dp(32));stage=new Deck();
+        root.addView(stage,new LinearLayout.LayoutParams(-1,0,1));
+        screen=new SurfaceView(this);
+        screen.getHolder().addCallback(new SurfaceHolder.Callback(){
+            public void surfaceCreated(SurfaceHolder h){generation++;}
+            public void surfaceChanged(SurfaceHolder h,int f,int w,int height){generation++;}
+            public void surfaceDestroyed(SurfaceHolder h){generation++;}
+        });
+        pad=new Pad(false);actions=new Pad(true);pad.stick=nc||prefs.getBoolean("stick."+id,true);pad.setVisibility(prefs.getBoolean("pad."+id,true)?View.VISIBLE:View.GONE);actions.setVisibility(pad.getVisibility());stage.addView(screen);
+        screen.setOnClickListener(v->{if(full)toggle();});
+        int fx=prefs.getInt("fx."+id,0);
+        effect=new View(this);
+        if(fx!=0){
+            Bitmap tile=Bitmap.createBitmap(4,4,Bitmap.Config.ARGB_8888);
+            for(int j=0;j<4;j++){tile.setPixel(j,3,0x40000000);if(fx==2)tile.setPixel(3,j,0x30000000);}
+            android.graphics.drawable.BitmapDrawable grid=new android.graphics.drawable.BitmapDrawable(getResources(),tile);
+            grid.setTileModeXY(Shader.TileMode.REPEAT,Shader.TileMode.REPEAT);effect.setBackground(grid);
+        }
+        stage.addView(effect);stage.addView(pad);stage.addView(actions);layoutStage();
+        setContentView(root);setFull(pad.getVisibility()!=View.VISIBLE);getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        worker.execute(this::play);
+    }
+    void layoutStage(){stage.requestLayout();}
+    public void onConfigurationChanged(Configuration cfg){super.onConfigurationChanged(cfg);releasePads();layoutStage();}
+    protected void onResume(){super.onResume();background=false;}
+    protected void onPause(){background=true;axesMask=physical=0;releasePads();super.onPause();}
+    protected void onDestroy(){done=true;super.onDestroy();}
+    void note(String s){runOnUiThread(()->{if(!done)Toast.makeText(this,s,Toast.LENGTH_SHORT).show();});}
+    File staged;
+    int mount()throws Exception{
+        String name=getIntent().getStringExtra("name");
+        if(name==null||!Disc.supported(id,name))throw new IOException();
+        String ext=name.substring(name.lastIndexOf('.')+1).toLowerCase(java.util.Locale.ROOT);
+        File folder=new File(getFilesDir(),"platform-"+id);
+        if(!folder.isDirectory()&&!folder.mkdirs())throw new IOException();
+        if(id==3||id==4){
+            progress("Preparando "+Identity.title[id]);
+            DolphinAssets.prepare(folder,getAssets().open("dolphin-sys.zip"));
+        }
+        if(id==6){
+            File assets=new File(folder,"PPSSPP");
+            if(!assets.isDirectory()&&!assets.mkdirs())throw new IOException();
+            for(String filename:new String[]{"ppge_atlas.zim","ppge_atlas.meta"}){
+                try(InputStream src=getAssets().open("PPSSPP/"+filename);
+                    OutputStream out=new FileOutputStream(new File(assets,filename))){
+                    byte[] buf=new byte[32768];int read;
+                    while((read=src.read(buf))!=-1)out.write(buf,0,read);
+                }
+            }
+        }
+        staged=File.createTempFile("arena-", "."+ext,getCacheDir());
+        MessageDigest hash=MessageDigest.getInstance("SHA-256");
+        byte[] header=new byte[id==7?34816:32],buffer=new byte[128*1024];
+        long length=0;
+        try(InputStream in=getContentResolver().openInputStream(getIntent().getData());
+            OutputStream out=new BufferedOutputStream(new FileOutputStream(staged))){
+            if(in==null)throw new IOException();
+            int n;
+            while((n=in.read(buffer))!=-1){
+                if(done||length+n>Disc.limit(id))throw new IOException();
+                if(length<header.length)System.arraycopy(buffer,0,header,(int)length,Math.min(n,header.length-(int)length));
+                hash.update(buffer,0,n);out.write(buffer,0,n);length+=n;
+                if(length>=(1L<<24)&&length%(1L<<24)<n)progress("Preparando  •  "+(length/Disc.MB)+" MB");
+            }
+        }
+        Disc.validate(id,ext,header,length);
+        StringBuilder tag=new StringBuilder("disc-"+id+"-");
+        boolean europe=id==11&&Bios.europe(new File(folder,"neogeo.zip"));if(europe)tag.append("eu-");
+        for(byte b:hash.digest())tag.append(String.format("%02x",b&255));
+        state=new AtomicFile(new File(getFilesDir(),tag+".state"));
+        if(done)return 0;
+        progress("Iniciando "+Identity.title[id]);
+        return Multi.disc(id,staged.getAbsolutePath(),folder.getAbsolutePath(),europe);
+    }
+    volatile int generation;
+    volatile String stats="";
+    TextView loading;
+    void progress(String message){runOnUiThread(()->loading.setText(message));}
+    byte[] read() throws Exception {
+        try(InputStream in=getContentResolver().openInputStream(getIntent().getData());
+            ByteArrayOutputStream out=new ByteArrayOutputStream()){
+            if(in==null)throw new IOException();
+            byte[] buffer=new byte[32768];int n;
+            while((n=in.read(buffer))!=-1){
+                if(out.size()+n>8388608||done)throw new IOException();
+                out.write(buffer,0,n);
+            }
+            byte[] bytes=Multi.cartridge(id,out.toByteArray());
+            StringBuilder id=new StringBuilder(multi?"system-"+this.id+"-":"nes-");
+            for(byte b:MessageDigest.getInstance("SHA-256").digest(bytes))id.append(String.format("%02x",b&255));
+            state=new AtomicFile(new File(getFilesDir(),id+".state"));return bytes;
+        }
+    }
+    void backup(){
+        if(!prefs.contains(Folders.ROOT)){note("Partida salva");return;}
+        try{
+            Folders.output(this,prefs,state.getBaseFile(),null,getIntent().getStringExtra("name"));
+            note("Partida salva • Cópia em save");
+        }catch(Exception e){note("Salvo no aparelho. Confira o acesso à pasta save.");}
+    }
+    boolean process(int command){
+        try{
+            if(id==6||Identity.gpu(id)){
+                boolean ok=Multi.state(state.getBaseFile().getAbsolutePath(),command==1);
+                if(ok&&command==1){backup();return true;}
+                note(ok?(command==1?"Partida salva":"Partida restaurada"):(command==1?"Falha ao salvar. Confira o espaço livre.":"Sem estado compatível."));return ok;
+            }
+            if(command==2){byte[] data=state.readFully();note((multi?Multi.load(data):load(data))?"Partida restaurada":"Estado incompatível");return false;}
+            byte[] data=multi?Multi.save():save();if(data==null)throw new IOException();
+            FileOutputStream out=state.startWrite();
+            try{out.write(data);state.finishWrite(out);}
+            catch(IOException e){state.failWrite(out);throw e;}
+            backup();return true;
+        }catch(IOException|RuntimeException e){note(command==2?"Sem partida salva":"Falha ao salvar");return false;}
+    }
+    AudioTrack audio(int rate){
+        int format=AudioFormat.ENCODING_PCM_16BIT,channels=AudioFormat.CHANNEL_OUT_STEREO;
+        try{
+            AudioTrack track=new AudioTrack(AudioManager.STREAM_MUSIC,rate,channels,format,
+                Math.max(4*((rate*Performance.latency(prefs,id)+999)/1000),AudioTrack.getMinBufferSize(rate,channels,format)),AudioTrack.MODE_STREAM);
+            if(track.getState()==AudioTrack.STATE_INITIALIZED)return track;
+            track.release();
+        }catch(RuntimeException ignored){}
+        note("Áudio indisponível");return null;
+    }
+    void play(){
+        AudioTrack sound=null;boolean live=false;int drops=0;
+        try{
+            System.loadLibrary(multi?"arena_multi":"arena_nes");
+            if(multi)Multi.configure(Performance.flags(prefs,id)|(id==4?(nc?128:64):0));
+            boolean direct=Performance.direct(prefs,id),meter=prefs.getBoolean("meter."+id,Performance.gc(id));
+            int bound=-1,frames=0,shown=0;long start=0;
+            int timing=(Identity.gpu(id)||id==2||id==5||id==6||id==11)?mount():multi?Multi.open(id,read(),getCacheDir().getAbsolutePath()):open(read(),getFilesDir().getAbsolutePath());
+            if(timing==0&&Identity.gpu(id)){note("Motor experimental indisponível. Confira o disco e o suporte OpenGL ES.");runOnUiThread(this::finish);return;}
+            if(timing==0)throw new IOException();
+            ready=true;runOnUiThread(()->{loading.setText(Lang.t("Iniciando…"));loading.setVisibility(meter&&!full?View.VISIBLE:View.GONE);});
+            int rate=multi?timing>>>14:48000;
+            long period=100000000000L/(multi?timing&16383:timing);
+            int[] rgb=new int[1024*768],size=new int[3];short[] pcm=new short[16384];
+            Bitmap image=Bitmap.createBitmap(1024,768,Bitmap.Config.ARGB_8888);
+            SurfaceHolder holder=screen.getHolder();int appliedVolume=-1;
+            Paint brush=new Paint(smooth?Paint.FILTER_BITMAP_FLAG:0);
+            Rect src=new Rect(),dst=new Rect();
+            boolean useAA=prefs.getBoolean("aa."+id,false);
+            if(useAA&&!multi)System.loadLibrary("arena_multi");
+            if(!useAA)sound=audio(rate);
+            short[] lead=new short[2*(rate*Performance.latency(prefs,id)/2000)];
+            boolean registered=false;long next=0;int emptyFrames=0;boolean redraw=false;
+            while(!done){
+                Integer cmd;
+                while((cmd=requests.poll())!=null){
+                    if(cmd==4){
+                        if(src.isEmpty()){note("Aguarde o primeiro quadro.");continue;}
+                        try{
+                            if(direct){
+                                if(!Multi.snapshot(rgb)){note("Captura indisponível");continue;}
+                                image.setPixels(rgb,0,src.width(),0,0,src.width(),src.height());
+                            }
+                            Bitmap shot=Bitmap.createBitmap(image,0,0,src.width(),src.height());
+                            Folders.output(this,prefs,null,shot,getIntent().getStringExtra("name"));
+                            if(shot!=image)shot.recycle();note("Captura salva em snaps");
+                        }catch(Exception e){note("Não foi possível salvar a captura.");}
+                        continue;
+                    }
+                    if(cmd==3){
+                        if(process(1)){runOnUiThread(this::finish);return;}
+                        runOnUiThread(()->{exiting=false;paused=false;});
+                    }else{process(cmd);if(cmd==2)redraw=true;}
+                }
+                if(background||paused&&!redraw||!holder.getSurface().isValid()){
+                    if(live){Multi.endAudio();live=false;}
+                    if(sound!=null&&sound.getPlayState()==AudioTrack.PLAYSTATE_PLAYING){sound.pause();sound.flush();}
+                    start=0;frames=shown=0;next=0;LockSupport.parkNanos(16000000);continue;
+                }
+                redraw=false;
+                if(direct&&generation!=bound){
+                    int current=generation;
+                    if(!Multi.attach(holder.getSurface())){
+                        if(!holder.getSurface().isValid()||current!=generation)continue;
+                        direct=false;note("Usando modo de compatibilidade.");
+                    }else bound=current;
+                }
+                int info=multi?Multi.frame(aux|touches|buttons|physical|axesMask,rgb,pcm,size,false,thumb!=0?thumb:external):frame(aux|touches|buttons|physical|axesMask,rgb,pcm);
+                int w=multi?size[0]:info>>>20,h=multi?size[1]:(info>>12)&255,n=multi?info:info&4095;
+                if(Identity.gpu(id)&&(w==0||h==0)&&++emptyFrames>900){note("Sem imagem. Tente outro formato de disco.");runOnUiThread(this::finish);return;}
+                if(n>0&&useAA&&!paused){
+                    if(!live)live=Multi.startAudio(rate,Performance.latency(prefs,id));
+                    if(!live||(drops=Multi.writeAudio(pcm,n,volume))<0){
+                        if(live)Multi.endAudio();live=useAA=false;sound=audio(rate);note("AAudio indisponível. Usando AudioTrack.");
+                    }
+                }
+                if(n>0&&sound!=null&&!paused){
+                    if(appliedVolume!=volume){appliedVolume=volume;sound.setVolume(appliedVolume/100f);}
+                    if(sound.getPlayState()!=AudioTrack.PLAYSTATE_PLAYING){
+                        sound.write(lead,0,lead.length,AudioTrack.WRITE_NON_BLOCKING);
+                        sound.play();
+                    }
+                    for(int offset=0;offset<n&&!done;){
+                        int sent=sound.write(pcm,offset,n-offset,AudioTrack.WRITE_BLOCKING);
+                        if(sent<=0){sound.release();sound=null;note("Saída de áudio interrompida");break;}
+                        offset+=sent;
+                    }
+                }
+                if(direct&&size[2]<0){
+                    if(bound!=generation||!holder.getSurface().isValid()){bound=-1;continue;}
+                    note("Falha de vídeo. Selecione Compatibilidade no perfil.");runOnUiThread(this::finish);return;
+                }
+                if(direct&&size[2]==1)src.set(0,0,w,h);
+                if(!direct&&w>0&&h>0){
+                    image.setPixels(rgb,0,w,0,0,w,h);src.set(0,0,w,h);
+                    Canvas c=holder.lockCanvas();
+                    if(c!=null)try{
+                        c.drawColor(Color.BLACK);
+                        int x=c.getWidth()/2,y=c.getHeight()/2,u=Math.min(x/4,y/3);
+                        if(id==6){int q=Math.min(x/16,y/9);dst.set(x-16*q,y-9*q,x+16*q,y+9*q);}else dst.set(x-4*u,y-3*u,x+4*u,y+3*u);brush.setFilterBitmap(smooth);c.drawBitmap(image,src,dst,brush);
+                    }finally{holder.unlockCanvasAndPost(c);}
+                }
+                long now=System.nanoTime();
+                if(start==0)start=now;
+                if(!registered&&(direct?size[2]==1:w>0&&h>0)){
+                    registered=true;prefs.edit().putString("recent."+id,getIntent().getDataString()).apply();
+                }
+                frames++;if(direct?size[2]==1:w>0)shown++;
+                if(now-start>=1000000000L){
+                    stats=(direct?"GPU  •  ":"")+Math.round(shown*1e9/(now-start))+" fps  ·  "+Math.round(100.0*frames*period/(now-start))+"%  ·  "+(useAA?"AAudio · "+drops+" cortes":sound==null?"sem som":sound.getUnderrunCount()+" falhas de áudio");
+                    if(meter)progress(stats);
+                    start=now;frames=shown=0;
+                }
+                if(now-next>period*3)next=now;
+                next+=period;LockSupport.parkNanos(next-System.nanoTime());
+            }
+        }catch(Exception|UnsatisfiedLinkError e){
+            note(e instanceof UnsatisfiedLinkError?"Motor indisponível. Verifique o suporte ARM64.":"Confira o formato do jogo e o espaço livre no aparelho.");
+            runOnUiThread(this::finish);
+        }finally{
+            if(live)Multi.endAudio();if(ready){if(multi)Multi.close();else close();}
+            if(staged!=null)staged.delete();if(sound!=null)sound.release();
+        }
+    }
+    public boolean onGenericMotionEvent(MotionEvent event){
+        if(event.isFromSource(InputDevice.SOURCE_JOYSTICK)){
+            float x=event.getAxisValue(MotionEvent.AXIS_X),y=event.getAxisValue(MotionEvent.AXIS_Y);
+            external=(Identity.gpu(id)||id==2||id==6)&&Math.hypot(x,y)>dead/100f?pair(x,y):0;
+            axesMask=DeckPlan.axes(event.getAxisValue(MotionEvent.AXIS_X),event.getAxisValue(MotionEvent.AXIS_Y),
+                event.getAxisValue(MotionEvent.AXIS_Z),event.getAxisValue(MotionEvent.AXIS_RZ),
+                event.getAxisValue(MotionEvent.AXIS_HAT_X),event.getAxisValue(MotionEvent.AXIS_HAT_Y),
+                dead,Identity.gpu(id)||id==2||id==6);
+            pad.invalidate();actions.invalidate();return true;
+        }
+        return super.onGenericMotionEvent(event);
+    }
+    public boolean dispatchKeyEvent(KeyEvent event){
+        int mask=0;
+        switch(event.getKeyCode()){
+            case KeyEvent.KEYCODE_BUTTON_MODE:if(event.getAction()==0)toggle();return true;
+            case KeyEvent.KEYCODE_DPAD_UP:mask=16;break;
+            case KeyEvent.KEYCODE_DPAD_DOWN:mask=32;break;
+            case KeyEvent.KEYCODE_DPAD_LEFT:mask=64;break;
+            case KeyEvent.KEYCODE_DPAD_RIGHT:mask=128;break;
+            case KeyEvent.KEYCODE_BUTTON_L2:mask=4096;break;
+            case KeyEvent.KEYCODE_BUTTON_R2:mask=8192;break;
+            case KeyEvent.KEYCODE_BUTTON_X:mask=(id==7||id==5||id==6)?2:512;break;
+            case KeyEvent.KEYCODE_BUTTON_Y:mask=(id==7||id==5||id==6)?512:2;break;
+            case KeyEvent.KEYCODE_BUTTON_L1:mask=1024;break;
+            case KeyEvent.KEYCODE_BUTTON_R1:mask=2048;break;
+            case KeyEvent.KEYCODE_BUTTON_A:mask=id==10||id==7||id==2||id==5||id==6?1:256;break;
+            case KeyEvent.KEYCODE_BUTTON_B:mask=(id==7||id==5||id==6)?256:id==2?2:1;break;
+            case KeyEvent.KEYCODE_BUTTON_START:mask=8;break;
+            case KeyEvent.KEYCODE_BUTTON_SELECT:mask=4;break;
+            default:return super.dispatchKeyEvent(event);
+        }
+        if(event.getAction()==0)physical|=mask;else physical&=~mask;
+        pad.invalidate();actions.invalidate();return true;
+    }
+    class Pad extends View {
+        final Paint pen=new Paint(3);
+        boolean stick=true;
+        final Multi.Key[] keys;final boolean action;
+        final PadGeometry geo=new PadGeometry();
+        int owner=-1;
+        float dx,dy;
+        boolean joystick(){return !action&&(id==2||id==6||Identity.gpu(id))&&stick;}
+        void release(){owner=-1;if(!action)thumb=0;dx=dy=0;if(action)buttons=0;else touches=0;invalidate();}
+        protected void onSizeChanged(int w,int h,int oldW,int oldH){geo.scale=Math.min(w/400f,h/568f);geo.left=w/2f-(action?600:200)*geo.scale;geo.top=h/2f-284*geo.scale;release();}
+        Pad(boolean side){super(Nes.this);action=side;keys=DeckPlan.keys(id,side,nc);pen.setTextAlign(Paint.Align.CENTER);pen.setTypeface(Typeface.DEFAULT_BOLD);}
+        final Path dpad=new Path();
+        final Paint rubber=new Paint(Paint.ANTI_ALIAS_FLAG);
+        final CornerPathEffect bevel=new CornerPathEffect(10);
+        final Shader surface=new LinearGradient(-70,-150,70,140,0xff555968,0xff151822,Shader.TileMode.CLAMP);
+        final Shader well=new RadialGradient(0,10,43,new int[]{0xff343744,0xff171a24,0xff525764},null,Shader.TileMode.CLAMP);
+        {
+            dpad.moveTo(-49,-145);dpad.lineTo(49,-145);dpad.lineTo(49,-49);dpad.lineTo(145,-49);
+            dpad.lineTo(145,49);dpad.lineTo(49,49);dpad.lineTo(49,145);dpad.lineTo(-49,145);
+            dpad.lineTo(-49,49);dpad.lineTo(-145,49);dpad.lineTo(-145,-49);dpad.lineTo(-49,-49);dpad.close();
+        }
+        void cross(Canvas c){
+            c.save();c.translate(196,265);
+            int bits=touches|physical|axesMask;
+            rubber.setColor(0xff060913);c.drawCircle(0,0,159,rubber);
+            rubber.setPathEffect(bevel);c.translate(0,7);c.drawPath(dpad,rubber);
+            c.translate(((bits&128)!=0?3:0)-((bits&64)!=0?3:0),-9+((bits&32)!=0?3:0)-((bits&16)!=0?3:0));
+            rubber.setShader(surface);c.drawPath(dpad,rubber);rubber.setShader(null);
+            rubber.setStyle(Paint.Style.STROKE);rubber.setColor(0xff737986);rubber.setStrokeWidth(2);c.drawPath(dpad,rubber);
+            rubber.setStyle(Paint.Style.FILL);rubber.setPathEffect(null);
+            rubber.setShader(well);c.drawCircle(0,0,43,rubber);rubber.setShader(null);
+            for(int i=0;i<4;i++){
+                boolean held=(bits&(i==0?16:i==1?128:i==2?32:64))!=0;
+                rubber.setColor(held?Identity.ink[0]:0xff121520);
+                for(int n=0;n<3;n++){
+                    float y=-121+n*15,w=22+n*3;
+                    c.drawRoundRect(-w,y,w,y+6,3,3,rubber);
+                }
+                c.rotate(90);
+            }
+            c.restore();
+        }
+        void face(Canvas c,float x,float y,int rx,int ry,int color,String label,int mask){
+            boolean held=((touches|buttons|physical|axesMask)&mask)!=0;
+            int r=rx==ry?rx:22;
+            pen.setColor(held?Identity.ink[id]:Identity.tint(id,34));
+            c.drawRoundRect(x-rx-2,y-ry-2,x+rx+2,y+ry+2,r,r,pen);
+            pen.setShader(new LinearGradient(x,y-ry,x,y+ry,held?Main.WHITE:color==Multi.BLUE?Identity.tint(id,64):color,held?Identity.ink[id]:0xff081426,Shader.TileMode.CLAMP));
+            c.drawRoundRect(x-rx,y-ry,x+rx,y+ry,r,r,pen);pen.setShader(null);
+            pen.setTextSize(label.length()>1?26:40);pen.setColor(held?Main.BG:Main.WHITE);
+            c.drawText(label,x,y-(pen.ascent()+pen.descent())/2,pen);
+        }
+        protected void onDraw(Canvas c){
+            c.translate(geo.left,geo.top);c.scale(geo.scale,geo.scale);
+            float center=action?600:196;
+            pen.setColor(Identity.tint(id,12));
+            c.drawRoundRect(center-192,3,center+192,564,42,42,pen);
+            pen.setColor(Identity.tint(id,44));
+            c.drawRoundRect(center-42,553,center+42,558,3,3,pen);
+            boolean shoulders=false,bottom=false;
+            for(Multi.Key k:keys){if(k.y<100)shoulders=true;if(k.y>460)bottom=true;}
+            if(!shoulders||!bottom){
+                pen.setTextSize(22);pen.setLetterSpacing(.14f);pen.setColor(Identity.ink[id]);
+                pen.setTextSize(Math.min(22f,22f*324/Math.max(1,pen.measureText(Identity.title[id]))));c.drawText(action?"ARENA":Identity.title[id],center,!shoulders?64:512,pen);pen.setLetterSpacing(0);
+            }
+            if(!action){
+            pen.setColor(Identity.tint(id,17));
+            c.drawCircle(196,265,160,pen);
+            if(joystick()){
+                if(owner<0){
+                    int ax=(((physical|axesMask)>>16)&3),ay=(((physical|axesMask)>>18)&3);
+                    dx=ax==1?-60:ax==2?60:0;dy=ay==1?-60:ay==2?60:0;
+                }
+                int ink=Identity.ink[id];
+                pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(3);
+                pen.setColor(Identity.tint(id,48));c.drawCircle(196,265,152,pen);
+                for(int i=0;i<24;i++){
+                    pen.setColor(i%3==0?ink:Identity.tint(id,37));
+                    c.drawLine(196,118,196,i%3==0?133:124,pen);c.rotate(15,196,265);
+                }
+                pen.setStyle(Paint.Style.FILL);
+                float x=196+dx,y=265+dy;
+                pen.setColor(Main.BG);c.drawCircle(x,y+6,67,pen);pen.setColor(ink);c.drawCircle(x,y,65,pen);
+                pen.setShader(new LinearGradient(x,y-65,x,y+65,Identity.tint(id,52),Main.BG,Shader.TileMode.CLAMP));
+                c.drawCircle(x,y,61,pen);pen.setShader(null);pen.setColor(ink);c.drawCircle(x,y,10,pen);
+            }else{
+            cross(c);
+            }
+            }
+            for(Multi.Key k:keys)face(c,k.x,k.y,k.rx,k.ry,k.color,k.label,k.mask);
+        }
+        public boolean onTouchEvent(MotionEvent e){
+            int act=e.getActionMasked(),bits=0,j=e.getActionIndex();
+            if(paused||geo.scale<=0||act==MotionEvent.ACTION_CANCEL||act==MotionEvent.ACTION_UP){release();return true;}
+            if(act==MotionEvent.ACTION_DOWN||act==MotionEvent.ACTION_POINTER_DOWN){
+                float x=geo.x(e.getX(j)),y=geo.y(e.getY(j));
+                if(!action&&owner<0&&Math.hypot(x-196,y-265)<=160)owner=e.getPointerId(j);
+            }
+            if(act==MotionEvent.ACTION_POINTER_UP&&e.getPointerId(j)==owner){owner=-1;if(!action)thumb=0;dx=dy=0;}
+            for(int i=0;i<e.getPointerCount();i++){
+                if(act==MotionEvent.ACTION_POINTER_UP&&i==j)continue;
+                float x=geo.x(e.getX(i)),y=geo.y(e.getY(i));
+                if(owner==e.getPointerId(i)){
+                    float factor=86f/Math.max(86f,(float)Math.hypot(x-196,y-265));
+                    dx=(x-196)*factor;dy=(y-265)*factor;
+                    if(joystick()){
+                        bits|=PadGeometry.direction(dx,dy,dead);
+                        thumb=bits>=65536?pair(dx/86,dy/86):0;
+                    }else bits|=PadGeometry.cross(dx,dy);
+                }
+                else if(x>=(action?400:0)&&x<(action?800:400)&&y>=0&&y<568)bits|=Multi.mask(keys,x,y)&~240;
+            }
+            int previous=action?buttons:touches;
+            if(haptics&&(bits&~previous)!=0&&(!joystick()||previous==0))performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            if(action)buttons=bits;else touches=bits;
+            invalidate();return true;
+        }
+    }
+}
