@@ -28,11 +28,12 @@ inline Territory territory(const std::vector<unsigned char>& data){
 static bool europeanMvs=false;
 static bool neoCd=false;
 static bool neoAes=false;
+static bool neoCdZ=true;
 static Territory mdRegion={"elsewhere","ntsc"};
 static const char* preset(const char* key){
     if(!strcmp(key,"geolith_region"))return europeanMvs?"eu":"us";
     if(!strcmp(key,"geolith_system_type"))return neoAes?"aes":"mvs";
-    if(!strcmp(key,"geolith_cd_system_type"))return "cdz";
+    if(!strcmp(key,"geolith_cd_system_type"))return neoCdZ?"cdz":"cd_top";
     if(!strcmp(key,"clownmdemu_overseas_region"))return mdRegion.region;
     if(!strcmp(key,"clownmdemu_tv_standard"))return mdRegion.standard;
     if(!strcmp(key,"parallel-n64-angrylion-multithread"))return sysconf(_SC_NPROCESSORS_ONLN)>=4?"2":"off";
@@ -101,6 +102,8 @@ static const char* preset(const char* key){
         {"pcsx_rearmed_spu_interpolation","gaussian"},
         {"pcsx_rearmed_spu_thread","disabled"},
         {"pcsx_rearmed_show_overscan","disabled"},
+        {"pcsx_rearmed_memcard1","libretro"},
+        {"pcsx_rearmed_memcard2","libretro"},
         {"geolith_region","us"},
         {"geolith_aspect","4:3"},
         {"geolith_overscan_t","0"},

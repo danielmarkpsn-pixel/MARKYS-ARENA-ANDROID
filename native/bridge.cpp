@@ -3,6 +3,7 @@
 #include <vector>
 #include <string>
 #include <algorithm>
+#include <cstdio>
 namespace {
 std::string directory;
 unsigned keys,w,h,samples;
@@ -48,6 +49,24 @@ int16_t input(unsigned port,unsigned device,unsigned,unsigned id){
     if(port||device!=RETRO_DEVICE_JOYPAD)return 0;
     return id==RETRO_DEVICE_ID_JOYPAD_MASK?keys:id<16?((keys>>id)&1):0;
 }
+
+void loadSram(){
+    size_t len=retro_get_memory_size(RETRO_MEMORY_SAVE_RAM);
+    void* data=len?retro_get_memory_data(RETRO_MEMORY_SAVE_RAM):nullptr;
+    if(!data||!len||len>67108864)return;
+    FILE* f=fopen((directory+"/arena-srm.bin").c_str(),"rb");if(!f)return;
+    size_t got=fread(data,1,len,f);(void)got;fclose(f);
+}
+void flushSram(){
+    if(!loaded)return;
+    size_t len=retro_get_memory_size(RETRO_MEMORY_SAVE_RAM);
+    void* data=len?retro_get_memory_data(RETRO_MEMORY_SAVE_RAM):nullptr;
+    if(!data||!len||len>67108864)return;
+    std::string file=directory+"/arena-srm.bin",tmp=file+".tmp";
+    FILE* f=fopen(tmp.c_str(),"wb");if(!f)return;
+    bool ok=fwrite(data,1,len,f)==len;if(fclose(f))ok=false;
+    if(ok)std::rename(tmp.c_str(),file.c_str());else std::remove(tmp.c_str());
+}
 bool start(const void* data,size_t size){
     if(loaded||size<16||size>8388608||memcmp(data,"NES\032",4))return false;
     retro_set_environment(environment);
@@ -59,13 +78,14 @@ bool start(const void* data,size_t size){
     retro_init();
     retro_game_info info={"arena.nes",data,size,nullptr};
     loaded=retro_load_game(&info);
+    if(loaded)loadSram();
     if(!loaded){retro_deinit();return false;}
     retro_set_controller_port_device(0,RETRO_DEVICE_JOYPAD);
     w=h=keys=samples=0;
     return true;
 }
 void stop(){
-    if(loaded){retro_unload_game();retro_deinit();loaded=false;}
+    if(loaded){flushSram();retro_unload_game();retro_deinit();loaded=false;}
 }
 }
 #ifndef ARENA_TEST
@@ -91,7 +111,7 @@ JNI(frame) jint JNICALL Java_com_markys_arena_Nes_frame(JNIEnv* env,jclass,jint 
     return (w<<20)|(h<<12)|samples;
 }
 JNI(save) jbyteArray JNICALL Java_com_markys_arena_Nes_save(JNIEnv* env,jclass){
-    size_t n=loaded?retro_serialize_size():0;
+    flushSram();size_t n=loaded?retro_serialize_size():0;
     if(!n||n>4194304)return nullptr;
     std::vector<jbyte> buf(n);
     if(!retro_serialize(buf.data(),n))return nullptr;

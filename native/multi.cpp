@@ -47,7 +47,7 @@ bool ensurePixels(unsigned width,unsigned height){
     if(pixels.size()<size_t(width)*height)pixels.resize(size_t(width)*height);
     return true;
 }
-#define LIST(X) X(set_environment) X(set_video_refresh) X(set_audio_sample) X(set_audio_sample_batch) X(set_input_state) X(set_input_poll) X(init) X(deinit) X(load_game) X(unload_game) X(get_system_av_info) X(run) X(serialize_size) X(serialize) X(unserialize) X(get_system_info) X(set_controller_port_device)
+#define LIST(X) X(set_environment) X(set_video_refresh) X(set_audio_sample) X(set_audio_sample_batch) X(set_input_state) X(set_input_poll) X(init) X(deinit) X(load_game) X(unload_game) X(get_system_av_info) X(run) X(serialize_size) X(serialize) X(unserialize) X(get_system_info) X(set_controller_port_device) X(get_memory_data) X(get_memory_size)
 #define DECL(f) decltype(&retro_##f) f;
 LIST(DECL)
 #include <stdarg.h>
@@ -375,11 +375,39 @@ void render(){
 }
 static void* mapped=MAP_FAILED;
 static size_t mappedSize;
+
+// Save dentro do jogo (SRAM/bateria/memory card libretro): o frontend
+// guarda RETRO_MEMORY_SAVE_RAM em arquivo persistente por jogo. Sem isto
+// SNES/Mega/SMS/NES e o memory card do PS1 perdiam o save do próprio jogo.
+std::string sramFile(){
+    std::string base=path;size_t slash=base.rfind('/');
+    if(slash!=std::string::npos)base=base.substr(slash+1);
+    size_t dot=base.rfind('.');if(dot!=std::string::npos)base=base.substr(0,dot);
+    return root+"/"+base+".arena-srm";
+}
+void loadSram(){
+    if(!running||!get_memory_data||!get_memory_size)return;
+    size_t len=get_memory_size(RETRO_MEMORY_SAVE_RAM);
+    void* data=len?get_memory_data(RETRO_MEMORY_SAVE_RAM):nullptr;
+    if(!data||!len||len>67108864)return;
+    FILE* f=fopen(sramFile().c_str(),"rb");if(!f)return;
+    size_t got=fread(data,1,len,f);(void)got;fclose(f);
+}
+void flushSram(){
+    if(!running||!get_memory_data||!get_memory_size)return;
+    size_t len=get_memory_size(RETRO_MEMORY_SAVE_RAM);
+    void* data=len?get_memory_data(RETRO_MEMORY_SAVE_RAM):nullptr;
+    if(!data||!len||len>67108864)return;
+    std::string file=sramFile(),tmp=file+".tmp";
+    FILE* f=fopen(tmp.c_str(),"wb");if(!f)return;
+    bool ok=fwrite(data,1,len,f)==len;if(fclose(f))ok=false;
+    if(ok)std::rename(tmp.c_str(),file.c_str());else std::remove(tmp.c_str());
+}
 void shutdownCore(){
     penDown=false;
     // unload/deinit ANTES de destruir o contexto: o núcleo ainda usa GL/
     // Vulkan ao descarregar (flush de VMU/SRAM inclusive).
-    if(running){unload_game();running=false;}
+    if(running){flushSram();unload_game();running=false;}
     if(initialized){deinit();initialized=false;}
 #ifdef HOST
     if(hostHwStarted&&hostHwCb.context_destroy)hostHwCb.context_destroy();
@@ -506,7 +534,7 @@ bool boot(const char* lib,const char* ext,const char* file=nullptr){
     if(!startHwBeforeLoad())return false;
     retro_game_info rom{path.c_str(),meta.need_fullpath?nullptr:file?mapped:bytes.data(),meta.need_fullpath?0:file?mappedSize:bytes.size(),nullptr};
     if(!load_game(&rom))return false;
-    running=true;
+    running=true;loadSram();
     if(!startHwAfterLoad())return false;
     retro_system_av_info av{};get_system_av_info(&av);
     if(av.geometry.max_width||av.geometry.max_height){
@@ -533,7 +561,7 @@ API(jboolean,snapshot)(JNIEnv* e,jclass,jintArray rgb){
 }
 API(jboolean,state)(JNIEnv* e,jclass,jstring name,jboolean write){
     auto raw=e->GetStringUTFChars(name,nullptr);if(!raw)return false;
-    bool ok=diskState(raw,write);e->ReleaseStringUTFChars(name,raw);return ok;
+    if(write)flushSram();bool ok=diskState(raw,write);e->ReleaseStringUTFChars(name,raw);return ok;
 }
 API(jint,disc)(JNIEnv* e,jclass,jint id,jstring filename,jstring dir,jboolean europe,jobject view){
     europeanMvs=id==11&&europe;
@@ -549,6 +577,7 @@ API(jint,disc)(JNIEnv* e,jclass,jint id,jstring filename,jstring dir,jboolean eu
         std::string ext=dot==std::string::npos?"":path.substr(dot+1);
         for(char& c:ext)c=std::tolower((unsigned char)c);
         neoCd=ext=="cue"||ext=="chd";
+        neoCdZ=access((root+"/neocdz.zip").c_str(),F_OK)==0;
         // AES só quando não há BIOS MVS vinculada; com as duas, MVS manda
         // (compatibilidade maior, como recomenda o próprio núcleo).
         neoAes=!neoCd&&access((root+"/neogeo.zip").c_str(),F_OK)!=0&&access((root+"/aes.zip").c_str(),F_OK)==0;
@@ -605,7 +634,7 @@ API(jint,frame)(JNIEnv* e,jclass,jint buttons,jintArray rgb,jshortArray pcm,jint
     if(pcmRoom)e->SetShortArrayRegion(pcm,0,pcmRoom,sound.data());return pcmRoom;
 }
 API(jbyteArray,save)(JNIEnv* e,jclass){
-    size_t len=running?serialize_size():0;if(!len||len>16777216)return nullptr;
+    flushSram();size_t len=running?serialize_size():0;if(!len||len>16777216)return nullptr;
     std::vector<jbyte> b(len);if(!serialize(b.data(),len))return nullptr;
     auto out=e->NewByteArray(len);if(out)e->SetByteArrayRegion(out,0,len,b.data());return out;
 }
