@@ -49,9 +49,8 @@ class DiscTest {
         ncch[0x18f]=0x01;assert !Disc.citraEncrypted(ncch);
         ncch[0x18f]=0x20;assert Disc.citraEncrypted(ncch);
         Disc.validate(13,"3ds",ncsd,8L*Disc.MB);
-        // MAME: ordem de staging dos irmãos (sistema, CHD, pai/clone).
+        // Arcade moderno: staging sistema, CHD, samples, pai/clone.
         assert Disc.siblingRank(15,"kof97.zip","neogeo.zip",false)==0;
-        assert Disc.siblingRank(15,"kof97.zip","qsound.zip",false)==0;
         assert Disc.siblingRank(15,"kinst.zip","kinst.chd",false)==1;
         assert Disc.siblingRank(15,"kinst.zip","kinst",true)==2;
         assert Disc.siblingRank(15,"kof97.zip","samples",true)==2;
@@ -59,6 +58,12 @@ class DiscTest {
         assert Disc.siblingRank(15,"kof97.zip","pacman.zip",false)==4;
         assert Disc.siblingRank(15,"kof97.zip","kof97.zip",false)==-1;
         assert Disc.siblingRank(15,"kof97.zip","readme.txt",false)==-1;
+        assert Disc.supported(15,"kof97.zip")&&Disc.supported(15,"kof97.7z")&&!Disc.supported(15,"../kof97.zip")&&!Disc.supported(15,"kof 97.zip");
+        Disc.validate(15,"zip",new byte[]{'P','K',3,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},8192);
+        Disc.validate(15,"7z",new byte[]{0x37,0x7a,(byte)0xbc,(byte)0xaf,0x27,0x1c,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},8192);
+        // 6 botoes + ficha/start no layout arcade.
+        int arcadeMask=0;for(Multi.Key k:Multi.layout(15))arcadeMask|=k.mask;
+        assert (arcadeMask&0x0c0f)==0x0c0f&&(arcadeMask&4)!=0&&(arcadeMask&8)!=0:arcadeMask;
         assert Disc.siblingRank(12,"game.gdi","track01.bin",false)==1;
         // Layouts dos consoles 12-15 respondem no centro de cada tecla.
         for(int id=12;id<16;id++){

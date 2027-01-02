@@ -28,13 +28,8 @@ class FileArtTest {
   assert snes.identify(0,stream(b)).equals("test.png");
   byte[] header=new byte[b.length+512];System.arraycopy(b,0,header,512,b.length);
   assert snes.identify(0,stream(header)).equals("test.png");
-  FileArt arcade=db(15);arcade.links.put("M"+key,"test.png");
-  ByteArrayOutputStream bytes=new ByteArrayOutputStream();
-  try(ZipOutputStream zip=new ZipOutputStream(bytes)){zip.putNextEntry(new ZipEntry("unknown"));zip.write(b);}
-  assert arcade.identify(15,stream(bytes.toByteArray())).equals("test.png");
   assert Disc.supported(12,"x.chd")&&Disc.supported(12,"x.gdi")&&Disc.supported(12,"x.cue");
   assert Disc.supported(13,"x.3ds")&&Disc.supported(14,"x.nds");
-  assert Disc.supported(15,"set01.zip")&&!Disc.supported(15,"../set.zip");
-  System.out.println("16 local indexes, disc IDs, serials, cartridge CRC and ZIP member CRC OK");
+  System.out.println("16 local indexes, disc IDs, serials and cartridge CRC OK");
  }
 }

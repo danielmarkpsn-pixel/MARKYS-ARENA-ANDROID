@@ -13,7 +13,7 @@ class GameFilesTest{
   assert games.size()==16;for(int i=0;i<16;i++)assert games.contains("content://doc/"+i);
   // Parser manual equivale ao regex antigo, inclusive bordas.
   assert GameFiles.linked("0:a")&&GameFiles.linked("11:a\nb")&&GameFiles.linked("9:a:b");
-  assert !GameFiles.linked("16:a")&&!GameFiles.linked("00:a")&&!GameFiles.linked("01:a");
+  assert GameFiles.linked("15:a")&&!GameFiles.linked("16:a")&&!GameFiles.linked("00:a")&&!GameFiles.linked("01:a");
   assert !GameFiles.linked("1:")&&!GameFiles.linked(":a")&&!GameFiles.linked("a:b");
   assert GameFiles.identity("  SÓLO.BIN ").equals(GameFiles.identity("sólo.bin"));
   assert GameFiles.identity("plain.bin").equals("plain.bin");
