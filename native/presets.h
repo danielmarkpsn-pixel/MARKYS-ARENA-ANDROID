@@ -31,7 +31,9 @@ static bool neoAes=false;
 static bool neoCdZ=true;
 static Territory mdRegion={"elsewhere","ntsc"};
 static int gbModel=0; // 1=GB 2=GBC 3=GBA (prateleira Game Boy)
+static int atariMachine=0; // 0=2600 1=5200 2=7800 3=800 4=Lynx 5=Jaguar 6=ST
 static const char* preset(const char* key){
+    if(!strcmp(key,"atari800_system"))return atariMachine==1?"Atari 5200 Super System":"800XL (64K)";
     if(!strcmp(key,"mgba_gb_model"))return gbModel==1?"Game Boy":gbModel==2?"Game Boy Color":gbModel==3?"Game Boy Advance":"Autodetect";
     if(!strcmp(key,"geolith_region"))return europeanMvs?"eu":"us";
     if(!strcmp(key,"geolith_system_type"))return neoAes?"aes":"mvs";
@@ -103,6 +105,26 @@ static const char* preset(const char* key){
         {"gearsystem_hide_left_bar","Auto"},
         {"gearsystem_overscan","Disabled"},
         {"stella2014_color_depth","24bit"},
+        // Atari completo: 5200/800 com sistema livre embutido (Altirra),
+        // 7800 em 24 bits, Lynx com rotação automática (vertical gira
+        // sozinho), Jaguar em HLE com boot aberto (budboot MIT) e ST com
+        // EmuTOS embutido — BIOS do usuário só melhora, nunca é exigida
+        // (menos Lynx, que pede lynxboot.img do usuário).
+        {"atari800_os_5200","Auto"},
+        {"atari800_os_xl","Auto"},
+        {"atari800_basic_version","Auto"},
+        {"atari800_vkbd_enabled","enabled"},
+        {"atari800_sioaccel","enabled"},
+        {"prosystem_color_depth","24bit"},
+        {"prosystem_low_pass_filter","enabled"},
+        {"prosystem_low_pass_range","60"},
+        {"handy_rot","Auto"},
+        {"handy_lcd_ghosting","disabled"},
+        {"virtualjaguar_bios","HLE (Recommended)"},
+        {"virtualjaguar_bios_type","Open (budboot)"},
+        {"virtualjaguar_cd_boot_mode","HLE"},
+        {"hatarib_machine","ste"},
+        {"hatarib_fast_floppy","enabled"},
         {"stella2014_mix_frames","disabled"},
         {"stella2014_low_pass_filter","enabled"},
         {"stella2014_low_pass_range","60"},

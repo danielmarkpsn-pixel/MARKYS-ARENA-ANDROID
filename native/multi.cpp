@@ -23,6 +23,7 @@
 namespace {
 void* handle;
 int profile=0;bool sent=false,failed=false;
+static retro_keyboard_event_t keyboardCb=nullptr;
 bool running=false,initialized=false;
 // Quadro/áudio dinâmicos com teto seguro: crescem sob demanda em vez de
 // descartar quadro maior que 1024x768 ou truncar áudio em 16384 amostras.
@@ -166,6 +167,8 @@ bool env(unsigned cmd,void* value){
         }
 #endif
         case RETRO_ENVIRONMENT_GET_CAN_DUPE:*(bool*)value=true;return true;
+        case RETRO_ENVIRONMENT_SET_KEYBOARD_CALLBACK:
+            keyboardCb=((retro_keyboard_callback*)value)->callback;return true;
         case RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY:
         case RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY:
         case RETRO_ENVIRONMENT_GET_CORE_ASSETS_DIRECTORY:
@@ -176,7 +179,7 @@ bool env(unsigned cmd,void* value){
             format=*(retro_pixel_format*)value;return format<=2;
         case RETRO_ENVIRONMENT_GET_INPUT_BITMASKS:return true;
         case RETRO_ENVIRONMENT_GET_INPUT_DEVICE_CAPABILITIES:
-            *(uint64_t*)value=(1<<RETRO_DEVICE_JOYPAD)|(1<<RETRO_DEVICE_ANALOG)|(1<<RETRO_DEVICE_POINTER);return true;
+            *(uint64_t*)value=(1<<RETRO_DEVICE_JOYPAD)|(1<<RETRO_DEVICE_ANALOG)|(1<<RETRO_DEVICE_POINTER)|(1<<RETRO_DEVICE_KEYBOARD)|(1<<RETRO_DEVICE_MOUSE);return true;
         case RETRO_ENVIRONMENT_GET_INPUT_MAX_USERS:*(unsigned*)value=1;return true;
         case RETRO_ENVIRONMENT_GET_USERNAME:*(const char**)value="Arena";return true;
         case RETRO_ENVIRONMENT_GET_LANGUAGE:*(unsigned*)value=RETRO_LANGUAGE_PORTUGUESE_BRAZIL;return true;
@@ -330,7 +333,19 @@ size_t batch(const int16_t* src,size_t count){
     n+=length;return count;
 }
 static int stick,penX,penY;static bool penDown;
+static bool keyHeld[512]={};
 int16_t input(unsigned port,unsigned device,unsigned index,unsigned id){
+    if(device==RETRO_DEVICE_KEYBOARD)return id<512&&keyHeld[id]?1:0;
+    if(device==RETRO_DEVICE_MOUSE){
+        if(id==RETRO_DEVICE_ID_MOUSE_LEFT)return penDown?1:0;
+        if(id==RETRO_DEVICE_ID_MOUSE_X||id==RETRO_DEVICE_ID_MOUSE_Y){
+            static int lastX=0,lastY=0;
+            int cur=id==RETRO_DEVICE_ID_MOUSE_X?penX:penY;
+            int& last=id==RETRO_DEVICE_ID_MOUSE_X?lastX:lastY;
+            int delta=penDown?(cur-last)/256:0;last=cur;return int16_t(delta);
+        }
+        return 0;
+    }
     if(!port&&!index&&device==RETRO_DEVICE_POINTER){
         if(id==RETRO_DEVICE_ID_POINTER_PRESSED||id==RETRO_DEVICE_ID_POINTER_COUNT)return penDown;
         return id==RETRO_DEVICE_ID_POINTER_X?penX:id==RETRO_DEVICE_ID_POINTER_Y?penY:0;
@@ -404,7 +419,7 @@ void flushSram(){
     if(ok)std::rename(tmp.c_str(),file.c_str());else std::remove(tmp.c_str());
 }
 void shutdownCore(){
-    penDown=false;
+    penDown=false;keyboardCb=nullptr;memset(keyHeld,0,sizeof keyHeld);
     // unload/deinit ANTES de destruir o contexto: o núcleo ainda usa GL/
     // Vulkan ao descarregar (flush de VMU/SRAM inclusive).
     if(running){flushSram();unload_game();running=false;}
@@ -567,11 +582,42 @@ API(jint,disc)(JNIEnv* e,jclass,jint id,jstring filename,jstring dir,jboolean eu
     europeanMvs=id==11&&europe;
     neoCd=false;neoAes=false;
     const char* library=id==12?"libmarkys_flycast.so":id==13?"libmarkys_citra.so":
-        id==14?"libmarkys_melonds.so":id==15?"libmarkys_arcade.so":(id==3||id==4)?"libmarkys_dolphin.so":id==7?"libmarkys_play.so":id==6?"libmarkys_psp.so":id==5?"libmarkys_psx.so":id==2?"libmarkys_n64.so":id==11?"libmarkys_neo.so":nullptr;
+        id==14?"libmarkys_melonds.so":id==15?"libmarkys_arcade.so":(id==3||id==4)?"libmarkys_dolphin.so":id==7?"libmarkys_play.so":id==6?"libmarkys_psp.so":id==5?"libmarkys_psx.so":id==2?"libmarkys_n64.so":id==11?"libmarkys_neo.so":id==10?"libmarkys_a26.so":nullptr;
     if(!library)return 0;
     auto base=e->GetStringUTFChars(dir,nullptr);if(!base)return 0;
     root=base;e->ReleaseStringUTFChars(dir,base);
     auto file=e->GetStringUTFChars(filename,nullptr);if(!file)return 0;
+    if(id==10){
+        // Atari único: detecta a máquina pelo arquivo (extensão +
+        // cabeçalho, mesma regra do Atari.java) e troca o motor.
+        std::string path=file;size_t dot=path.rfind('.');
+        std::string ext=dot==std::string::npos?"":path.substr(dot+1);
+        for(char& c:ext)c=std::tolower((unsigned char)c);
+        unsigned char head[8192]={};size_t got=0;
+        if(FILE* f=fopen(file,"rb")){got=fread(head,1,sizeof head,f);fclose(f);}
+        std::string magic((const char*)head,std::min<size_t>(got,16));
+        int machine=0;
+        if(magic.rfind("\x01" "ATARI7800",0)==0)machine=2;
+        else if(magic.rfind("LYNX",0)==0)machine=4;
+        else if(magic.rfind("CART",0)==0)machine=3;
+        else if(got>=2&&head[0]==0x96&&head[1]==0x02)machine=3;
+        else if(ext=="a52")machine=1;
+        else if(ext=="a78"||ext=="cdf")machine=2;
+        else if(ext=="lnx"||ext=="lyx")machine=4;
+        else if(ext=="jag"||ext=="j64"||ext=="abs"||ext=="cof"||ext=="prg"||ext=="cue"||ext=="cdi"||ext=="chd")machine=5;
+        else if(ext=="st"||ext=="msa"||ext=="dim"||ext=="stx"||ext=="ipf")machine=6;
+        else if(ext=="atr"||ext=="xfd"||ext=="dcm"||ext=="cas"||ext=="atx"||ext=="car"||ext=="xex"||ext=="com")machine=3;
+        else if(ext=="zip"){
+            std::string text((const char*)head,got);
+            for(char& c:text)c=std::tolower((unsigned char)c);
+            machine=text.find(".a78")!=std::string::npos?2:text.find(".lnx")!=std::string::npos?4:
+                text.find(".a52")!=std::string::npos?1:(text.find(".st")!=std::string::npos||text.find(".msa")!=std::string::npos)?6:
+                (text.find(".jag")!=std::string::npos||text.find(".j64")!=std::string::npos)?5:3;
+        }
+        atariMachine=machine;
+        library=machine==1||machine==3?"libmarkys_a800.so":machine==2?"libmarkys_a7800.so":
+            machine==4?"libmarkys_lynx.so":machine==5?"libmarkys_jaguar.so":machine==6?"libmarkys_ast.so":"libmarkys_a26.so";
+    }
     if(id==11){
         std::string path=file;size_t dot=path.rfind('.');
         std::string ext=dot==std::string::npos?"":path.substr(dot+1);
@@ -647,6 +693,10 @@ API(jboolean,load)(JNIEnv* e,jclass,jbyteArray data){
     bool ok=unserialize(p,e->GetArrayLength(data));e->ReleaseByteArrayElements(data,p,JNI_ABORT);return ok;
 }
 API(void,close)(JNIEnv*,jclass){shutdownCore();}
+API(void,key)(JNIEnv*,jclass,jint code,jboolean down){
+    if(code>=0&&code<512)keyHeld[code]=down;
+    if(keyboardCb)keyboardCb(down,(unsigned)code,0,0);
+}
 #endif
 
 #ifndef HOST
