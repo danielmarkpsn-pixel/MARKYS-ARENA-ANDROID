@@ -1,17 +1,131 @@
 # MARKYS Arena Lab 1.0.9
 
-Build experimental ARM64 labci109, instalação separada. As 16 plataformas usam exclusivamente componentes internos. Não há migração automática de pastas, partidas ou configurações de outra instalação. Mantenha a versão anterior durante os testes.
+Aplicativo Android ARM64 da MARKYS Arena: 8 clássicos próprios e 16 consoles
+com motores **internos** — nenhum emulador externo é aberto ou exigido.
+Build experimental labci109, instalação separada. Não há migração automática
+de pastas, partidas ou configurações de outra instalação; mantenha a versão
+anterior durante os testes. Sem jogos comerciais ou BIOS no pacote: os
+arquivos de jogo são sempre do próprio usuário.
 
-Em MAME, abra Motor. A opção padrão usa libMAME4droid.so e libmame4droid-jni.so originais de mame4droid.zip. A ponte JNI interna usa uma atividade privada do mesmo APK em processo :mame, com vídeo RGB565, áudio PCM, controles e pausa. Use ZIP completo 0.139u1 com nome curto original. Para salvar estados, escolha MAME 2010 antes de abrir a partida. Valide som, COIN, START, pausa, retorno e reabertura em Android ARM64. Licença em src/main/assets/notices/mame4droid.htm. Edição para testes não comerciais.
+## Identidade na tela, crédito na origem
 
-Wii e GameCube usam Dolphin com perfis MMJR2 opcionais. PS2 usa Play! HLE com catálogo de seriais do NetherSX2. PSP usa PPSSPP. Dreamcast usa Flycast (CDI e CHD), 3DS usa Citra (3DS e 3DSX compatíveis, OpenGL ES 3.2), DS usa melonDS. Os motores de SNES, Mega Drive e N64 permanecem bsnes-mercury, ClownMDEmu e ParaLLEl. Não foram incorporados os executáveis originais dos demais APKs. Sem jogos comerciais ou BIOS.
+A interface é 100% MARKYS Arena (Electric Blue, fonte Oxanium, fundo escuro)
+e cada console mostra um nome de motor da Arena — Arena Pixel 16, Arena
+Polígono 64, Arena Cubo 3D, Arena Disco HLE, Arena Arcade direto etc.
+(`Engines.java`). Os motores são componentes de código aberto de terceiros;
+renomear a tela não muda a autoria. O crédito completo, trilíngue, fica em
+Consoles > Créditos e licenças e em `src/main/assets/notices/creditos.txt`,
+com a licença de cada um dos 16 motores, das dependências MIT/BSD, dos dados
+de capas/identificação (CC BY-SA 4.0) e dos perfis/índices. A tabela
+motor → arquivo → upstream → licença → fonte/pendente está em
+`THIRD-PARTY.md`. Nomes internos inevitáveis (pacote JNI do arcade direto)
+estão documentados lá e nunca aparecem na interface.
 
-Após gerar os índices de capas, rode python3 tools/header_index.py PASTA_DOS_ZIPS para acrescentar códigos de cabeçalho do DraStic e pares CRC do N64oid. A correspondência exata do arquivo tem prioridade.
+## Neo Geo: Geolith (comercial permitido)
 
-Puzzle Block inclui 50 tabuleiros com cristais e bônus de sequência. Sweet tem 60 fases com gelo e meta de pontos. Space tem 30 setores e 10 encontros com guardiões. Na validação em aparelho, confira a leitura dos objetivos, dificuldade e tempo de cada campanha.
+O motor do Neo Geo é o **Geolith** 0.5.1 (libretro), licença BSD-3-Clause
+(partes MIT) — uso comercial permitido com os avisos, que estão em
+Consoles > Créditos e licenças. Não há FinalBurn Neo nem outro motor
+não-comercial no Neo Geo. Modos: cartucho `.neo` em MVS (`neogeo.zip`) ou
+AES (`aes.zip` — vale quando só ele está vinculado; com os dois, MVS manda)
+e Neo Geo CD em `.cue` (com as trilhas na pasta do jogo) ou `.chd`
+(`neocdz.zip`, ou `neocd.zip`). BIOS é sempre do usuário, vinculada em
+Consoles > Neo Geo > Selecionar BIOS; nenhuma BIOS ou jogo acompanha o
+pacote. ZIP de jogo (conjunto MAME) não abre no Geolith — converta pra
+`.neo` ou jogue pelo Arcade. Estados salvos são separados por modo
+(MVS/AES/CD) e os estados MVS antigos continuam abrindo.
 
-Capas usa primeiro identificadores internos, CRC de cartuchos e de integrantes de ZIP, e o catálogo Libretro. GameTDB é uma alternativa por ID para discos Nintendo. O nome é opcional e as imagens locais têm prioridade. O leitor limita a busca de seriais aos primeiros 4 MiB e a descompactação de ZIP a 32 MiB. Formatos comprimidos sem identificador visível, traduções, hacks e dumps alterados podem exigir associação manual. Para reconstruir os índices, execute tools/index_art.py com Python e msgpack, passando a pasta rdb de libretro/libretro-database e o arquivo metadata/mame2010.xml de libretro/mame2010-libretro. O teste native/nds-test.cpp usa um binário mínimo gerado em diretório temporário com o núcleo Linux.
-## Integrações da versão 1.0.7
+## Não comercial enquanto houver MAME antigo
+
+Os dois motores de arcade usam código MAME do conjunto 0.139, cuja licença
+antiga proíbe vender redistribuições e usar o código em produto ou atividade
+comercial. Enquanto qualquer um deles acompanhar o aplicativo, esta edição é
+distribuída **gratuitamente e sem uso comercial** (sem venda e sem anúncios
+pagos). Quem receber o APK pode pedir o código-fonte correspondente dos
+componentes GPL/AGPL e das adaptações da Arena ligadas a eles, sem custo além
+do meio de envio, pelo canal de distribuição da edição.
+
+## Arcade: dois motores, decisão do dan
+
+Em Arcade MAME, toque em **Motor da Arena** para escolher como jogar, sempre
+com ZIP completo do conjunto 0.139 e nome curto original:
+
+- **Direto** (padrão): partida direta, sem salvar/carregar estado. Roda em
+  processo privado `:mame` do mesmo APK, com vídeo, áudio PCM, controles e
+  pausa na identidade da Arena. Dados em `arena-arcade/` (a pasta antiga
+  `mame4droid/` é migrada sem apagar save: renomeia ou move o que falta).
+- **Com salvar e carregar**: mesmo conjunto 0.139, com Salvar/Carregar
+  durante a partida.
+
+O APK fica em torno de **95–99 MB**; os dois motores de arcade juntos ocupam
+cerca de **34,7 MB** desse total. Opções para o dan decidir (nenhum motor foi
+removido nesta rodada):
+
+1. **Manter os dois** (recomendado nesta edição gratuita): compatibilidade do
+   direto + salvar/carregar, ao custo do tamanho atual.
+2. **Só o direto**: APK ~17 MB menor, perde salvar/carregar no arcade.
+3. **Só o com salvar e carregar**: APK ~17 MB menor, perde o modo direto e a
+   compatibilidade que só ele tiver nos testes em aparelho.
+
+Valide em Android ARM64: som, COIN, START, pausa, retorno e reabertura nos
+dois modos antes de decidir.
+
+## Consoles e ajustes
+
+GameCube e Wii têm **Perfis de compatibilidade** opcionais (correções por
+código de jogo: filtros, cópias de imagem, sincronização e CPU; desligar
+restaura os arquivos originais na próxima abertura, sem garantia de ganho de
+velocidade). PlayStation 2 usa HLE e dispensa BIOS. Dreamcast aceita CDI e
+CHD; Nintendo 3DS aceita 3DS/3DSX compatíveis e requer OpenGL ES 3.2;
+Nintendo DS tem caneta na tela inferior. Em GameCube, Wii ou PSP, Gráficos
+oferece OpenGL ES ou Vulkan experimental por console, valendo na próxima
+abertura; em caso de falha, reabra com o padrão. A saída direta por GPU
+também está habilitada no PlayStation 2, com opção de cópia pela CPU. O menu
+de pausa interno abre à direita, na identidade da Arena.
+
+O seletor PT/EN/ES fica no cabeçalho e cobre navegação, ajustes, mensagens
+de coleção/capas, nomes de motor e clássicos nativos; seguem em português
+parte das mensagens técnicas internas e parte dos clássicos em WebView.
+
+Em Consoles, escolha a plataforma e use Carregar jogo para alternar entre
+grade, lista e carrossel (preferência por plataforma). O catálogo agrupa
+nomes de arquivo iguais na mesma plataforma, ignorando capitalização, sem
+comparar o conteúdo dos discos. Capas locais da pasta `capas` têm prioridade;
+a busca usa identificadores internos, CRC de cartuchos e de integrantes de
+ZIP e o catálogo de capas da comunidade, com alternativa por ID para discos
+Nintendo. O leitor limita a busca de seriais aos primeiros 4 MiB e a
+descompactação de ZIP a 32 MiB; formatos comprimidos sem identificador
+visível, traduções, hacks e dumps alterados podem exigir associação manual.
+
+Puzzle Block inclui 50 tabuleiros com cristais e bônus de sequência. Sweet
+tem 60 fases com gelo e meta de pontos. Space tem 30 setores e 10 encontros
+com guardiões. Na validação em aparelho, confira a leitura dos objetivos, a
+dificuldade e o tempo de cada campanha.
+
+## Manutenção dos índices
+
+Após gerar os índices de capas, rode `python3 tools/header_index.py
+PASTA_DOS_ZIPS` para acrescentar códigos de cabeçalho e pares CRC; a
+correspondência exata do arquivo tem prioridade. Para reconstruir os índices,
+execute `tools/index_art.py` com Python e msgpack, passando a pasta `rdb` de
+libretro/libretro-database e o arquivo `metadata/mame2010.xml` de
+libretro/mame2010-libretro. O teste `native/nds-test.cpp` usa um binário
+mínimo gerado em diretório temporário com o núcleo Linux. Testes Vulkan
+headless: `bash native/test-vulkan.sh CAMINHO_PPSSPP` e
+`bash native/test-dolphin-vulkan.sh CAMINHO_DOLPHIN` (NDK r27c em
+`ANDROID_NDK_HOME`, núcleos x86_64); os programas sintéticos testam
+inicialização e apresentação, sem medir desempenho de jogos nem validar
+drivers Android.
+
+## Compilação
+
+Requer Java 17 ou 21, compilador ECJ, Android SDK 35 com build-tools 35.0.0, zip, gzip e Bash. Configure ANDROID_HOME e ECJ com os caminhos locais. Aponte TEST_KEY para uma chave de teste local compatível ou use a chave de teste criada pelo script. Não use essa chave para produção. Execute bash test.sh e bash build.sh. A assinatura gerada localmente é diferente da assinatura de laboratório original. As bibliotecas ARM64 de PSP e Dolphin estão compactadas sem perdas em native/prebuilt e são restauradas durante a compilação. O script nativo para recompilar a ponte usa ANDROID_NDK_HOME e bash native/multi-build.sh bridge.
+
+Os testes de lógica e de EGL não garantem desempenho nem inicialização em um dispositivo. Som, ícones e comandos de toque requerem testes em Android.
+
+## Integrações da versão 1.0.7 (histórico superado)
+
+> Superado na 1.0.9: as plataformas abaixo hoje usam motores internos, com nomes da Arena na tela e créditos em Consoles > Créditos e licenças. O texto seguinte fica só como registro da época.
 
 O pacote de teste do Actions usa com.markys.arena.labci107 e chave temporária. Instala em paralelo à edição anterior. As quatro plataformas novas usam aplicativos instalados separadamente. Citra, DraStic e MAME4droid recebem uma URI com permissão de leitura. Reicast, GENPlusDroid e N64oid abrem para seleção manual. O encaminhamento depende da versão instalada. Os arquivos de BIOS e as configurações de cada aplicativo permanecem nele.
 
@@ -20,36 +134,9 @@ No GameCube e Wii internos, Perfis MMJR2 permite ativar 123 ajustes de 101 arqui
 As referências por serial de PS2 vêm do GameIndex do PCSX2 fornecido no NetherSX2 v2.2n-4248 (SonyIndex, SerialStation, PSX DataCenter, Redump, equipe PCSX2). As de GameCube e Wii vêm dos cabeçalhos GameSettings do Dolphin MMJR2. Incluem apenas código, região e título. O índice de nomes das capas usa Libretro Thumbnails. Nenhum binário dos nove aplicativos enviados foi incorporado.
 ## Campanhas e coleção
 
-Puzzle Block tem 20 fases. Arraste da bandeja com a prévia acima do dedo ou toque na peça e no centro do destino. Sweet Blast tem 24 fases. Quatro doces ativam o dobro de pontos e cinco recarregam o bônus de quatro jogadas. Space Attack tem 12 setores. Seis abates carregam o pulso. A próxima fase fica salva após uma vitória.
-
-O APK de teste 1.0.6 usa o pacote com.markys.arena.lab106 para coexistir com 1.0.5. Para reproduzir esse pacote execute LAB_PACKAGE=com.markys.arena.lab106 bash build.sh com o SDK configurado. As preferências e os saves privados ficam separados.
-
-## Vulkan experimental
-
-Em GameCube, Wii ou PSP, entre em Gráficos. A escolha é individual e vale na próxima abertura. Em caso de falha de inicialização, reabra com o padrão. PSP usa software por padrão e Dolphin usa OpenGL ES. PS2 continua em OpenGL ES 3.2. Os núcleos internos são libretro, sem reaproveitar APKs externos.
-
-Testes Linux com Vulkan headless, NDK r27c em ANDROID_NDK_HOME e núcleos x86_64. Execute bash native/test-vulkan.sh CAMINHO_PPSSPP e bash native/test-dolphin-vulkan.sh CAMINHO_DOLPHIN. Os programas sintéticos testam inicialização e apresentação, sem medir desempenho de jogos ou validar drivers Android.
-
-Aplicativo Android ARM64 de testes. O seletor PT, EN ou ES aparece no cabeçalho. A tradução cobre a navegação, os ajustes, as mensagens de coleção e capas e os clássicos nativos. Seguem em português parte das mensagens técnicas do emulador interno, alguns diálogos e parte dos clássicos em WebView.
-
-Em Consoles, escolha a plataforma e use Carregar jogo para alternar entre grade, lista e carrossel. A preferência vale por plataforma. O catálogo agrupa nomes de arquivo iguais dentro da mesma plataforma, ignorando capitalização. Não compara o conteúdo dos discos. As imagens locais da pasta capas têm preferência sobre as baixadas.
-
-A saída direta por GPU também está habilitada no Play! para PS2, com opção de cópia pela CPU. O modo interno usa OpenGL ES e HLE sem arquivo de BIOS para PS2, Dolphin libretro para GameCube e Wii e PPSSPP libretro em software ou Vulkan para PSP. O menu de pausa interno abre à direita.
-
-
-## Créditos e licenças
-
-Os núcleos internos são componentes de código aberto da comunidade libretro: bsnes-mercury (SNES), Nestopia (NES), ParaLLEl N64, Dolphin (GameCube e Wii), PCSX ReARMed (PlayStation), PPSSPP (PSP), Play! (PS2), ClownMDEmu (Mega Drive), Gearsystem (Master System), Stella 2014 (Atari 2600) e Geolith (Neo Geo). Em Consoles, Créditos e licenças abre a licença de cada núcleo; os textos ficam em src/main/assets/notices, nomeados por componente no topo de cada arquivo, sem alteração do texto da licença. O crédito completo trilíngue, incluindo as capas do catálogo libretro-thumbnails (Named_Boxarts, buscadas por título em thumbnails.libretro.com e no GitHub, dos respectivos titulares), a fonte Oxanium (SIL Open Font License 1.1, em src/main/assets/Oxanium-OFL.txt) e as artes da interface MARKYS Arena, está em src/main/assets/notices/creditos.txt.
-
-## Compilação
-
-Requer Java 17 ou 21, compilador ECJ, Android SDK 35 com build-tools 35.0.0, zip, gzip e Bash. Configure ANDROID_HOME e ECJ com os caminhos locais. Aponte TEST_KEY para uma chave de teste local compatível ou use a chave de teste criada pelo script. Não use essa chave para produção. Execute bash test.sh e bash build.sh. A assinatura gerada localmente é diferente da assinatura de laboratório original. As bibliotecas ARM64 de PSP e Dolphin estão compactadas sem perdas em native/prebuilt e são restauradas durante a compilação. O script nativo para recompilar a ponte usa ANDROID_NDK_HOME e bash native/multi-build.sh bridge.
-
-Os testes de lógica e de EGL não garantem desempenho nem inicialização em um dispositivo. Som, ícones e comandos de toque requerem testes em Android.
-
 ## Histórico das versões anteriores
 
-Tudo daqui para baixo descreve versões antigas, na ordem em que foram escritas. Onde um texto antigo contradiz o topo deste arquivo (1.0.6) — por exemplo "não há Vulkan", "seletor de aplicativos removido" ou motores apenas externos — vale o topo: a 1.0.6 tem Vulkan experimental interno e seletor de motor interno ou aplicativo instalado.
+Tudo daqui para baixo descreve versões antigas, na ordem em que foram escritas. Onde um texto antigo contradiz o topo deste arquivo (1.0.9) — por exemplo "não há Vulkan", "seletor de aplicativos removido", motores apenas externos ou nomes de motor de terceiros na tela — vale o topo: a 1.0.9 tem somente motores internos, com nomes de motor da Arena e créditos completos em Consoles > Créditos e licenças. A seção da versão 1.0.7, que descrevia aplicativos externos instalados separadamente, é histórico superado e não descreve esta edição.
 
 # MARKYS Arena Lab 1.0.3 (histórico)
 
