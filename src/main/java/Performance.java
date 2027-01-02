@@ -74,11 +74,11 @@ final class Performance {
   if(Identity.hasBios(i))link("Selecionar BIOS",m.biosDetail(i),()->{dialog.dismiss();m.biosMenu(i);});
   link("Dados da Arena",m.folderName(Folders.ROOT)+"   •   save, snaps e capas",()->{dialog.dismiss();m.directory(60);});
   module("Capas dos jogos","Busca online e imagens armazenadas");
-  label("Libretro Thumbnails",18,ink);
-  label("A Arena busca as imagens por título no Libretro e no GitHub. Seus arquivos de jogo ficam no celular. Capas locais têm prioridade. As buscas usam internet e podem consumir dados móveis.",14,Main.SOFT);
+  label("Catálogo de capas",18,ink);
+  label("A Arena busca as imagens por título no catálogo de capas da comunidade e no GitHub. Seus arquivos de jogo ficam no celular. Capas locais têm prioridade. As buscas usam internet e podem consumir dados móveis. Fontes e licenças em Consoles, Créditos e licenças.",14,Main.SOFT);
   if(Covers.metered(m))label("Agora você está em dados móveis: a busca automática fica pausada. A busca manual usa internet.",13,ink);
   {
-   label("A Arena lê o código interno ou calcula o CRC32 no aparelho. Só a referência da capa vai ao Libretro ou GameTDB.",14,Main.SOFT);
+   label("A Arena lê o código interno ou calcula o CRC32 no aparelho. Só a referência da capa vai ao catálogo de capas.",14,Main.SOFT);
    Switch fallback=toggle("Usar nome se o arquivo não for reconhecido",prefs.getBoolean("nameFallback."+i,true));
    fallback.setOnCheckedChangeListener((v,on)->prefs.edit().putBoolean("nameFallback."+i,on).apply());
   }
@@ -139,7 +139,7 @@ final class Performance {
   rows=general;
   title("CPU   /   EMULAÇÃO");
   RadioGroup cpu=gc(i)?options(new String[]{"JIT ARM64  •  desempenho","Interpretador com cache  •  diagnóstico lento"},(flags(prefs,i)&256)==0?0:1):null;
-  if(i==7){title("PLAY!   •   OPENGL ES 3.2");label("Este motor integrado usa HLE e dispensa BIOS.",14,Main.SOFT);}else if(cpu==null)label("Processador definido pelo núcleo integrado.",14,Main.SOFT);
+  if(i==7){title("MOTOR DA ARENA   •   OPENGL ES 3.2");label("Este motor integrado usa HLE e dispensa BIOS.",14,Main.SOFT);}else if(cpu==null)label("Processador definido pelo núcleo integrado.",14,Main.SOFT);
   rows=graphics;
   RadioGroup output=null,compilation=null;Switch[] tuning=new Switch[6];
   module("Áudio","Volume, motor de saída e latência");
@@ -157,13 +157,14 @@ final class Performance {
   }
   Switch fork=null;
   if(gc(i)){
-   module("Perfis MMJR2","Correções específicas de vídeo e CPU");
-   fork=toggle("Aplicar perfis MMJR2",prefs.getBoolean("mmjr."+i,false));
-   label("101 perfis por código de jogo. Inclui ajustes de filtros, cópias de imagem e sincronização. Desative para restaurar os arquivos originais na próxima abertura.",14,Main.SOFT);
+   // Chave de preferência "mmjr." mantida de propósito: renomear apagaria a escolha já salva do jogador. É nome interno, nunca exibido.
+   module("Perfis de compatibilidade","Correções específicas de vídeo e CPU");
+   fork=toggle("Aplicar perfis de compatibilidade",prefs.getBoolean("mmjr."+i,false));
+   label("Correções por código de jogo, reunidas pela Arena a partir de perfis da comunidade (créditos em Consoles, Créditos e licenças). Inclui ajustes de filtros, cópias de imagem e sincronização. Desative para restaurar os arquivos originais na próxima abertura.",14,Main.SOFT);
    rows=graphics;
    int mask=flags(prefs,i);
    title("SHADERS   /   COMPILAÇÃO");
-   compilation=options(new String[]{"Síncrona","Assíncrona  •  pular efeitos em preparo","UberShaders  •  síncrona","UberShaders  •  assíncrona"},(mask&2048)!=0?3:(mask&1024)!=0?2:(mask&2)!=0?1:0);
+   compilation=options(new String[]{"Síncrona","Assíncrona  •  pular efeitos em preparo","Completos  •  síncrona","Completos  •  assíncrona"},(mask&2048)!=0?3:(mask&1024)!=0?2:(mask&2)!=0?1:0);
    module("Avançado","Quadros, profundidade e acesso à imagem");
    LinearLayout advanced=rows;
    String[] labels={"CPU em dois núcleos","Shaders assíncronos","Ignorar quadros duplicados","DSP de alta precisão (LLE)","Profundidade rápida","Acesso da CPU à imagem (EFB)"};

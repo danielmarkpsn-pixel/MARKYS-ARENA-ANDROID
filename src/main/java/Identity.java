@@ -14,7 +14,7 @@ final class Identity {
  static boolean hasBios(int id){return id==5||id==11;}
  static String biosKey(int id){return "dir.bios."+id;}
  static boolean accepts(int id,String file){
-  return id==5?(file.equalsIgnoreCase("SCPH1001.BIN")||file.equalsIgnoreCase("SCPH1001.ZIP")):id==11&&file.equalsIgnoreCase("neogeo.zip");
+  return id==5?(file.equalsIgnoreCase("SCPH1001.BIN")||file.equalsIgnoreCase("SCPH1001.ZIP")):id==11&&(file.equalsIgnoreCase("neogeo.zip")||file.equalsIgnoreCase("aes.zip")||file.equalsIgnoreCase("neocd.zip")||file.equalsIgnoreCase("neocdz.zip"));
  }
  static boolean gpu(int i){return i==3||i==4||i==7;}
 }

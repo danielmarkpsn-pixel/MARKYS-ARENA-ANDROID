@@ -39,7 +39,7 @@ public class Nes extends Activity {
     int reach,deckSize,dead;
     LinearLayout bar;
     boolean nc,full;
-    volatile int aux,thumb,external;
+    volatile int aux,thumb,external,triggerMask;
     View effect;
     static int pair(float x,float y){
         return (Math.round(Math.max(-1,Math.min(1,x))*32767)&65535)|(Math.round(Math.max(-1,Math.min(1,y))*32767)<<16);
@@ -59,7 +59,7 @@ public class Nes extends Activity {
             return true;
         });return v;
     }
-    void releasePads(){aux=thumb=external=0;pad.release();actions.release();}
+    void releasePads(){aux=thumb=external=triggerMask=0;pad.release();actions.release();}
     class Deck extends ViewGroup {
         Deck(){super(Nes.this);setMotionEventSplittingEnabled(true);setBackgroundColor(Main.BG);}
         DeckPlan plan;
@@ -305,7 +305,7 @@ public class Nes extends Activity {
     void layoutStage(){stage.requestLayout();}
     public void onConfigurationChanged(Configuration cfg){super.onConfigurationChanged(cfg);releasePads();layoutStage();}
     protected void onResume(){super.onResume();background=false;}
-    protected void onPause(){penX=penY=-32768;background=true;axesMask=physical=0;releasePads();super.onPause();}
+    protected void onPause(){penX=penY=-32768;background=true;axesMask=physical=triggerMask=0;releasePads();super.onPause();}
     protected void onDestroy(){done=true;super.onDestroy();}
     void note(String s){String m=Lang.t(s);runOnUiThread(()->{if(!done)Toast.makeText(this,m,Toast.LENGTH_SHORT).show();});}
     int gameProfile;
@@ -313,6 +313,212 @@ public class Nes extends Activity {
     volatile Rect touchArea=new Rect();
     volatile int penX=-32768,penY=-32768;
     File staged;
+    // .3ds criptografado: recusa humana lendo só os cabeçalhos, antes de
+    // copiar GBs para o cache.
+    void checkCitra()throws Exception{
+        try(InputStream in=getContentResolver().openInputStream(getIntent().getData())){
+            if(in==null)throw new IOException();
+            byte[] head=readFully(in,512);
+            String magic=head.length>=260?new String(head,256,4,java.nio.charset.StandardCharsets.US_ASCII):"";
+            byte[] ncch=null;
+            if(magic.equals("NCCH"))ncch=head;
+            else if(magic.equals("NCSD")){
+                long offset=Disc.ncchOffset(head);
+                if(offset>512)skipFully(in,offset-512);
+                if(offset>=512)ncch=readFully(in,512);
+            }
+            if(ncch!=null&&Disc.citraEncrypted(ncch))
+                throw new IOException("Este .3ds está criptografado e o Citra não abre. Use a versão descriptografada (decrypted) do seu dump ou um .3dsx.");
+        }
+    }
+    static byte[] readFully(InputStream in,int count)throws IOException{
+        byte[] out=new byte[count];int done=0;
+        while(done<count){
+            int n=in.read(out,done,count-done);
+            if(n<0)break;done+=n;
+        }
+        return done==count?out:java.util.Arrays.copyOf(out,done);
+    }
+    static void skipFully(InputStream in,long count)throws IOException{
+        while(count>0){
+            long skipped=in.skip(count);
+            if(skipped<=0){
+                if(in.read()<0)break;skipped=1;
+            }
+            count-=skipped;
+        }
+    }
+    // Irmãos da pasta do usuário: pai/clone, BIOS de sistema, samples e CHD
+    // do MAME (os dois motores leem a pasta do staged) e trilhas do
+    // Dreamcast citadas no .gdi/.cue. Só cópia para o cache, com teto.
+    static final class Sibling{
+        android.net.Uri uri;String name;boolean dir;long size=-1;
+    }
+    java.util.List<Sibling> listSiblings(android.net.Uri parent)throws IOException{
+        java.util.List<Sibling> out=new java.util.ArrayList<>();
+        Folders.list(getContentResolver(),parent,(uri,name,dir)->{
+            Sibling s=new Sibling();s.uri=uri;s.name=name;s.dir=dir;
+            try(android.database.Cursor c=getContentResolver().query(uri,
+                new String[]{android.provider.OpenableColumns.SIZE},null,null,null)){
+                if(c!=null&&c.moveToFirst()&&!c.isNull(0))s.size=c.getLong(0);
+            }catch(Exception ignored){}
+            out.add(s);
+        });
+        return out;
+    }
+    java.util.List<Sibling> findSiblings(String game){
+        android.net.Uri data=getIntent().getData();
+        try{
+            if(data!=null&&android.provider.DocumentsContract.isTreeUri(data)){
+                String docId=android.provider.DocumentsContract.getDocumentId(data);
+                int slash=docId.lastIndexOf('/');
+                if(slash>0){
+                    android.net.Uri parent=android.provider.DocumentsContract.buildDocumentUriUsingTree(
+                        data,docId.substring(0,slash));
+                    java.util.List<Sibling> found=listSiblings(parent);
+                    for(Sibling s:found)if(s.name.equalsIgnoreCase(game))return found;
+                }
+            }
+        }catch(Exception ignored){}
+        String linked=prefs.getString(Folders.game(id),null);
+        if(linked==null)return java.util.Collections.emptyList();
+        try{
+            java.util.ArrayDeque<android.net.Uri> todo=new java.util.ArrayDeque<>();
+            java.util.HashSet<android.net.Uri> seen=new java.util.HashSet<>();
+            todo.add(Folders.root(android.net.Uri.parse(linked)));
+            while(!todo.isEmpty()&&seen.size()<512){
+                android.net.Uri dir=todo.removeFirst();
+                if(!seen.add(dir))continue;
+                java.util.List<Sibling> children;
+                try{children=listSiblings(dir);}catch(Exception e){continue;}
+                for(Sibling s:children){
+                    if(s.dir)todo.add(s.uri);
+                    else if(s.name.equalsIgnoreCase(game))return children;
+                }
+            }
+        }catch(Exception ignored){}
+        return java.util.Collections.emptyList();
+    }
+    long copySibling(Sibling s,File dest,long cap){
+        try{
+            if(s.size>cap)return 0;
+            if(dest.isFile()&&s.size>=0&&dest.length()==s.size)return 0;
+            File parent=dest.getParentFile();
+            if(parent!=null&&!parent.isDirectory()&&!parent.mkdirs())return 0;
+            File tmp=new File(parent,dest.getName()+".part");
+            long total=0;
+            try(InputStream in=getContentResolver().openInputStream(s.uri);
+                OutputStream out=new BufferedOutputStream(new FileOutputStream(tmp))){
+                if(in==null)return 0;
+                byte[] buffer=new byte[128*1024];int n;
+                while((n=in.read(buffer))!=-1){
+                    total+=n;
+                    if(total>cap||done){tmp.delete();return 0;}
+                    out.write(buffer,0,n);
+                }
+            }
+            if(dest.exists()&&!dest.delete()){tmp.delete();return 0;}
+            return tmp.renameTo(dest)?total:0;
+        }catch(Exception e){return 0;}
+    }
+    void stageSiblings(File dir,File folder,String game,String ext){
+        try{
+            java.util.List<Sibling> siblings=findSiblings(game);
+            if(siblings.isEmpty()){
+                if(Disc.sheet(id,ext))note("Trilhas do disco não encontradas na pasta do jogo.");
+                return;
+            }
+            long cap=id==15?2048L*Disc.MB:1536L*Disc.MB,used=0;
+            if(Disc.sheet(id,ext)){
+                String text=new String(java.nio.file.Files.readAllBytes(staged.toPath()),
+                    java.nio.charset.StandardCharsets.ISO_8859_1);
+                for(String ref:Disc.references(ext,text)){
+                    Sibling hit=null;
+                    for(Sibling s:siblings)if(!s.dir&&s.name.equalsIgnoreCase(ref))hit=s;
+                    if(hit==null){note("Trilha não encontrada: "+ref);continue;}
+                    progress("Preparando trilha  •  "+ref);
+                    used+=copySibling(hit,new File(dir,ref),cap-used);
+                }
+                return;
+            }
+            siblings.sort((a,b)->{
+                int ra=Disc.siblingRank(id,game,a.name,a.dir),rb=Disc.siblingRank(id,game,b.name,b.dir);
+                return ra!=rb?ra-rb:a.name.compareToIgnoreCase(b.name);
+            });
+            String stem=Disc.stem(game).toLowerCase(java.util.Locale.ROOT);
+            for(Sibling s:siblings){
+                int rank=Disc.siblingRank(id,game,s.name,s.dir);
+                if(rank<0||used>=cap)continue;
+                String low=s.name.toLowerCase(java.util.Locale.ROOT);
+                if(s.dir){
+                    // <jogo>/*.chd e samples/<jogo>.zip
+                    for(Sibling child:listSiblings(s.uri)){
+                        if(child.dir)continue;
+                        String childLow=child.name.toLowerCase(java.util.Locale.ROOT);
+                        if(low.equals(stem)&&childLow.endsWith(".chd")){
+                            progress("Preparando  •  "+child.name);
+                            used+=copySibling(child,new File(new File(dir,stem),childLow),cap-used);
+                        }else if(low.equals("samples")&&childLow.equals(stem+".zip")){
+                            stageSamples(child,folder,dir,stem,cap-used);
+                        }
+                    }
+                    continue;
+                }
+                progress("Preparando  •  "+low);
+                long copied=copySibling(s,new File(dir,low),cap-used);
+                used+=copied;
+                // BIOS de sistema também na pasta do sistema (MAME 2010).
+                if(rank==0)copySibling(s,new File(folder,low),cap);
+                if(low.equals(stem+".zip"))stageSamples(s,folder,dir,stem,cap);
+            }
+        }catch(Exception ignored){}
+    }
+    void stageSamples(Sibling s,File folder,File dir,String stem,long cap){
+        copySibling(s,new File(new File(dir,"samples"),stem+".zip"),cap);
+        copySibling(s,new File(new File(folder,"samples"),stem+".zip"),cap);
+        copySibling(s,new File(new File(folder,"mame4droid/samples"),stem+".zip"),cap);
+    }
+    // VMU/SRAM: o núcleo pode gravar na pasta de saves (persistente) ou ao
+    // lado do disco no cache (volátil). Sincroniza os dois lados: antes de
+    // abrir leva o persistente ao cache; ao fechar traz de volta.
+    void syncFiles(File folder,File dir,boolean toCache,java.util.function.Predicate<String> wanted){
+        try{
+            File from=toCache?folder:dir,to=toCache?dir:folder;
+            File[] files=from.listFiles();
+            if(files==null)return;
+            for(File f:files){
+                if(!f.isFile()||!wanted.test(f.getName().toLowerCase(java.util.Locale.ROOT)))continue;
+                File dest=new File(to,f.getName());
+                if(dest.isFile()&&dest.lastModified()>=f.lastModified()&&dest.length()==f.length())continue;
+                try(InputStream in=new FileInputStream(f);
+                    OutputStream out=new BufferedOutputStream(new FileOutputStream(dest))){
+                    byte[] buffer=new byte[65536];int n;
+                    while((n=in.read(buffer))!=-1)out.write(buffer,0,n);
+                }
+                dest.setLastModified(f.lastModified());
+            }
+        }catch(Exception ignored){}
+    }
+    // VMU compartilhado de antes do preset por jogo vira o VMU deste jogo.
+    void migrateVmu(File folder,String tag){
+        try{
+            File shared=new File(folder,"vmu_save_A1.bin");
+            File own=new File(folder,tag+"_vmu_save_A1.bin");
+            if(shared.isFile()&&!own.exists()){
+                try(InputStream in=new FileInputStream(shared);
+                    OutputStream out=new BufferedOutputStream(new FileOutputStream(own))){
+                    byte[] buffer=new byte[65536];int n;
+                    while((n=in.read(buffer))!=-1)out.write(buffer,0,n);
+                }
+            }
+        }catch(Exception ignored){}
+    }
+    void syncVmu(File folder,File dir,boolean toCache){
+        syncFiles(folder,dir,toCache,name->name.contains("vmu")&&name.endsWith(".bin"));
+    }
+    void syncSram(File folder,File dir,String tag,boolean toCache){
+        syncFiles(folder,dir,toCache,name->name.equals(tag+".srm")||name.equals(tag+".sav"));
+    }
     int mount()throws Exception{
         String name=getIntent().getStringExtra("name");
         if(name==null||!Disc.supported(id,name))throw new IOException();
@@ -334,9 +540,10 @@ public class Nes extends Activity {
                 }
             }
         }
+        if(id==13&&ext.equals("3ds"))checkCitra();
         staged=File.createTempFile("arena-", "."+ext,getCacheDir());
         MessageDigest hash=MessageDigest.getInstance("SHA-256");
-        byte[] header=new byte[id==7?34816:id>=12?512:32],buffer=new byte[128*1024];
+        byte[] header=new byte[id==7?34816:id>=12?8192:32],buffer=new byte[128*1024];
         long length=0;
         try(InputStream in=getContentResolver().openInputStream(getIntent().getData());
             OutputStream out=new BufferedOutputStream(new FileOutputStream(staged))){
@@ -351,15 +558,22 @@ public class Nes extends Activity {
         }
         Disc.validate(id,ext,header,length);
         StringBuilder tag=new StringBuilder("disc-"+id+"-");
-        boolean europe=id==11&&Bios.europe(new File(folder,"neogeo.zip"));if(europe)tag.append("eu-");
+        boolean europe=id==11&&new File(folder,"neogeo.zip").exists()&&Bios.europe(new File(folder,"neogeo.zip"));if(europe)tag.append("eu-");
+        // Estado por modo: save MVS antigo mantém a tag; AES/CD ganham a sua,
+        // sem apagar nem tentar abrir estado de outro modo.
+        if(id==11&&(ext.equals("cue")||ext.equals("chd")))tag.append("cd-");
+        else if(id==11&&!new File(folder,"neogeo.zip").exists())tag.append("aes-");
         for(byte b:hash.digest())tag.append(String.format("%02x",b&255));
-        if(id>=12){
+        if(id>=12||(id==11&&ext.equals("cue"))){
             File dir=new File(getCacheDir(),"disc-"+id);
             if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException();
             File stable=new File(dir,id==15?name.toLowerCase(java.util.Locale.ROOT):tag+"."+ext);
             if(!staged.renameTo(stable))throw new IOException();
             staged=stable;
             if(id==12)new File(folder,"dc").mkdirs();
+            if(id==12||id==15||id==11)stageSiblings(dir,folder,name,ext);
+            if(id==12){migrateVmu(folder,tag.toString());syncVmu(folder,dir,true);}
+            if(id==14)syncSram(folder,dir,tag.toString(),true);
         }
         state=new AtomicFile(new File(getFilesDir(),tag+".state"));
         if(done)return 0;
@@ -446,7 +660,7 @@ public class Nes extends Activity {
             ready=true;runOnUiThread(()->{loading.setText(Lang.t("Iniciando…"));loading.setVisibility(meter&&!full?View.VISIBLE:View.GONE);});
             int rate=multi?timing>>>14:48000;
             long period=100000000000L/(multi?timing&16383:timing);
-            int[] rgb=new int[1024*768],size=new int[3];short[] pcm=new short[16384];
+            int[] rgb=new int[1024*768],size=new int[3];short[] pcm=new short[65536];
             Bitmap image=Bitmap.createBitmap(1024,768,Bitmap.Config.ARGB_8888);
             SurfaceHolder holder=screen.getHolder();int appliedVolume=-1;
             Paint brush=new Paint(smooth?Paint.FILTER_BITMAP_FLAG:0);
@@ -502,8 +716,15 @@ public class Nes extends Activity {
                         direct=false;note("Usando modo de compatibilidade.");
                     }else bound=current;
                 }
-                int info=multi?Multi.frame(aux|touches|buttons|physical|axesMask,rgb,pcm,size,false,thumb!=0?thumb:external,penX,penY):frame(aux|touches|buttons|physical|axesMask,rgb,pcm);
+                int mask=aux|touches|buttons|physical|axesMask|triggerMask;
+                if(id==12)mask=(mask&~0xc00)|((mask&1024)!=0?4096:0)|((mask&2048)!=0?8192:0);
+                int info=multi?Multi.frame(mask,rgb,pcm,size,false,thumb!=0?thumb:external,penX,penY):frame(mask,rgb,pcm);
                 int w=multi?size[0]:info>>>20,h=multi?size[1]:(info>>12)&255,n=multi?info:info&4095;
+                if(multi&&w>0&&h>0&&w*h>rgb.length){
+                    rgb=new int[w*h];
+                    Bitmap grown=Bitmap.createBitmap(Math.max(w,image.getWidth()),Math.max(h,image.getHeight()),Bitmap.Config.ARGB_8888);
+                    image.recycle();image=grown;
+                }
                 if(vulkan&&!registered&&size[2]==0&&++emptyFrames>900){fallback();return;}
                 if(!vulkan&&(Identity.gpu(id)||id>=12)&&(w==0||h==0)&&++emptyFrames>900){note("Sem imagem. Tente outro formato de disco.");runOnUiThread(this::finish);return;}
                 if(n>0&&useAA&&!paused){
@@ -560,11 +781,19 @@ public class Nes extends Activity {
                 next+=period;LockSupport.parkNanos(next-System.nanoTime());
             }
         }catch(Exception|UnsatisfiedLinkError e){
-            note(e instanceof UnsatisfiedLinkError?"Motor indisponível. Verifique o suporte ARM64.":"Confira o formato do jogo e o espaço livre no aparelho.");
+            note(e instanceof UnsatisfiedLinkError?"Motor indisponível. Verifique o suporte ARM64."
+                :e instanceof IOException&&e.getMessage()!=null&&e.getMessage().length()>10?e.getMessage()
+                :"Confira o formato do jogo e o espaço livre no aparelho.");
             runOnUiThread(this::finish);
         }finally{
             if(vulkan)prefs.edit().remove("vk.pending."+id).apply();
             if(live)Multi.endAudio();if(ready){if(multi)Multi.close();else close();}
+            if(ready&&staged!=null&&staged.getParentFile()!=null){
+                File folder=new File(getFilesDir(),"platform-"+id);
+                if(id==12)syncVmu(folder,staged.getParentFile(),false);
+                if(id==14&&state!=null)syncSram(folder,staged.getParentFile(),
+                    state.getBaseFile().getName().replace(".state",""),false);
+            }
             if(staged!=null)staged.delete();if(sound!=null)sound.release();
         }
     }
@@ -576,6 +805,10 @@ public class Nes extends Activity {
                 event.getAxisValue(MotionEvent.AXIS_Z),event.getAxisValue(MotionEvent.AXIS_RZ),
                 event.getAxisValue(MotionEvent.AXIS_HAT_X),event.getAxisValue(MotionEvent.AXIS_HAT_Y),
                 dead,Identity.gpu(id)||id==12||id==13||id==2||id==6);
+            int lt=Math.round(Math.max(0,Math.min(1,event.getAxisValue(MotionEvent.AXIS_LTRIGGER)))*15);
+            int rt=Math.round(Math.max(0,Math.min(1,event.getAxisValue(MotionEvent.AXIS_RTRIGGER)))*15);
+            triggerMask=(lt<<24)|(rt<<28);
+            if(lt>0)axesMask|=4096;if(rt>0)axesMask|=8192;
             pad.invalidate();actions.invalidate();return true;
         }
         return super.onGenericMotionEvent(event);

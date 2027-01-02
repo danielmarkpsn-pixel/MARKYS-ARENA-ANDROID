@@ -11,6 +11,9 @@ final class Lang {
  // que nunca casam com uma chave inteira do languages.txt. Ordem: mais longo primeiro.
  // {pt, en, es}
  static final String[][] fragments={
+  {"Motor da Arena   /   ","Arena engine   /   ","Motor de Arena   /   "},
+  {"Arcade MAME   /   Motor da Arena","Arcade MAME   /   Arena engine","Arcade MAME   /   Motor de Arena"},
+  {"Perfis de compatibilidade","Compatibility profiles","Perfiles de compatibilidad"},
   {"Pastas prontas • save, snaps e capas. Capas encontradas: ","Folders ready • saves, screenshots and covers. Covers found: ","Carpetas listas • partidas, capturas y portadas. Portadas encontradas: "},
   {"  •  Combine 4 para dobrar pontos por 3 jogadas.","  •  Match 4 to double points for 3 moves.","  •  Combina 4 para duplicar puntos por 3 movimientos."},
   {"Esta pasta já pertence a ","This folder already belongs to ","Esta carpeta ya pertenece a "},

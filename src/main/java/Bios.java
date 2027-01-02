@@ -66,6 +66,26 @@ final class Bios {
   }
   writer.save(data);
  }
+ // aes.zip/neocd.zip/neocdz.zip: zip legível com ROM dentro; o núcleo
+ // confere o conteúdo na abertura. Sem BIOS no repo: arquivo do usuário.
+ static void installNamed(String name,byte[] data,Writer writer)throws IOException{
+  if(name==null||data==null)throw new IOException();
+  String low=name.toLowerCase(java.util.Locale.ROOT);
+  if(low.equals("neogeo.zip")){install(data,writer);return;}
+  if(!low.equals("aes.zip")&&!low.equals("neocd.zip")&&!low.equals("neocdz.zip"))throw new IOException(name);
+  int entries=0;long total=0;boolean rom=false;byte[] buf=new byte[8192];
+  try(ZipInputStream zip=new ZipInputStream(new ByteArrayInputStream(data))){
+   ZipEntry e;
+   while((e=zip.getNextEntry())!=null){
+    if(++entries>512)throw new IOException();
+    String en=e.getName().toLowerCase(java.util.Locale.ROOT);
+    if(en.endsWith(".bin")||en.endsWith(".rom")||en.endsWith(".sp1"))rom=true;
+    int n;while((n=zip.read(buf))!=-1){total+=n;if(total>32*1024*1024)throw new IOException();}
+   }
+  }
+  if(!rom||entries==0)throw new IOException(name);
+  writer.save(data);
+ }
  static boolean europe(File file)throws IOException{
   if(file==null||!file.isFile())throw new IOException("BIOS do Neo Geo não encontrada. Vincule o neogeo.zip de novo.");
   try(ZipFile z=new ZipFile(file)){

@@ -15,7 +15,7 @@ public class Main extends Activity {
  static final int BG=0xff05080d, PANEL=0xff101a28, WHITE=0xfff3f8ff, BLUE=0xff009dff, SOFT=0xffacc1d7;
  String[] games={"Snake Attack","Xadrez","Damas","Dominó","Sinuca","Puzzle Block","Sweet Blast","Space Attack"};
  String[] consoles=Identity.title;
- String[] formats={"sfc smc","nes","z64 n64 v64","iso gcm rvz","iso wbfs rvz","chd bin pbp exe","iso cso pbp","iso chd","md gen bin","sms","a26 bin","neo","cdi chd","3ds 3dsx","nds","zip"};
+ String[] formats={"sfc smc","nes","z64 n64 v64","iso gcm rvz","iso wbfs rvz","chd bin pbp exe","iso cso pbp","iso chd","md gen bin","sms","a26 bin","neo cue chd","cdi chd gdi cue","3ds 3dsx","nds","zip"};
  String[] tabs={"Início","Clássicos","Consoles","Biblioteca"};
  SharedPreferences prefs;
  LinearLayout root,list;
@@ -221,7 +221,7 @@ public class Main extends Activity {
      if(silent){if(page==3&&(selected==console||code==60)&&board==null&&arcade==null&&table==null)show(3);return;}
      if(code>=70){selected=console;browsing=true;}
      if(biosId>=0){
-      if(found.isEmpty())msg(biosId==5?"Selecione uma pasta com SCPH1001.BIN ou SCPH1001.ZIP.":"Selecione uma pasta com neogeo.zip.");
+      if(found.isEmpty())msg(biosId==5?"Selecione uma pasta com SCPH1001.BIN ou SCPH1001.ZIP.":"Selecione uma pasta com neogeo.zip, aes.zip, neocd.zip ou neocdz.zip.");
       else{
        String[] names=found.keySet().toArray(new String[0]);
        new AlertDialog.Builder(this).setTitle(consoles[biosId]+"   /   BIOS").setItems(names,(d,i)->installBios(Uri.parse(found.get(names[i])),biosId==5)).show();
@@ -296,11 +296,16 @@ public class Main extends Activity {
    consolePair(i,"Carregar jogo",games.size()+" na coleção",()->browse(i),"Diretório de jogos",folderName(Folders.game(i)),()->directory(70+i));
    consolePair(i,"Abrir arquivo",formats[i],()->choose(i),"Atualizar pasta",folder==null?"Vincular pasta":"Procurar novos jogos",()->{if(folder==null)directory(70+i);else{msg("Lendo pasta…");refresh(70+i);}});
    TextView adj=label("AJUSTES",12,Identity.ink[i]);adj.setLetterSpacing(.14f);add(adj);
-   if(i==15)card("Motor   /   "+Engines.label(this,i),"Escolher motor integrado",v->new AlertDialog.Builder(this).setTitle("MAME").setSingleChoiceItems(new String[]{"MAME4droid · 0.139u1","MAME 2010 · Salvar e carregar"},Engines.direct(this,i)?0:1,(d,k)->{prefs.edit().putBoolean("mame.direct",k==0).apply();d.dismiss();systemMenu(i);}).show());
-   else add(label(Lang.t("Motor")+"   /   "+Engines.label(this,i),14,SOFT));
+   if(i==15)card(Lang.t("Motor da Arena")+"   /   "+Engines.label(this,i),"Escolher como jogar o arcade",v->{
+    AlertDialog pick=new AlertDialog.Builder(this).setTitle(Lang.t("Arcade MAME   /   Motor da Arena"))
+     .setSingleChoiceItems(new String[]{Lang.t("Direto   •   conjunto 0.139, sem salvar estado"),Lang.t("Com salvar e carregar   •   conjunto 0.139")},Engines.direct(this,i)?0:1,(d,k)->{prefs.edit().putBoolean("mame.direct",k==0).apply();d.dismiss();systemMenu(i);})
+     .setNegativeButton(Lang.t("Voltar"),null).create();
+    pick.show();brandDialog(pick);
+   });
+   else add(label(Lang.t("Motor da Arena")+"   /   "+Engines.label(this,i),14,SOFT));
    if(Identity.hasBios(i))card("Selecionar BIOS",biosDetail(i),v->biosMenu(i));
    {
-   if(Performance.gc(i))card("Perfis MMJR2",prefs.getBoolean("mmjr."+i,false)?"Ativos   •   Correções por jogo":"Desativados   •   Vídeo e CPU por jogo",v->openModule(i,"Perfis MMJR2"));
+   if(Performance.gc(i))card("Perfis de compatibilidade",prefs.getBoolean("mmjr."+i,false)?"Ativos   •   Correções por jogo":"Desativados   •   Vídeo e CPU por jogo",v->openModule(i,"Perfis de compatibilidade"));
    consolePair(i,"Controles","Toque e gamepad",()->openModule(i,"Controles"),"Geral","Todos os ajustes",()->profile(i));
    consolePair(i,"Gráficos",Performance.gc(i)?"Filtros e shaders":"Filtros de tela",()->openModule(i,"Gráficos"),"Áudio","Motor e latência",()->openModule(i,"Áudio"));
    }
@@ -311,7 +316,7 @@ public class Main extends Activity {
   if(games.isEmpty())card("Escolher diretório de jogos",formats[i],v->directory(70+i));
   card("Abrir arquivo",formats[i],v->choose(i));
   add(label( "JOGOS    /    "+games.size(),14,Identity.ink[i]));
-  if(!games.isEmpty())card("Buscar capas ausentes",Covers.active.contains(i)?"Buscando…":prefs.getString("lastArt."+i,"Libretro Thumbnails"),v->Covers.fetch(this,i,true));
+  if(!games.isEmpty())card("Buscar capas ausentes",Covers.active.contains(i)?"Buscando…":prefs.getString("lastArt."+i,"Consultar o catálogo agora"),v->Covers.fetch(this,i,true));
   Shelf.render(this,i,games);
  }
  void section(String name,int target){
@@ -426,10 +431,21 @@ public class Main extends Activity {
  }
  Set<String> files(){return GameFiles.select(prefs.getAll());}
  java.io.File bios(){return new java.io.File(getFilesDir(),"platform-11/neogeo.zip");}
+ java.io.File biosNamed(String name){return new java.io.File(getFilesDir(),"platform-11/"+name);}
+ boolean neoBios(String name){
+  String ext=Disc.ext(name);
+  if(ext.equals("cue")||ext.equals("chd"))return biosNamed("neocdz.zip").exists()||biosNamed("neocd.zip").exists();
+  return bios().exists()||biosNamed("aes.zip").exists();
+ }
  java.io.File psBios(){return new java.io.File(getFilesDir(),"platform-5/SCPH1001.BIN");}
  String biosDetail(int id){
-  boolean ready=(id==5?psBios():bios()).exists();
-  return (id==5?"SCPH1001.BIN ou ZIP":"neogeo.zip")+"   •   "+(ready?"Vinculada":id==5?"Opcional":"Necessária");
+  if(id==11){
+   java.util.List<String> linked=new ArrayList<>();
+   for(String n:new String[]{"neogeo.zip","aes.zip","neocd.zip","neocdz.zip"})if(biosNamed(n).exists())linked.add(n);
+   return linked.isEmpty()?"neogeo.zip / aes.zip / neocd.zip / neocdz.zip   •   Necessária":String.join(", ",linked)+"   •   Vinculada";
+  }
+  boolean ready=psBios().exists();
+  return "SCPH1001.BIN ou ZIP   •   "+(ready?"Vinculada":"Opcional");
  }
  void biosMenu(int id){
   if(!Identity.hasBios(id))return;
@@ -446,7 +462,12 @@ public class Main extends Activity {
  }
  void installBios(Uri uri,boolean ps){
   Nes.worker.execute(()->{
-   android.util.AtomicFile dest=new android.util.AtomicFile(ps?psBios():bios());
+   String picked=null;
+   if(!ps)try(Cursor c=getContentResolver().query(uri,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)){
+    if(c!=null&&c.moveToFirst())picked=c.getString(0);
+   }catch(RuntimeException ignored){}
+   String biosName=picked!=null&&Identity.accepts(11,picked)?picked.toLowerCase(Locale.ROOT):"neogeo.zip";
+   android.util.AtomicFile dest=new android.util.AtomicFile(ps?psBios():biosNamed(biosName));
 
    try(java.io.InputStream in=getContentResolver().openInputStream(uri)){
     if(in==null)throw new java.io.IOException();
@@ -460,11 +481,11 @@ public class Main extends Activity {
      try{out.write(data);dest.finishWrite(out);}
      catch(java.io.IOException|RuntimeException err){dest.failWrite(out);throw err;}
     };
-    if(ps)save.save(Bios.ps1(raw.toByteArray()));else Bios.install(raw.toByteArray(),save);
+    if(ps)save.save(Bios.ps1(raw.toByteArray()));else Bios.installNamed(biosName,raw.toByteArray(),save);
     runOnUiThread(()->{if(isDestroyed())return;int id=ps?5:11;msg("BIOS vinculada ao "+consoles[id]);if(selected==id&&page==3&&arcade==null&&table==null&&board==null)systemMenu(id);});
    }catch(Exception ex){
 
-    runOnUiThread(()->msg(ps?"Verifique SCPH1001.BIN ou seu ZIP.":"Verifique neogeo.zip (até 16 MB). MVS requer sp-u2.sp1 (ou usa_2slt.bin compatível ou sp-s2.sp1), 000-lo.lo, sfix.sfix e sm1.sm1 na raiz."));
+    runOnUiThread(()->msg(ps?"Verifique SCPH1001.BIN ou seu ZIP.":"Verifique a BIOS do Neo Geo (até 16 MB): neogeo.zip (MVS), aes.zip (AES), neocd.zip/neocdz.zip (CD), com as ROMs na raiz do ZIP."));
    }
   });
  }
@@ -480,16 +501,26 @@ public class Main extends Activity {
   "Região e frequência pelo cabeçalho · Filtro de áudio ativo · Sem expansão lateral.",
   "Região, frequência e mapper automáticos · Som FM automático · Limites originais de sprites.",
   "Cor de 24 bits · Filtro de áudio a 60% · Sem mistura entre quadros.",
-  "Arcade MVS · Região EUA ou Europa automática · Imagem 4∶3 · Requer neogeo.zip próprio."
+  "MVS, AES e CD · Região automática · Imagem 4∶3 · Requer BIOS própria (neogeo/aes/neocd/neocdz.zip)."
  };
+ // Créditos alcançáveis pela interface: os 16 motores internos (Dolphin cobre
+ // GameCube e Wii; o arcade tem dois motores), os avisos de dependências e de
+ // dados, e a licença do motor arcade direto. Arquivos em assets/notices.
  void credits(){
-  String[] titles={Lang.t("Créditos gerais"),"bsnes-mercury","Nestopia","ParaLLEl N64","Dolphin","PCSX ReARMed","PPSSPP","Play!","ClownMDEmu","Gearsystem","Stella 2014","Geolith","Flycast","Citra","melonDS","MAME 2010"};
-  new AlertDialog.Builder(this).setTitle(Lang.t("Créditos e licenças")).setItems(titles,(d,i)->{
-   try(java.io.InputStream in=getAssets().open(i==0?"notices/creditos.txt":"notices/"+(i-1)+".txt");java.util.Scanner scan=new java.util.Scanner(in,"UTF-8")){
+  String[] titles={Lang.t("Créditos gerais"),"bsnes-mercury","Nestopia","ParaLLEl N64","Dolphin","PCSX ReARMed","PPSSPP","Play!","ClownMDEmu","Gearsystem","Stella 2014","Geolith","Flycast","Citra","melonDS","MAME 2010","MAME4droid",Lang.t("Dependências MIT e BSD"),Lang.t("melonDS   •   avisos BSD e MIT"),Lang.t("Dados de capas e identificação"),Lang.t("Perfis e índices de jogos")};
+  String[] files={"creditos.txt","0.txt","1.txt","2.txt","3.txt","4.txt","5.txt","6.txt","7.txt","8.txt","9.txt","10.txt","11.txt","12.txt","13.txt","14.txt","mame4droid.txt","15.txt","16.txt","17.txt","18.txt"};
+  AlertDialog list=new AlertDialog.Builder(this).setTitle(Lang.t("Créditos e licenças")).setItems(titles,(d,i)->{
+   try(java.io.InputStream in=getAssets().open("notices/"+files[i]);java.util.Scanner scan=new java.util.Scanner(in,"UTF-8")){
     String text=scan.useDelimiter("\\A").next();
-    new AlertDialog.Builder(this).setTitle(titles[i]).setMessage(text).setPositiveButton(Lang.t("Fechar"),null).show();
+    AlertDialog page=new AlertDialog.Builder(this).setTitle(titles[i]).setMessage(text).setPositiveButton(Lang.t("Fechar"),null).create();
+    page.show();brandDialog(page);
    }catch(Exception e){msg("Aviso indisponível.");}
-  }).setNegativeButton(Lang.t("Voltar"),null).show();
+  }).setNegativeButton(Lang.t("Voltar"),null).create();
+  list.show();brandDialog(list);
+ }
+ // Diálogo na identidade da Arena: fundo noite Electric Blue, borda azul.
+ void brandDialog(AlertDialog d){
+  if(d.getWindow()!=null)d.getWindow().setBackgroundDrawable(ArenaUI.skin(this,0xff0d2138,0xff05080d,0xff2c5178,24));
  }
  void profiles(){
 
@@ -504,15 +535,15 @@ public class Main extends Activity {
  boolean canPlay(int id,String name){
   if(id>=12)return Disc.supported(id,name);
   if(id==6||Identity.gpu(id))return Disc.supported(id,name);
-  if(id==11)return bios().exists()&&Disc.supported(id,name);
+  if(id==11)return Disc.supported(id,name)&&neoBios(name);
   if(id==5||id==2)return Disc.supported(id,name);
   return id>=0&&id<consoles.length;
  }
  void entry(String key){
   String[] data=prefs.getString(key,"").split(":",2);
   int system=Integer.parseInt(data[0]);boolean playable=canPlay(system,data[1]);
-  String detail=playable?(Identity.gpu(system)?tuning[system]+" Reserve espaço para a cópia temporária do disco.":"Use Salvar durante a partida e Carregar para retomar."):system==11?"Vincule a BIOS e selecione um cartucho .neo.":"Confira os formatos aceitos  •  "+formats[system];
-  if(system>=12)detail=Engines.label(this,system)+"   •   "+new String[]{"Use CHD ou CDI.","Use 3DS ou 3DSX compatível. Requer OpenGL ES 3.2.","Toque na tela inferior para usar a caneta.","Use ZIP do conjunto 0.139 com o nome curto original. Prefira conjuntos completos."}[system-12];
+  String detail=playable?(Identity.gpu(system)?tuning[system]+" Reserve espaço para a cópia temporária do disco.":"Use Salvar durante a partida e Carregar para retomar."):system==11?"Vincule a BIOS do modo certo: neogeo.zip/aes.zip pro cartucho .neo, neocdz.zip pro CD (.cue/.chd).":"Confira os formatos aceitos  •  "+formats[system];
+  if(system>=12)detail=Engines.label(this,system)+"   •   "+Lang.t(new String[]{"Use CHD, CDI, GDI ou CUE.","Use 3DS ou 3DSX compatível. Requer OpenGL ES 3.1.","Toque na tela inferior para usar a caneta.","Use ZIP do conjunto 0.139 com o nome curto original. Prefira conjuntos completos."}[system-12]);
   AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(consoles[system])
    .setMessage(data[1]+"\n\n"+detail)
    .setNegativeButton(Lang.t("Voltar"),null)

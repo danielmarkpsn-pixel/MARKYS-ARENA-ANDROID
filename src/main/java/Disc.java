@@ -1,27 +1,40 @@
 package com.markys.arena;
 
 import java.io.*;
-import java.util.Locale;
+import java.util.*;
 
 final class Disc {
     static final int MB=1024*1024;
+    static String ext(String name){
+        if(name==null||name.lastIndexOf('.')<=0)return "";
+        return name.substring(name.lastIndexOf('.')+1).toLowerCase(Locale.ROOT);
+    }
     static boolean supported(int id,String name){
         if(name==null||name.lastIndexOf('.')<=0)return false;
-        String ext=name.substring(name.lastIndexOf('.')+1).toLowerCase(Locale.ROOT);
-        if(id==12)return ext.equals("chd")||ext.equals("cdi");
+        String ext=ext(name);
+        if(id==12)return ext.equals("chd")||ext.equals("cdi")||ext.equals("gdi")||ext.equals("cue");
         if(id==13)return ext.equals("3ds")||ext.equals("3dsx");
         if(id==14)return ext.equals("nds");
         if(id==15)return name.matches("(?i)[a-z0-9_]{1,40}[.]zip");
         return id==3&&ext.matches("iso|gcm|rvz")||id==4&&ext.matches("iso|wbfs|rvz")||id==7&&ext.matches("iso|chd")||id==2&&ext.matches("n64|v64|z64")||id==5&&ext.matches("bin|chd|pbp|exe")||
-            id==11&&ext.equals("neo")||id==6&&ext.matches("iso|cso|pbp");
+            id==11&&ext.matches("neo|cue|chd")||id==6&&ext.matches("iso|cso|pbp");
     }
-    static long limit(int id){if(id==13)return 8L*1024*MB;if(id==14)return 512L*MB;return id==3||id==4||id==7?10L*1024*MB: id==6?2000*MB: id==2?64*MB:id==11?160*MB:1536*MB;}
+    static long limit(int id){if(id==13)return 8L*1024*MB;if(id==14)return 512L*MB;return id==3||id==4||id==7?10L*1024*MB: id==6?2000*MB: id==2?64*MB:id==11?1536*MB:1536*MB;}
+    // Arquivos de texto que apontam para trilhas irmãs (Dreamcast gdi/cue).
+    static boolean sheet(int id,String ext){return (id==12&&(ext.equals("gdi")||ext.equals("cue")))||(id==11&&ext.equals("cue"));}
     static void validate(int id,String ext,byte[] h,long length)throws IOException{
-        if(length>limit(id)||length<2048)throw new IOException("Tamanho incompatível");
+        if(length>limit(id)||length<(sheet(id,ext)?16:2048))throw new IOException("Tamanho incompatível");
         if(h==null||h.length<32||ext==null)throw new IOException("Arquivo ilegível ou incompleto");
         String magic=new String(h,0,8,java.nio.charset.StandardCharsets.ISO_8859_1);
-        if(id==12&&(magic.equals("MComprHD")&&ext.equals("chd")||ext.equals("cdi")&&length>65536))return;
-        if(id==13&&(magic.startsWith("3DSX")&&ext.equals("3dsx")||ext.equals("3ds")&&h.length>=260&&new String(h,256,4,java.nio.charset.StandardCharsets.US_ASCII).equals("NCSD")))return;
+        if(id==12){
+            if(magic.equals("MComprHD")&&ext.equals("chd")||ext.equals("cdi")&&length>65536)return;
+            if(sheet(id,ext)&&length<=MB){
+                String text=new String(h,0,(int)Math.min(h.length,length),java.nio.charset.StandardCharsets.ISO_8859_1);
+                if(ext.equals("cue")&&text.toUpperCase(Locale.ROOT).contains("FILE")&&text.toUpperCase(Locale.ROOT).contains("TRACK"))return;
+                if(ext.equals("gdi")&&text.trim().matches("(?s)\\d+\\s*\\r?\\n.*"))return;
+            }
+        }
+        if(id==13&&(magic.startsWith("3DSX")&&ext.equals("3dsx")||ext.equals("3ds")&&h.length>=260&&(new String(h,256,4,java.nio.charset.StandardCharsets.US_ASCII).equals("NCSD")||new String(h,256,4,java.nio.charset.StandardCharsets.US_ASCII).equals("NCCH"))))return;
         if(id==14&&ext.equals("nds")&&h.length>=64){
             java.nio.ByteBuffer b=java.nio.ByteBuffer.wrap(h).order(java.nio.ByteOrder.LITTLE_ENDIAN);
             for(int off:new int[]{32,48}){
@@ -58,11 +71,91 @@ final class Disc {
             if(ext.equals("pbp")&&magic.startsWith("\0PBP"))return;
             if(ext.equals("exe")&&magic.equals("PS-X EXE"))return;
         }
+        if(id==11&&ext.equals("chd")&&magic.equals("MComprHD"))return;
+        if(id==11&&ext.equals("cue")&&length<=MB){
+            String text=new String(h,0,(int)Math.min(h.length,length),java.nio.charset.StandardCharsets.ISO_8859_1);
+            if(text.toUpperCase(Locale.ROOT).contains("FILE")&&text.toUpperCase(Locale.ROOT).contains("TRACK"))return;
+        }
+        if(id==11&&ext.equals("neo")&&length>160L*MB)throw new IOException("Cartucho .neo acima de 160 MiB");
         if(id==11&&length>=4096&&magic.startsWith("NEO\1")){
             long total=4096;
             for(int i=4;i<28;i+=4)for(int j=0;j<4;j++)total+=(h[i+j]&255L)<<(8*j);
             if(total==length&&total>4096)return;
         }
         throw new IOException("Cabeçalho inválido ou formato não suportado");
+    }
+    // --- Citra: .3ds criptografado é recusado antes de copiar GBs. ---
+    // NCSD: partições em 0x120 (offset/tamanho em unidades de 0x200).
+    static long ncchOffset(byte[] ncsd){
+        if(ncsd==null||ncsd.length<0x128)return -1;
+        if(!new String(ncsd,256,4,java.nio.charset.StandardCharsets.US_ASCII).equals("NCSD"))return -1;
+        long units=java.nio.ByteBuffer.wrap(ncsd).order(java.nio.ByteOrder.LITTLE_ENDIAN).getInt(0x120)&0xffffffffL;
+        return units==0?-1:units*0x200L;
+    }
+    // NCCH: flags em 0x18F — bit0 fixed_key, bit2 no_crypto. Sem nenhum
+    // dos dois, o conteúdo é criptografado e o Citra não abre.
+    static boolean citraEncrypted(byte[] ncch){
+        if(ncch==null||ncch.length<0x190)return false;
+        if(!new String(ncch,256,4,java.nio.charset.StandardCharsets.US_ASCII).equals("NCCH"))return false;
+        return (ncch[0x18f]&0x05)==0;
+    }
+    // --- Irmãos para staging (MAME pai/clone/BIOS/samples/CHD, trilhas DC).
+    // Conjuntos de sistema/dispositivo mais comuns do MAME 0.139.
+    static final Set<String> MAME_SYSTEM=new HashSet<>(Arrays.asList(
+        "neogeo.zip","qsound.zip","midssio.zip","namcoc69.zip","namcoc70.zip",
+        "namcoc74.zip","namcoc75.zip","namcoc76.zip","cchip.zip","decocass.zip",
+        "playch10.zip","megaplay.zip","megatech.zip","stvbios.zip","skns.zip",
+        "naomi.zip","naomigd.zip","awbios.zip","taitofx1.zip","konamigx.zip",
+        "pgm.zip","cpzn1.zip","cpzn2.zip","sys573.zip","hng64.zip","zn1.zip","zn2.zip"));
+    // Prioridade de cópia do irmão: menor copia primeiro. -1 = não copiar.
+    static int siblingRank(int id,String game,String sibling,boolean dir){
+        if(sibling==null||game==null||sibling.equalsIgnoreCase(game))return -1;
+        String low=sibling.toLowerCase(Locale.ROOT),stem=stem(game).toLowerCase(Locale.ROOT);
+        if(id==15){
+            if(dir)return low.equals(stem)||low.equals("samples")?2:-1;
+            if(low.equals(stem+".chd"))return 1;
+            if(!low.matches("[a-z0-9_]{1,40}[.]zip"))return -1;
+            if(MAME_SYSTEM.contains(low))return 0;
+            // Pai/clone costuma compartilhar prefixo do nome curto.
+            String other=stem(low);
+            int common=0;
+            while(common<Math.min(stem.length(),other.length())&&stem.charAt(common)==other.charAt(common))common++;
+            return common>=3?3:4;
+        }
+        if(id==12||id==11){
+            if(dir)return -1;
+            String e=ext(low);
+            if(e.matches("bin|raw|iso|wav|mp3|ogg"))return stem(low).startsWith(stem)||low.contains("track")?1:3;
+            return -1;
+        }
+        return -1;
+    }
+    static String stem(String name){
+        int i=name.lastIndexOf('.');return i>0?name.substring(0,i):name;
+    }
+    // Nomes de trilha citados num .cue (FILE "x" ...) ou .gdi (coluna do
+    // arquivo, entre aspas quando tem espaço). Só nome simples, sem caminho.
+    static List<String> references(String ext,String text){
+        List<String> out=new ArrayList<>();
+        if(text==null)return out;
+        for(String line:text.split("\\r?\\n")){
+            String name=null;
+            java.util.regex.Matcher quoted=java.util.regex.Pattern.compile("\"([^\"]+)\"").matcher(line);
+            if(ext.equals("cue")){
+                if(line.trim().toUpperCase(Locale.ROOT).startsWith("FILE")&&quoted.find())name=quoted.group(1);
+            }else if(ext.equals("gdi")){
+                if(quoted.find())name=quoted.group(1);
+                else{
+                    String[] parts=line.trim().split("\\s+");
+                    for(String part:parts)if(part.matches("(?i).+[.](bin|raw|iso|wav)"))name=part;
+                }
+            }
+            if(name!=null){
+                name=name.replace('\\','/');
+                name=name.substring(name.lastIndexOf('/')+1);
+                if(!name.isEmpty()&&!out.contains(name))out.add(name);
+            }
+        }
+        return out;
     }
 }

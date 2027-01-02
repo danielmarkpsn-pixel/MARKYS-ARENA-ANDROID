@@ -176,7 +176,7 @@ final class Covers {
    return;
   }
   if(!active.add(id)){if(manual)m.msg("Busca em andamento");return;}
-  if(manual)m.msg("Buscando capas no Libretro…");
+  if(manual)m.msg("Buscando capas no catálogo…");
   queue.execute(()->{
    int identified=0,saved=0,unmatched=0,errors=0,skipped=0,consecutive=0,seen=0;
    String reason=null;boolean paused=false;
