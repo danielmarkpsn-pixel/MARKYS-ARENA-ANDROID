@@ -4,6 +4,6 @@
 <application android:extractNativeLibs="true" android:usesCleartextTraffic="false" android:enableOnBackInvokedCallback="false" android:label="MARKYS Arena Lab" android:icon="@mipmap/arena" android:roundIcon="@mipmap/arena" android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar">
 <activity android:name="com.markys.arena.WebClassic" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden"/>
 <activity android:name="com.markys.arena.Nes" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden"/>
-<activity android:name="com.markys.arena.ArenaMame" android:process=":mame" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden"/>
 <activity android:name="com.markys.arena.Main" android:theme="@style/ArenaLaunch" android:configChanges="orientation|screenSize|keyboardHidden" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
 </application></manifest>
+
