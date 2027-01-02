@@ -21,6 +21,11 @@ Arena Disco HLE (PlayStation 2) — Play! — BSD de 2 cláusulas — 6
 Arena Turbo 16 (Mega Drive) — ClownMDEmu — AGPLv3 — 7
 Arena 8-bit Plus (Master System) — Gearsystem — GPLv3 — 8
 Arena Cartucho 2600 (Atari 2600) — Stella 2014 — GPLv2 — 9
+Arena Super System 5200 / Arena Computador 8-bit (Atari 5200/800) — Atari800 — GPL-2.0-or-later — 20
+Arena Pro System 7800 (Atari 7800) — ProSystem — GPL-2.0-or-later — 21
+Arena Portátil Lynx (Atari Lynx) — Handy — zlib — 22
+Arena 64-bit Jaguar (Atari Jaguar) — Virtual Jaguar — GPL-3.0 — 23
+Arena Computador ST (Atari ST) — hatariB — GPL-2.0-or-later — 24
 Arena Neo Geo (Neo Geo) — Geolith — BSD de 3 cláusulas, partes MIT — 10 e 15
 Arena GD-ROM (Dreamcast) — Flycast — GPLv2 — 11
 Arena 3D Duplo (Nintendo 3DS) — Citra — GPLv2 — 12
@@ -66,6 +71,11 @@ Arena Disc HLE (PlayStation 2) — Play! — BSD 2-Clause — 6
 Arena Turbo 16 (Mega Drive) — ClownMDEmu — AGPLv3 — 7
 Arena 8-bit Plus (Master System) — Gearsystem — GPLv3 — 8
 Arena Cartridge 2600 (Atari 2600) — Stella 2014 — GPLv2 — 9
+Arena Super System 5200 / Arena 8-bit Computer (Atari 5200/800) — Atari800 — GPL-2.0-or-later — 20
+Arena Pro System 7800 (Atari 7800) — ProSystem — GPL-2.0-or-later — 21
+Arena Portable Lynx (Atari Lynx) — Handy — zlib — 22
+Arena 64-bit Jaguar (Atari Jaguar) — Virtual Jaguar — GPL-3.0 — 23
+Arena ST Computer (Atari ST) — hatariB — GPL-2.0-or-later — 24
 Arena Neo Geo (Neo Geo) — Geolith — BSD 3-Clause, MIT parts — 10 and 15
 Arena GD-ROM (Dreamcast) — Flycast — GPLv2 — 11
 Arena Dual 3D (Nintendo 3DS) — Citra — GPLv2 — 12
@@ -111,6 +121,11 @@ Arena Disco HLE (PlayStation 2) — Play! — BSD de 2 cláusulas — 6
 Arena Turbo 16 (Mega Drive) — ClownMDEmu — AGPLv3 — 7
 Arena 8-bit Plus (Master System) — Gearsystem — GPLv3 — 8
 Arena Cartucho 2600 (Atari 2600) — Stella 2014 — GPLv2 — 9
+Arena Super System 5200 / Arena Computadora 8-bit (Atari 5200/800) — Atari800 — GPL-2.0-or-later — 20
+Arena Pro System 7800 (Atari 7800) — ProSystem — GPL-2.0-or-later — 21
+Arena Portátil Lynx (Atari Lynx) — Handy — zlib — 22
+Arena 64-bit Jaguar (Atari Jaguar) — Virtual Jaguar — GPL-3.0 — 23
+Arena Computadora ST (Atari ST) — hatariB — GPL-2.0-or-later — 24
 Arena Neo Geo (Neo Geo) — Geolith — BSD de 3 cláusulas, partes MIT — 10 y 15
 Arena GD-ROM (Dreamcast) — Flycast — GPLv2 — 11
 Arena 3D Doble (Nintendo 3DS) — Citra — GPLv2 — 12

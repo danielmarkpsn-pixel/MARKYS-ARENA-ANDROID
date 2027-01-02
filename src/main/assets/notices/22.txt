@@ -1,0 +1,33 @@
+Componente: Handy 0.97 (núcleo libretro do Atari Lynx; na tela, Arena Portátil Lynx)
+Licença: zlib
+Fonte correspondente exata: github.com/libretro/libretro-handy, commit bc55d46 (versão embutida no binário); binário ARM64 do buildbot libretro de 2027-01-01, sha256 7b61e69b97499b04f0c8a06dff4352282e2cd2075050897f21044e00ce863af3. Quem receber o aplicativo pode pedir a fonte correspondente pelo canal de distribuição.
+Component: Handy 0.97 (libretro Atari Lynx core; on screen, Arena Portable Lynx)
+License: zlib
+Exact corresponding source: github.com/libretro/libretro-handy, commit bc55d46 (version embedded in the binary); ARM64 binary from the libretro buildbot dated 2027-01-01, sha256 7b61e69b97499b04f0c8a06dff4352282e2cd2075050897f21044e00ce863af3. Anyone who receives the app may request the corresponding source through the distribution channel.
+Componente: Handy 0.97 (núcleo libretro de Atari Lynx; en pantalla, Arena Portátil Lynx)
+Licencia: zlib
+Fuente correspondiente exacta: github.com/libretro/libretro-handy, commit bc55d46 (versión incorporada en el binario); binario ARM64 del buildbot libretro de 2027-01-01, sha256 7b61e69b97499b04f0c8a06dff4352282e2cd2075050897f21044e00ce863af3. Quien reciba la aplicación puede pedir la fuente correspondiente por el canal de distribución.
+Os textos de licença seguem abaixo, sem alterações. / The license texts follow below, unmodified. / Los textos de licencia siguen abajo, sin cambios.
+----------------------------------------------------------------
+
+//
+// Copyright (c) 2004 K. Wilkins
+//
+// This software is provided 'as-is', without any express or implied warranty.
+// In no event will the authors be held liable for any damages arising from
+// the use of this software.
+//
+// Permission is granted to anyone to use this software for any purpose,
+// including commercial applications, and to alter it and redistribute it
+// freely, subject to the following restrictions:
+//
+// 1. The origin of this software must not be misrepresented; you must not
+//    claim that you wrote the original software. If you use this software
+//    in a product, an acknowledgment in the product documentation would be
+//    appreciated but is not required.
+//
+// 2. Altered source versions must be plainly marked as such, and must not
+//    be misrepresented as being the original software.
+//
+// 3. This notice may not be removed or altered from any source distribution.
+//
