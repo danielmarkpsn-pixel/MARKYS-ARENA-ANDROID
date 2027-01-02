@@ -408,3 +408,22 @@ Meta|Goal|Meta
 Fácil|Easy|Fácil
 Médio|Medium|Medio
 Difícil|Hard|Difícil
+Som do DSP original do Super Nintendo, sem filtro por cima.|Original Super Nintendo DSP sound, no filter on top.|Sonido del DSP original de Super Nintendo, sin filtro encima.
+Som original do NES com filtro e redutor de estalo do canal DMC.|Original NES sound with filter and DMC pop reducer.|Sonido original de NES con filtro y reductor de chasquido del canal DMC.
+Filtro de áudio do NES|NES audio filter|Filtro de audio de NES
+Redutor de estalo do DMC|DMC pop reducer|Reductor de chasquido del DMC
+Interpolação do SPU|SPU interpolation|Interpolación del SPU
+Reverb do SPU|SPU reverb|Reverb del SPU
+Filtro passa-baixa (som da TV)|Low-pass filter (TV sound)|Filtro pasa-bajos (sonido de TV)
+Filtro passa-baixa|Low-pass filter|Filtro pasa-bajos
+Volume do FM (YM2413)|FM volume (YM2413)|Volumen del FM (YM2413)
+Volume do PSG|PSG volume|Volumen del PSG
+DSP de áudio|Audio DSP|DSP de audio
+Som do VMU|VMU sound|Sonido del VMU
+Emulação de áudio do DSP|DSP audio emulation|Emulación de audio del DSP
+Interpolação de áudio|Audio interpolation|Interpolación de audio
+Profundidade de áudio|Audio bit depth|Profundidad de audio
+Áudio HLE melhorado|Enhanced HLE audio|Audio HLE mejorado
+Sincronizar áudio e vídeo (lag sync)|Sync audio and video (lag sync)|Sincronizar audio y vídeo (lag sync)
+AAudio  •  nativo com ritmo dinâmico (padrão)|AAudio  •  native with dynamic rate (default)|AAudio  •  nativo con ritmo dinámico (predeterminado)
+AudioTrack  •  reserva|AudioTrack  •  fallback|AudioTrack  •  reserva
