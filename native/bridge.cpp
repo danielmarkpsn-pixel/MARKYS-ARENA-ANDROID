@@ -8,7 +8,8 @@ namespace {
 std::string directory;
 unsigned keys,w,h,samples;
 int32_t pixels[256*240];
-int16_t pcm[2048];
+int16_t pcm[8192];
+bool audioFilter=true,dmcPop=true;
 bool loaded;
 bool environment(unsigned cmd,void* p){
     switch(cmd){
@@ -17,7 +18,7 @@ bool environment(unsigned cmd,void* p){
             static const char* const options[][2]={
                 {"nestopia_force_system","auto"},{"nestopia_favored_system","ntsc"},
                 {"nestopia_blargg_ntsc_filter","disabled"},{"nestopia_nospritelimit","disabled"},
-                {"nestopia_dmc_pop_reducer","enabled"},{"nestopia_audio_filter","enabled"},
+                {"nestopia_dmc_pop_reducer",dmcPop?"enabled":"disabled"},{"nestopia_audio_filter",audioFilter?"enabled":"disabled"},
                 {"nestopia_overscan_v_top","0"},{"nestopia_overscan_v_bottom","0"},
                 {"nestopia_overscan_h_left","0"},{"nestopia_overscan_h_right","0"}};
             v->value=nullptr;
@@ -42,8 +43,10 @@ void video(const void* data,unsigned width,unsigned height,size_t stride){
     }
 }
 size_t audio(const int16_t* data,size_t n){
-    samples=std::min<size_t>(2048,n*2);
-    memcpy(pcm,data,samples*sizeof(int16_t));return n;
+    // Acumula todos os lotes do quadro (antes o lote seguinte apagava o
+    // anterior e o som saía cortado).
+    size_t room=8192-samples,copy=std::min(room,n*2);
+    memcpy(pcm+samples,data,copy*sizeof(int16_t));samples+=copy;return n;
 }
 int16_t input(unsigned port,unsigned device,unsigned,unsigned id){
     if(port||device!=RETRO_DEVICE_JOYPAD)return 0;
@@ -73,7 +76,7 @@ bool start(const void* data,size_t size){
     retro_set_input_poll([](){});
     retro_set_input_state(input);
     retro_set_audio_sample_batch(audio);
-    retro_set_audio_sample([](int16_t,int16_t){});
+    retro_set_audio_sample([](int16_t a,int16_t b){int16_t pair[2]={a,b};audio(pair,1);});
     retro_set_video_refresh(video);
     retro_init();
     retro_game_info info={"arena.nes",data,size,nullptr};
@@ -104,11 +107,11 @@ JNI(open) jint JNICALL Java_com_markys_arena_Nes_open(JNIEnv* env,jclass,jbyteAr
     return int(av.timing.fps*100+0.5);
 }
 JNI(frame) jint JNICALL Java_com_markys_arena_Nes_frame(JNIEnv* env,jclass,jint mask,jintArray image,jshortArray sound){
-    if(!loaded||env->GetArrayLength(image)<61440||env->GetArrayLength(sound)<2048)return 0;
+    if(!loaded||env->GetArrayLength(image)<61440||env->GetArrayLength(sound)<8192)return 0;
     keys=mask;samples=0;retro_run();
     env->SetIntArrayRegion(image,0,w*h,pixels);
-    env->SetShortArrayRegion(sound,0,samples,pcm);
-    return (w<<20)|(h<<12)|samples;
+    env->SetShortArrayRegion(sound,0,std::min<unsigned>(samples,4095),pcm);
+    return (w<<20)|(h<<12)|(samples&4095);
 }
 JNI(save) jbyteArray JNICALL Java_com_markys_arena_Nes_save(JNIEnv* env,jclass){
     flushSram();size_t n=loaded?retro_serialize_size():0;
@@ -127,4 +130,5 @@ JNI(load) jboolean JNICALL Java_com_markys_arena_Nes_load(JNIEnv* env,jclass,jby
     env->ReleaseByteArrayElements(bytes,p,JNI_ABORT);return ok;
 }
 JNI(close) void JNICALL Java_com_markys_arena_Nes_close(JNIEnv*,jclass){stop();}
+JNI(configureAudio) void JNICALL Java_com_markys_arena_Nes_configureAudio(JNIEnv*,jclass,jboolean filter,jboolean pop){audioFilter=filter;dmcPop=pop;}
 #endif

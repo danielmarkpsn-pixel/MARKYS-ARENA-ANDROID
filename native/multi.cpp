@@ -35,6 +35,10 @@ std::vector<int16_t> sound;
 std::string root,path;
 std::vector<unsigned char> bytes;
 std::map<std::string,std::string> overrides;
+// Opções reais do motor escolhidas pelo jogador (menu Áudio/Gráficos):
+// NÃO são limpas no boot — antes tudo voltava ao preset e o menu
+// parecia padrão mesmo com escolha salva.
+std::map<std::string,std::string> userOptions;
 unsigned geoMaxW=0,geoMaxH=0;
 // hwMode: 0 software, 1 GLES (gpu.h), 2 Vulkan (arena_vk.h).
 int hwMode=0;bool hwPs2=false,hwWide=false,hwStarted=false;
@@ -256,8 +260,9 @@ bool env(unsigned cmd,void* value){
         case RETRO_ENVIRONMENT_GET_VARIABLE:{
             auto v=(retro_variable*)value;
             if(!v||!v->key)return false;
+            auto uit=userOptions.find(v->key);
             auto it=overrides.find(v->key);
-            v->value=it!=overrides.end()?it->second.c_str():preset(v->key);
+            v->value=uit!=userOptions.end()?uit->second.c_str():it!=overrides.end()?it->second.c_str():preset(v->key);
             if(!strcmp(v->key,"armsx2_renderer"))v->value=profile&4096?"Vulkan":"OpenGL";
             if(!strcmp(v->key,"armsx2_upscale"))v->value=(const char*[]){"1x","2x","3x","4x"}[(profile>>13)&3];
             if(!strcmp(v->key,"ppsspp_backend"))v->value=profile&1048576?"none":profile&4096?"vulkan":"opengl";
@@ -278,8 +283,10 @@ bool env(unsigned cmd,void* value){
             if(!strcmp(v->key,"dolphin_cpu_core"))v->value=profile&256?"5":"4";
             if(!strcmp(v->key,"dolphin_call_back_audio_method"))v->value=profile&512?"0":"1";
             if(!strcmp(v->key,"dolphin_wiimote_default_device")&&(profile&192))v->value=profile&128?"nunchuk":"classic";
-            if(!strcmp(v->key,"dolphin_fastmem"))v->value="enabled";
-            if(!strcmp(v->key,"dolphin_fastmem_arena"))v->value="enabled";
+            // Fastmem desligado: no Android ele derruba o processo em
+            // vários aparelhos (app fecha ao abrir GC/Wii).
+            if(!strcmp(v->key,"dolphin_fastmem"))v->value="disabled";
+            if(!strcmp(v->key,"dolphin_fastmem_arena"))v->value="disabled";
             if(!strcmp(v->key,"dolphin_cpu_clock_rate"))v->value="1.00";
             if(!strcmp(v->key,"dolphin_emulation_speed"))v->value="0.0";
             if(!strcmp(v->key,"dolphin_efb_to_texture"))v->value="enabled";
@@ -586,7 +593,7 @@ bool boot(const char* lib,const char* ext,const char* file=nullptr){
         if(hwMode==1&&gpu::active)gpu::resize(std::min(geoMaxW,MAX_W),std::min(geoMaxH,MAX_H));
 #endif
     }
-    accum=left=right=0;divisor=strcmp(ext,"md")==0?5:1;
+    accum=left=right=0;divisor=1; // sem divisor: o Mega Drive entregava 1/5 das amostras achatadas (som abafado); a saída reamostra pra 48 kHz
     // SNES com mouse (padrão SuperRetro16): porta 1 vira mouse, o toque
     // na tela move o cursor e o toque pressiona o botão.
     if(!strcmp(ext,"sfc")&&(profile&(1<<29)))set_controller_port_device(0,RETRO_DEVICE_MOUSE);
@@ -598,6 +605,14 @@ bool boot(const char* lib,const char* ext,const char* file=nullptr){
 #include <jni.h>
 #define API(type,name) extern "C" JNIEXPORT type JNICALL Java_com_markys_arena_Multi_##name
 API(void,configure)(JNIEnv*,jclass,jint flags){profile=flags;}
+API(void,options)(JNIEnv* e,jclass,jstring text){
+    userOptions.clear();if(!text)return;
+    auto raw=e->GetStringUTFChars(text,nullptr);if(!raw)return;
+    std::string all=raw;e->ReleaseStringUTFChars(text,raw);
+    size_t at=0;while(at<all.size()){size_t end=all.find(';',at);std::string part=all.substr(at,end==std::string::npos?std::string::npos:end-at);
+        at=end==std::string::npos?all.size():end+1;size_t eq=part.find('=');
+        if(eq!=std::string::npos&&eq>0)userOptions[part.substr(0,eq)]=part.substr(eq+1);}
+}
 API(jboolean,attach)(JNIEnv* e,jclass,jobject view){if(!arena_vk::enabled)return gpu::attach(e,view);auto window=ANativeWindow_fromSurface(e,view);if(!window)return false;bool ok=arena_vk::rebind(window);ANativeWindow_release(window);return ok;}
 API(jboolean,snapshot)(JNIEnv* e,jclass,jintArray rgb){
  if(!gpu::active||!w||!h||w*h>unsigned(e->GetArrayLength(rgb))||!ensurePixels(w,h))return false;
@@ -767,39 +782,104 @@ API(void,key)(JNIEnv*,jclass,jint code,jboolean down){
 
 #ifndef HOST
 #include <aaudio/AAudio.h>
-static AAudioStream* stream=nullptr;
+#include <atomic>
+#include <mutex>
+// Saída de áudio da Arena (todos os motores): anel + reamostragem cúbica
+// pra taxa nativa do aparelho (48 kHz) + controle dinâmico de ritmo.
+// Antes: escrita bloqueante no fio do jogo, na taxa crua de cada núcleo
+// (32/44,1/223 kHz...) com reserva igual pra todos — o relógio do jogo e
+// o do aparelho divergiam e o som cortava/engasgava na maioria.
+// Agora quem escreve nunca bloqueia; o callback consome do anel e ajusta
+// a razão ±0,5% conforme o nível, sem mudar o tom de forma audível.
+namespace {
+AAudioStream* stream=nullptr;
+std::mutex audioMutex;
+std::vector<int16_t> ring; // quadros estéreo intercalados
+size_t ringHead=0,ringSize=0; // em quadros
+int srcRate=48000,outRate=48000,targetFrames=2880;
+double readPos=0; // posição fracionária dentro do anel
+std::atomic<int> audioVolume{100};
+std::atomic<int> audioDrops{0};
+bool audioPrimed=false;
+int16_t ringAt(size_t frame,int ch){
+    size_t cap=ring.size()/2;if(!cap)return 0;
+    return ring[((ringHead+frame)%cap)*2+ch];
+}
+aaudio_data_callback_result_t audioCallback(AAudioStream*,void*,void* data,int32_t frames){
+    int16_t* out=(int16_t*)data;
+    std::lock_guard<std::mutex> lock(audioMutex);
+    double ratio=double(srcRate)/outRate;
+    // Controle dinâmico: anel cheio demais acelera 0,5%, vazio desacelera.
+    double fill=targetFrames?double(ringSize)/targetFrames:1;
+    if(fill>1.25)ratio*=1.005;else if(fill<0.75)ratio*=0.995;
+    int vol=audioVolume.load();
+    for(int i=0;i<frames;i++){
+        if(!audioPrimed||ringSize<4){out[2*i]=out[2*i+1]=0;continue;}
+        size_t base=size_t(readPos);double frac=readPos-base;
+        for(int ch=0;ch<2;ch++){
+            // Catmull-Rom: bem melhor que linear nas taxas dos núcleos.
+            double p0=ringAt(base>0?base-1:0,ch),p1=ringAt(base,ch),
+                   p2=ringAt(base+1<ringSize?base+1:ringSize-1,ch),
+                   p3=ringAt(base+2<ringSize?base+2:ringSize-1,ch);
+            double v=p1+0.5*frac*(p2-p0+frac*(2*p0-5*p1+4*p2-p3+frac*(3*(p1-p2)+p3-p0)));
+            v=v*vol/100;out[2*i+ch]=int16_t(std::max(-32768.0,std::min(32767.0,v)));
+        }
+        readPos+=ratio;
+        size_t done=size_t(readPos);
+        if(done){done=std::min(done,ringSize>4?ringSize-4:0);
+            size_t cap=ring.size()/2;ringHead=(ringHead+done)%cap;ringSize-=done;readPos-=done;}
+        if(ringSize<4){audioPrimed=false;audioDrops++;}
+    }
+    return AAUDIO_CALLBACK_RESULT_CONTINUE;
+}
+}
 API(void,endAudio)(JNIEnv*,jclass){
- if(stream){AAudioStream_close(stream);stream=nullptr;}
+ if(stream){AAudioStream_requestStop(stream);AAudioStream_close(stream);stream=nullptr;}
+ std::lock_guard<std::mutex> lock(audioMutex);ringSize=0;ringHead=0;readPos=0;audioPrimed=false;
 }
 API(jboolean,startAudio)(JNIEnv*,jclass,jint rate,jint ms){
+ if(stream)return true;
+ if(rate<8000||rate>260000)return false;
  AAudioStreamBuilder* b=nullptr;
  if(AAudio_createStreamBuilder(&b)!=AAUDIO_OK)return false;
- int frames=rate*ms/1000;
  AAudioStreamBuilder_setChannelCount(b,2);
- AAudioStreamBuilder_setSampleRate(b,rate);
+ AAudioStreamBuilder_setSampleRate(b,48000);
  AAudioStreamBuilder_setFormat(b,AAUDIO_FORMAT_PCM_I16);
  AAudioStreamBuilder_setSharingMode(b,AAUDIO_SHARING_MODE_SHARED);
- AAudioStreamBuilder_setBufferCapacityInFrames(b,frames);
+ AAudioStreamBuilder_setPerformanceMode(b,AAUDIO_PERFORMANCE_MODE_LOW_LATENCY);
+ AAudioStreamBuilder_setDataCallback(b,audioCallback,nullptr);
  auto result=AAudioStreamBuilder_openStream(b,&stream);
  AAudioStreamBuilder_delete(b);
- if(result!=AAUDIO_OK){stream=nullptr;return false;}
- AAudioStream_setBufferSizeInFrames(stream,frames);
- static int16_t silence[16384]={};
- AAudioStream_write(stream,silence,frames/2>8192?8192:frames/2,0);
+ if(result!=AAUDIO_OK||!stream){stream=nullptr;return false;}
+ srcRate=rate;outRate=AAudioStream_getSampleRate(stream);
+ if(outRate<=0)outRate=48000;
+ targetFrames=std::max(480,rate*std::max(20,std::min(250,ms))/1000);
+ {std::lock_guard<std::mutex> lock(audioMutex);
+  ring.assign(size_t(targetFrames)*8,0);ringHead=0;ringSize=0;readPos=0;audioPrimed=false;}
+ audioDrops=0;
  if(AAudioStream_requestStart(stream)==AAUDIO_OK)return true;
  AAudioStream_close(stream);stream=nullptr;return false;
 }
 API(jint,writeAudio)(JNIEnv* e,jclass,jshortArray pcm,jint count,jint volume){
- static int16_t samples[MAX_SND];
- if(!stream||count<0||count>int(MAX_SND)||count%2||count>e->GetArrayLength(pcm))return -1;
- e->GetShortArrayRegion(pcm,0,count,samples);
- if(volume!=100)for(int i=0;i<count;i++)samples[i]=samples[i]*volume/100;
- for(int i=0;i<count;){
-  int sent=AAudioStream_write(stream,samples+i,(count-i)/2,100000000);
-  if(sent<=0)return -1;
-  i+=sent*2;
- }
- int drops=AAudioStream_getXRunCount(stream);
- return drops<0?0:drops;
+ if(!stream||count<0||count%2||count>e->GetArrayLength(pcm))return -1;
+ audioVolume=std::max(0,std::min(100,volume));
+ static thread_local std::vector<int16_t> samples;
+ samples.resize(count);
+ if(count)e->GetShortArrayRegion(pcm,0,count,samples.data());
+ std::lock_guard<std::mutex> lock(audioMutex);
+ size_t cap=ring.size()/2;if(!cap)return -1;
+ size_t frames=size_t(count)/2;
+ if(frames>cap){ // quadro gigante: fica só o fim, sem travar o jogo
+     samples.erase(samples.begin(),samples.begin()+(frames-cap)*2);frames=cap;audioDrops++;}
+ if(ringSize+frames>cap){ // estouro: descarta o mais velho, conta o corte
+     size_t drop=ringSize+frames-cap;ringHead=(ringHead+drop)%cap;ringSize-=drop;
+     readPos=std::max(0.0,readPos-double(drop));audioDrops++;}
+ size_t tail=(ringHead+ringSize)%cap;
+ size_t first=std::min(frames,cap-tail);
+ memcpy(&ring[tail*2],samples.data(),first*4);
+ if(frames>first)memcpy(ring.data(),samples.data()+first*2,(frames-first)*4);
+ ringSize+=frames;
+ if(!audioPrimed&&int(ringSize)>=targetFrames/2)audioPrimed=true;
+ return audioDrops.load();
 }
 #endif

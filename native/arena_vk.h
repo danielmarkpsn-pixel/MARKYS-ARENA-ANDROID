@@ -192,6 +192,14 @@ static bool present(unsigned w,unsigned h){
  lock_guard<recursive_mutex> g(gate);
  if(!src.create_info.image||!w||!h)return true;
  if(error||!chain||!waitSlot())return false;
+ // Tela girou (retrato->paisagem): a swapchain velha mantém o tamanho
+ // vertical e a imagem fica em pé com os controles deitados. Refaz.
+ VkSurfaceCapabilitiesKHR cap{};
+ if(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(api.gpu,surface,&cap)==VK_SUCCESS&&
+    cap.currentExtent.width!=UINT32_MAX&&
+    (cap.currentExtent.width!=extent.width||cap.currentExtent.height!=extent.height)){
+  dropChain();if(!buildChain())return false;
+ }
  auto& s=slots[indexNow];uint32_t ix=0;
  auto acquire=[&](){return vkAcquireNextImageKHR(api.device,chain,timeoutNs,s.acquired,VK_NULL_HANDLE,&ix);};
  auto res=acquire();
