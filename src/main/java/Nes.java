@@ -305,14 +305,16 @@ public class Nes extends Activity {
     void layoutStage(){stage.requestLayout();}
     public void onConfigurationChanged(Configuration cfg){super.onConfigurationChanged(cfg);releasePads();layoutStage();}
     protected void onResume(){super.onResume();background=false;}
-    protected void onPause(){penX=penY=-32768;background=true;axesMask=physical=triggerMask=0;releasePads();super.onPause();}
+    protected void onPause(){penX=penY=-32768;background=true;axesMask=physical=triggerMask=0;releasePads();if(ready&&!done)requests.offer(5);super.onPause();}
     protected void onDestroy(){done=true;super.onDestroy();}
-    void note(String s){String m=Lang.t(s);runOnUiThread(()->{if(!done)Toast.makeText(this,m,Toast.LENGTH_SHORT).show();});}
+    volatile boolean quiet;
+    void note(String s){if(quiet)return;String m=Lang.t(s);runOnUiThread(()->{if(!done)Toast.makeText(this,m,Toast.LENGTH_SHORT).show();});}
     int gameProfile;
     int latency(){return gameProfile==2?160:gameProfile==1?60:Performance.latency(prefs,id);}
     volatile Rect touchArea=new Rect();
     volatile int penX=-32768,penY=-32768;
     File staged;
+    File cartDir;
     // .3ds criptografado: recusa humana lendo só os cabeçalhos, antes de
     // copiar GBs para o cache.
     void checkCitra()throws Exception{
@@ -328,7 +330,7 @@ public class Nes extends Activity {
                 if(offset>=512)ncch=readFully(in,512);
             }
             if(ncch!=null&&Disc.citraEncrypted(ncch))
-                throw new IOException("Este .3ds está criptografado e o Citra não abre. Use a versão descriptografada (decrypted) do seu dump ou um .3dsx.");
+                throw new IOException("Este .3ds está criptografado e o Arena 3D Duplo não abre. Use a versão descriptografada (decrypted) do seu dump ou um .3dsx.");
         }
     }
     static byte[] readFully(InputStream in,int count)throws IOException{
@@ -564,7 +566,7 @@ public class Nes extends Activity {
         if(id==11&&(ext.equals("cue")||ext.equals("chd")))tag.append("cd-");
         else if(id==11&&!new File(folder,"neogeo.zip").exists())tag.append("aes-");
         for(byte b:hash.digest())tag.append(String.format("%02x",b&255));
-        if(id>=12||(id==11&&ext.equals("cue"))){
+        if(id>=12||id==2||id==5||id==11){
             File dir=new File(getCacheDir(),"disc-"+id);
             if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException();
             File stable=new File(dir,id==15?name.toLowerCase(java.util.Locale.ROOT):tag+"."+ext);
@@ -605,7 +607,11 @@ public class Nes extends Activity {
             byte[] bytes=Multi.cartridge(id,out.toByteArray());
             StringBuilder id=new StringBuilder(multi?"system-"+this.id+"-":"nes-");
             for(byte b:MessageDigest.getInstance("SHA-256").digest(bytes))id.append(String.format("%02x",b&255));
-            state=new AtomicFile(new File(getFilesDir(),id+".state"));return bytes;
+            state=new AtomicFile(new File(getFilesDir(),id+".state"));
+            // Pasta persistente por jogo: SRAM/bateria não mora mais no cache.
+            cartDir=new File(new File(getFilesDir(),"platform-"+this.id),id.toString());
+            if(!cartDir.isDirectory())cartDir.mkdirs();
+            return bytes;
         }
     }
     void backup(){
@@ -653,7 +659,7 @@ public class Nes extends Activity {
             if(multi)Multi.configure(Performance.flags(prefs,id)|(vulkan?4096:0)|(id==4?(nc?128:64):0));
             boolean direct=vulkan||gameProfile==1||(gameProfile==0&&Performance.direct(prefs,id)),meter=prefs.getBoolean("meter."+id,Performance.gc(id));
             int bound=-1,frames=0,shown=0;long start=0;
-            int timing=(Identity.gpu(id)||id==2||id==5||id==6||id>=11)?mount():multi?Multi.open(id,read(),getCacheDir().getAbsolutePath()):open(read(),getFilesDir().getAbsolutePath());
+            int timing=(Identity.gpu(id)||id==2||id==5||id==6||id>=11)?mount():multi?Multi.open(id,read(),cartDir.getAbsolutePath()):open(read(),cartDir.getAbsolutePath());
             if(vulkan){bound=vkGeneration;if(timing==0){if(!done)fallback();return;}}
             if(timing==0&&Identity.gpu(id)){note("Motor experimental indisponível. Confira o disco e o suporte OpenGL ES.");runOnUiThread(this::finish);return;}
             if(timing==0)throw new IOException();
@@ -700,7 +706,8 @@ public class Nes extends Activity {
                     if(cmd==3){
                         if(process(1)){runOnUiThread(this::finish);return;}
                         runOnUiThread(()->{exiting=false;paused=false;});
-                    }else{process(cmd);if(cmd==2)redraw=true;}
+                    }else if(cmd==5){quiet=true;process(1);quiet=false;}
+                    else{process(cmd);if(cmd==2)redraw=true;}
                 }
                 if(background||paused&&!redraw||!holder.getSurface().isValid()){
                     if(live){Multi.endAudio();live=false;}
