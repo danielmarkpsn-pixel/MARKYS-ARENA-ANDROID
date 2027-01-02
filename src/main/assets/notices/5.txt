@@ -1,9 +1,9 @@
-Componente: PPSSPP (núcleo libretro de PSP; inclui o aviso BSD do PSPSDK no início)
+Componente: PPSSPP (PSP) — fonte github.com/hrydgard/ppsspp; binário ARM64 do buildbot libretro (ppsspp_libretro_android.so.zip, 2027-01-02), sha256 de261ca5eb5bc610d214b4cfc510677cca336cf1d285e716749c1d2326ceba03; assets completos do repositório oficial (commit 2e97ea119f2024929a3359d180b96dd1149feccb)
 Licença: GNU General Public License v2 (GPLv2), com trechos sob aviso BSD do PSPSDK
-Component: PPSSPP (núcleo libretro de PSP; inclui o aviso BSD do PSPSDK no início)
-License: GNU General Public License v2 (GPLv2), com trechos sob aviso BSD do PSPSDK
-Componente: PPSSPP (núcleo libretro de PSP; inclui o aviso BSD do PSPSDK no início)
-Licencia: GNU General Public License v2 (GPLv2), com trechos sob aviso BSD do PSPSDK
+Component: PPSSPP (PSP) — source github.com/hrydgard/ppsspp; ARM64 binary from the libretro buildbot, sha256 above; complete official assets.
+License: GNU General Public License v2 (GPLv2), PSPSDK BSD notice parts
+Componente: PPSSPP (PSP) — fuente github.com/hrydgard/ppsspp; binario ARM64 del buildbot libretro, sha256 arriba; assets completos oficiales.
+Licencia: GNU General Public License v2 (GPLv2), aviso BSD de PSPSDK
 O texto da licença segue abaixo, sem alterações. / The license text follows below, unmodified. / El texto de la licencia sigue abajo, sin cambios.
 ----------------------------------------------------------------
 

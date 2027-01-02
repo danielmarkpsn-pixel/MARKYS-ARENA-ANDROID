@@ -1,8 +1,8 @@
-Componente: Dolphin (núcleo libretro de GameCube e Wii)
+Componente: Dolphin (GameCube/Wii) — fonte github.com/libretro/dolphin; binário ARM64 do buildbot libretro (nightly/android/latest/arm64-v8a/dolphin_libretro_android.so.zip, 2027-01-02), sha256 501c127c959e1d86a33a7f9131a7fe71288fc2577497b738e504be48f80ffe70
 Licença: GNU General Public License v2 (GPLv2)
-Component: Dolphin (núcleo libretro de GameCube e Wii)
+Component: Dolphin (GameCube/Wii) — source github.com/libretro/dolphin; ARM64 binary from the libretro buildbot, sha256 above.
 License: GNU General Public License v2 (GPLv2)
-Componente: Dolphin (núcleo libretro de GameCube e Wii)
+Componente: Dolphin (GameCube/Wii) — fuente github.com/libretro/dolphin; binario ARM64 del buildbot libretro, sha256 arriba.
 Licencia: GNU General Public License v2 (GPLv2)
 O texto da licença segue abaixo, sem alterações. / The license text follows below, unmodified. / El texto de la licencia sigue abajo, sin cambios.
 ----------------------------------------------------------------

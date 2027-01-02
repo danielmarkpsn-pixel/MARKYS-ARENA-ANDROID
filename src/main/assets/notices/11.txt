@@ -1,8 +1,8 @@
-Componente: Flycast (núcleo libretro de Dreamcast)
+Componente: Flycast (Dreamcast) — fonte github.com/libretro/flycast; binário ARM64 do buildbot libretro, sha256 863d00229a521f9f78ea29791845c36ba1c47cbecebbcc6c149904fa81a2e0e8
 Licença: GNU General Public License v2 (GPLv2)
-Component: Flycast (núcleo libretro de Dreamcast)
+Component: Flycast (Dreamcast) — source github.com/libretro/flycast; ARM64 binary from the libretro buildbot, sha256 above.
 License: GNU General Public License v2 (GPLv2)
-Componente: Flycast (núcleo libretro de Dreamcast)
+Componente: Flycast (Dreamcast) — fuente github.com/libretro/flycast; binario ARM64 del buildbot libretro, sha256 arriba.
 Licencia: GNU General Public License v2 (GPLv2)
 O texto da licença segue abaixo, sem alterações. / The license text follows below, unmodified. / El texto de la licencia sigue abajo, sin cambios.
 ----------------------------------------------------------------

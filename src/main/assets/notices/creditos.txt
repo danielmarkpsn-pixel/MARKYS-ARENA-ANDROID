@@ -1,5 +1,5 @@
 Créditos e licenças / Credits and licenses / Créditos y licencias
-MARKYS Arena — 16 consoles, 16 motores internos de código aberto
+MARKYS Arena — 19 plataformas, motores internos de código aberto
 
 [Português]
 A interface, as ilustrações, os ícones e os nomes de motor exibidos nas telas
@@ -17,7 +17,7 @@ Arena Cubo 3D (GameCube) — Dolphin — GPLv2 — 3
 Arena Branco 3D (Wii) — Dolphin — GPLv2 — 3
 Arena Disco 32 (PlayStation) — PCSX ReARMed — GPLv2 — 4
 Arena Portátil 16:9 (PSP) — PPSSPP — GPLv2, aviso BSD do PSPSDK — 5
-Arena Disco HLE (PlayStation 2) — Play! — BSD de 2 cláusulas — 6
+Arena Disco 64 (PlayStation 2) — ARMSX2 (fork do PCSX2) — GPL-3.0 — 6
 Arena Turbo 16 (Mega Drive) — ClownMDEmu — AGPLv3 — 7
 Arena 8-bit Plus (Master System) — Gearsystem — GPLv3 — 8
 Arena Cartucho 2600 (Atari 2600) — Stella 2014 — GPLv2 — 9
@@ -28,8 +28,8 @@ Arena 64-bit Jaguar (Atari Jaguar) — Virtual Jaguar — GPL-3.0 — 23
 Arena Computador ST (Atari ST) — hatariB — GPL-2.0-or-later — 24
 Arena Neo Geo (Neo Geo) — Geolith — BSD de 3 cláusulas, partes MIT — 10 e 15
 Arena GD-ROM (Dreamcast) — Flycast — GPLv2 — 11
-Arena 3D Duplo (Nintendo 3DS) — Citra — GPLv2 — 12
-Arena Dupla Tela (Nintendo DS) — melonDS — GPLv3, partes BSD/MIT — 13 e 16
+Arena 3D Duplo (Nintendo 3DS) — Azahar 2126.1 — GPLv2 — 12
+Arena Dupla Tela (Nintendo DS) — melonDS DS — GPLv3, partes BSD/MIT — 13 e 16
 Arena Fliperama (Arcade) — MAME 0.289 — GPL-2.0+, maioria BSD de 3 cláusulas — 14
 Arena Portátil Advance/Clássico/Cor (Game Boy Advance/Game Boy/Game Boy Color) — mGBA 0.11-199 — MPL-2.0 — 19
 Dependências libretro-common, ParaLLEl-RDP/RSP e Geolith — MIT/BSD — 15
@@ -67,7 +67,7 @@ Arena Cube 3D (GameCube) — Dolphin — GPLv2 — 3
 Arena White 3D (Wii) — Dolphin — GPLv2 — 3
 Arena Disc 32 (PlayStation) — PCSX ReARMed — GPLv2 — 4
 Arena Portable 16:9 (PSP) — PPSSPP — GPLv2, PSPSDK BSD notice — 5
-Arena Disc HLE (PlayStation 2) — Play! — BSD 2-Clause — 6
+Arena Disc 64 (PlayStation 2) — ARMSX2 (PCSX2 fork) — GPL-3.0 — 6
 Arena Turbo 16 (Mega Drive) — ClownMDEmu — AGPLv3 — 7
 Arena 8-bit Plus (Master System) — Gearsystem — GPLv3 — 8
 Arena Cartridge 2600 (Atari 2600) — Stella 2014 — GPLv2 — 9
@@ -78,8 +78,8 @@ Arena 64-bit Jaguar (Atari Jaguar) — Virtual Jaguar — GPL-3.0 — 23
 Arena ST Computer (Atari ST) — hatariB — GPL-2.0-or-later — 24
 Arena Neo Geo (Neo Geo) — Geolith — BSD 3-Clause, MIT parts — 10 and 15
 Arena GD-ROM (Dreamcast) — Flycast — GPLv2 — 11
-Arena Dual 3D (Nintendo 3DS) — Citra — GPLv2 — 12
-Arena Dual Screen (Nintendo DS) — melonDS — GPLv3, BSD/MIT parts — 13 and 16
+Arena Dual 3D (Nintendo 3DS) — Azahar 2126.1 — GPLv2 — 12
+Arena Dual Screen (Nintendo DS) — melonDS DS — GPLv3, BSD/MIT parts — 13 and 16
 Arena Arcade (Arcade) — MAME 0.289 — GPL-2.0+, mostly BSD 3-Clause — 14
 Arena Portable Advance/Classic/Color (Game Boy Advance/Game Boy/Game Boy Color) — mGBA 0.11-199 — MPL-2.0 — 19
 libretro-common, ParaLLEl-RDP/RSP and Geolith dependencies — MIT/BSD — 15
@@ -117,7 +117,7 @@ Arena Cubo 3D (GameCube) — Dolphin — GPLv2 — 3
 Arena Blanco 3D (Wii) — Dolphin — GPLv2 — 3
 Arena Disco 32 (PlayStation) — PCSX ReARMed — GPLv2 — 4
 Arena Portátil 16:9 (PSP) — PPSSPP — GPLv2, aviso BSD de PSPSDK — 5
-Arena Disco HLE (PlayStation 2) — Play! — BSD de 2 cláusulas — 6
+Arena Disco 64 (PlayStation 2) — ARMSX2 (fork do PCSX2) — GPL-3.0 — 6
 Arena Turbo 16 (Mega Drive) — ClownMDEmu — AGPLv3 — 7
 Arena 8-bit Plus (Master System) — Gearsystem — GPLv3 — 8
 Arena Cartucho 2600 (Atari 2600) — Stella 2014 — GPLv2 — 9
@@ -128,8 +128,8 @@ Arena 64-bit Jaguar (Atari Jaguar) — Virtual Jaguar — GPL-3.0 — 23
 Arena Computadora ST (Atari ST) — hatariB — GPL-2.0-or-later — 24
 Arena Neo Geo (Neo Geo) — Geolith — BSD de 3 cláusulas, partes MIT — 10 y 15
 Arena GD-ROM (Dreamcast) — Flycast — GPLv2 — 11
-Arena 3D Doble (Nintendo 3DS) — Citra — GPLv2 — 12
-Arena Doble Pantalla (Nintendo DS) — melonDS — GPLv3, partes BSD/MIT — 13 y 16
+Arena 3D Doble (Nintendo 3DS) — Azahar 2126.1 — GPLv2 — 12
+Arena Doble Pantalla (Nintendo DS) — melonDS DS — GPLv3, partes BSD/MIT — 13 y 16
 Arena Arcade (Arcade) — MAME 0.289 — GPL-2.0+, mayoría BSD de 3 cláusulas — 14
 Arena Portátil Advance/Clásico/Color (Game Boy Advance/Game Boy/Game Boy Color) — mGBA 0.11-199 — MPL-2.0 — 19
 Dependencias libretro-common, ParaLLEl-RDP/RSP y Geolith — MIT/BSD — 15

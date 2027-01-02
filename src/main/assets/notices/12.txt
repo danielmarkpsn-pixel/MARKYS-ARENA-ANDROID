@@ -1,8 +1,8 @@
-Componente: Citra (núcleo libretro de Nintendo 3DS)
+Componente: Azahar 2126.1 (Nintendo 3DS, sucessor ativo do Citra) — fonte github.com/azahar-emu/azahar; binário oficial da release 2126.1 (azahar-libretro-android-arm64-v8a-2126.1.zip), sha256 50aae1988f00e2f2180edb7eeaef4467749ea869f180b8bb7c9d6a5af91f821d
 Licença: GNU General Public License v2 (GPLv2)
-Component: Citra (núcleo libretro de Nintendo 3DS)
+Component: Azahar 2126.1 (Nintendo 3DS, active Citra successor) — source github.com/azahar-emu/azahar; official 2126.1 release binary, sha256 above.
 License: GNU General Public License v2 (GPLv2)
-Componente: Citra (núcleo libretro de Nintendo 3DS)
+Componente: Azahar 2126.1 (Nintendo 3DS, sucesor activo de Citra) — fuente github.com/azahar-emu/azahar; binario oficial 2126.1, sha256 arriba.
 Licencia: GNU General Public License v2 (GPLv2)
 O texto da licença segue abaixo, sem alterações. / The license text follows below, unmodified. / El texto de la licencia sigue abajo, sin cambios.
 ----------------------------------------------------------------

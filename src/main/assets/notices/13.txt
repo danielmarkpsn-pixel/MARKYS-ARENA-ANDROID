@@ -1,8 +1,8 @@
-Componente: melonDS (núcleo libretro de Nintendo DS; avisos BSD e MIT de partes no arquivo 16)
+Componente: melonDS DS (Nintendo DS, núcleo atual) — fonte github.com/JesseTG/melonds-ds; binário ARM64 do buildbot libretro (melondsds_libretro_android.so.zip, 2027-01-02), sha256 9915df9386e7dec21ef1a9584e56d1fb1386ff60e5cc3b5ea411b5926a02d8a0
 Licença: GNU General Public License v3 (GPLv3)
-Component: melonDS (núcleo libretro de Nintendo DS; avisos BSD e MIT de partes no arquivo 16)
+Component: melonDS DS (Nintendo DS, current core) — source github.com/JesseTG/melonds-ds; ARM64 binary from the libretro buildbot, sha256 above.
 License: GNU General Public License v3 (GPLv3)
-Componente: melonDS (núcleo libretro de Nintendo DS; avisos BSD e MIT de partes no arquivo 16)
+Componente: melonDS DS (Nintendo DS, núcleo actual) — fuente github.com/JesseTG/melonds-ds; binario ARM64 del buildbot libretro, sha256 arriba.
 Licencia: GNU General Public License v3 (GPLv3)
 O texto da licença segue abaixo, sem alterações. / The license text follows below, unmodified. / El texto de la licencia sigue abajo, sin cambios.
 ----------------------------------------------------------------
