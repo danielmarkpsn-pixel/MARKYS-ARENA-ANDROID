@@ -317,7 +317,7 @@ Abra Consoles → Perfis de emulação. Cada motor interno recebe opções na ab
 | PSP | [PPSSPP](https://www.ppsspp.org/docs/settings/graphics/) interno por software ou Vulkan em escala original. No externo, experimentar Vulkan em 1×. |
 | Mega Drive | ClownMDEmu com leitura do campo de região em 0x1F0. Prioridade EUA, Europa e Japão. Cabeçalho desconhecido usa NTSC internacional. Filtro passa-baixas ligado. |
 | Master System | [Gearsystem](https://docs.libretro.com/library/gearsystem/) com detecção de região, mapper, frequência e FM. |
-| Atari 2600 | Stella 2014 em 24 bits, filtro de áudio a 60% e sem mesclar quadros. |
+| Atari (2600/5200/7800/800/Lynx/Jaguar/ST) | Um Atari só na prateleira: a máquina é detectada pelo arquivo e abre no motor certo (Stella 2014, Atari800 com AltirraOS livre, ProSystem, Handy, Virtual Jaguar em HLE/budboot, hatariB com EmuTOS). Lynx pede `lynxboot.img` do usuário; as outras BIOS são opcionais. Teclado touch nos computadores e no keypad do 5200, keypad do Jaguar, rotação automática no Lynx. |
 | Neo Geo | [Geolith](https://docs.libretro.com/library/geolith/) MVS americano, 4∶3. Forneça a BIOS compatível. |
 | GameCube | [Dolphin](https://dolphin-emu.org/docs/guides/performance-guide/) externo em 1×, 100%, sem AA. Comparar Vulkan e OpenGL por aparelho. |
 | Wii | Dolphin externo em 1× e 100%. Escolher controles de movimento e acessórios por jogo. |
