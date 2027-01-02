@@ -7,7 +7,11 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 
 final class Performance {
- static boolean vulkan(SharedPreferences p,int i){return (gc(i)||i==6)&&p.getBoolean("vk."+i,false);}
+ // PS2: Vulkan é o padrão (como no padrão que o dan enviou); OpenGL ES é a
+ // alternativa selecionável e o retorno automático se o Vulkan falhar.
+ static boolean vulkan(SharedPreferences p,int i){return (gc(i)||i==6||i==7||i==13)&&p.getBoolean("vk."+i,true);}
+ static int scale(SharedPreferences p,int i){return Math.max(0,Math.min(2,p.getInt("scale."+i,i==6||i==13?1:0)));}
+ static int upscale(SharedPreferences p){return Math.max(0,Math.min(3,p.getInt("ps2.upscale",0)));}
  static boolean gc(int id){return id==3||id==4;}
  // Clamp: preferência corrompida não pode virar buffer de áudio gigante/overflow.
  static int latency(SharedPreferences p,int i){return Math.max(20,Math.min(250,p.getInt("latency."+i,gc(i)?110:60)));}
@@ -128,18 +132,19 @@ final class Performance {
   if(i==4)label("Escolha Classic ou Nunchuk ao abrir cada jogo.",14,ink);
   module("Gráficos",gc(i)?"Filtros, renderização e shaders":"Filtros de tela");
   LinearLayout graphics=rows;
-  boolean available=(gc(i)||i==6)&&a.getPackageManager().hasSystemFeature("android.hardware.vulkan.version");
+  boolean available=(gc(i)||i==6||i==7||i==13)&&a.getPackageManager().hasSystemFeature("android.hardware.vulkan.version");
   if(available)title("MOTOR GRÁFICO");
-  RadioGroup renderer=available?options(new String[]{i==6?"Software":"OpenGL ES","Vulkan  •  experimental"},vulkan(prefs,i)?1:0):null;
+  RadioGroup renderer=available?options(new String[]{"OpenGL ES  •  alternativa","Vulkan  •  padrão"},vulkan(prefs,i)?1:0):null;
   if(available)label("Vulkan usa saída direta na GPU. A alteração vale na próxima partida interna.",13,Main.SOFT);
   title("VÍDEO   /   FILTRO DE TELA");
-  RadioGroup fx=options(new String[]{"Nítido  •  sem suavização","CRT  •  linhas horizontais","LCD  •  grade fina"},clamp(prefs.getInt("fx."+i,0),2));
+  RadioGroup fx=i==0?options(new String[]{"Nítido  •  sem suavização","CRT  •  linhas horizontais","LCD  •  grade fina","Suave  •  alta qualidade","HQ  •  suave com linhas leves"},clamp(prefs.getInt("fx."+i,0),4))
+   :options(new String[]{"Nítido  •  sem suavização","CRT  •  linhas horizontais","LCD  •  grade fina"},clamp(prefs.getInt("fx."+i,0),2));
   rows=sheets.get("Interface");
   Switch logo=toggle("Mostrar imagem do console na barra",prefs.getBoolean("mark."+i,true));
   rows=general;
   title("CPU   /   EMULAÇÃO");
   RadioGroup cpu=gc(i)?options(new String[]{"JIT ARM64  •  desempenho","Interpretador com cache  •  diagnóstico lento"},(flags(prefs,i)&256)==0?0:1):null;
-  if(i==7){title("MOTOR DA ARENA   •   OPENGL ES 3.2");label("Este motor integrado usa HLE e dispensa BIOS.",14,Main.SOFT);}else if(cpu==null)label("Processador definido pelo núcleo integrado.",14,Main.SOFT);
+  if(i==7){title("MOTOR DA ARENA   •   ARENA DISCO 64");label("BIOS do seu PS2 obrigatória em Consoles > PlayStation 2 > Selecionar BIOS. Ajustes por jogo da base de compatibilidade entram automaticamente; memory cards ficam no aparelho.",14,Main.SOFT);}else if(cpu==null)label("Processador definido pelo núcleo integrado.",14,Main.SOFT);
   rows=graphics;
   RadioGroup output=null,compilation=null;Switch[] tuning=new Switch[6];
   module("Áudio","Volume, motor de saída e latência");
@@ -155,6 +160,30 @@ final class Performance {
     renderer.setOnCheckedChangeListener((group,checked)->refresh.run());refresh.run();
    }
   }
+  RadioGroup upscale=null,gscale=null,snesMotor=null,snesFx=null,snesRegion=null;Switch snesLle=null,pspSoft=null,snesGamma=null,snesCrop=null,snesMouse=null,snesRewind=null;
+  if(gc(i)||i==6||i==13){title("RESOLUÇÃO INTERNA");gscale=options(new String[]{"1×  •  nativa","2×  •  mais nítida"+(i==6||i==13?" (padrão)":""),"3×  •  exige GPU forte"},scale(prefs,i));label("Desempenho primeiro: suba só se o jogo estiver folgado.",13,Main.SOFT);}
+  if(i==0){
+   // SNES no padrão que o dan enviou (SuperRetro16): motor escolhível,
+   // chips, Super FX, região, gama, mouse e voltar no tempo. O que
+   // ainda não existe é nomeado, sem fingir.
+   title("MOTOR   /   ARENA PIXEL 16");
+   snesMotor=options(new String[]{"Desempenho  •  o mais rápido (padrão)","Equilibrado  •  precisão e velocidade","Precisão máxima  •  o mais fiel, mais pesado"},clamp(prefs.getInt("snes.motor",0),2));
+   label("Três motores embutidos. Troque se um jogo falhar ou se quiser a imagem mais fiel ao console.",13,Main.SOFT);
+   title("CHIPS ESPECIAIS");snesLle=toggle("Chips especiais em LLE (preciso, mais pesado)",prefs.getBoolean("snes.lle",false));label("Desligado usa HLE rápido. Ligue se um jogo com chip especial falhar.",13,Main.SOFT);
+   title("SUPER FX   /   VELOCIDADE DO CHIP");
+   snesFx=options(new String[]{"100%  •  original (padrão)","150%  •  mais fluido","200%  •  bem mais fluido","300%  •  máximo, pode quebrar o jogo"},clamp(prefs.getInt("snes.superfx",0),3));
+   title("REGIÃO");
+   snesRegion=options(new String[]{"Automática  •  pelo cartucho (padrão)","NTSC  •  60 Hz","PAL  •  50 Hz"},clamp(prefs.getInt("snes.region",0),2));
+   title("IMAGEM E CONTROLE");
+   snesGamma=toggle("Gama do console (cores como na TV da época)",prefs.getBoolean("snes.gamma",false));
+   snesCrop=toggle("Cortar bordas pretas (overscan)",prefs.getBoolean("snes.crop",false));
+   snesMouse=toggle("Mouse do SNES no toque (jogos de mouse)",prefs.getBoolean("snes.mouse",false));
+   label("Com o mouse ligado, o toque na tela move o cursor e pressiona o botão. Desligue pros jogos normais.",13,Main.SOFT);
+   snesRewind=toggle("Voltar no tempo (segure VOLTAR na barra)",prefs.getBoolean("snes.rewind",true));
+   label("Turbo: segure TURBO na barra pra acelerar. Códigos e espaços de save ficam no menu de pausa. Ainda não tem: 2 jogadores, rede, Chromecast e nuvem.",13,Main.SOFT);
+  }
+  if(i==6){title("RENDERIZAÇÃO");pspSoft=toggle("Software (último recurso, lento)",prefs.getBoolean("psp.software",false));label("Padrão: Vulkan, depois OpenGL ES. Software só se a GPU falhar.",13,Main.SOFT);}
+  if(i==7){title("RESOLUÇÃO INTERNA");upscale=options(new String[]{"1×  •  nativa (padrão)","2×  •  mais nítida","3×  •  exige GPU forte","4×  •  exige GPU muito forte"},upscale(prefs));label("Comece em 1×. Suba só se o jogo estiver folgado; resolução maior pode derrubar a velocidade.",13,Main.SOFT);}
   Switch fork=null;
   if(gc(i)){
    // Chave de preferência "mmjr." mantida de propósito: renomear apagaria a escolha já salva do jogador. É nome interno, nunca exibido.
@@ -164,7 +193,7 @@ final class Performance {
    rows=graphics;
    int mask=flags(prefs,i);
    title("SHADERS   /   COMPILAÇÃO");
-   compilation=options(new String[]{"Síncrona","Assíncrona  •  pular efeitos em preparo","Completos  •  síncrona","Completos  •  assíncrona"},(mask&2048)!=0?3:(mask&1024)!=0?2:(mask&2)!=0?1:0);
+   compilation=options(new String[]{"Síncrona","Assíncrona  •  pular efeitos em preparo","Completos  •  síncrona","Completos  •  assíncrona (padrão)"},(mask&2097152)!=0?0:(mask&1024)!=0?2:(mask&2)!=0?1:3);
    module("Avançado","Quadros, profundidade e acesso à imagem");
    LinearLayout advanced=rows;
    String[] labels={"CPU em dois núcleos","Shaders assíncronos","Ignorar quadros duplicados","DSP de alta precisão (LLE)","Profundidade rápida","Acesso da CPU à imagem (EFB)"};
@@ -194,24 +223,31 @@ final class Performance {
   if(host instanceof Main)tools((Main)host,i);
   rows=home;
   Switch useFork=fork;
-  RadioGroup mode=output,shaders=compilation;
+  RadioGroup mode=output,shaders=compilation,scale=upscale,gScale=gscale,motor=snesMotor,sfx=snesFx,region=snesRegion;Switch lle=snesLle,soft=pspSoft,gamma=snesGamma,crop=snesCrop,mouse=snesMouse,rewind=snesRewind;
   scroll=new ScrollView(a);open(sheets.getOrDefault(start,home));
   dialog=new AlertDialog.Builder(a).setView(scroll).setPositiveButton(Lang.t("Aplicar"),(d,w)->{
    SharedPreferences.Editor edit=prefs.edit().putInt("latency."+i,values[option(buffer)]).putBoolean("meter."+i,meter.isChecked());
    if(useFork!=null)edit.putBoolean("mmjr."+i,useFork.isChecked());
    edit.putBoolean("vk."+i,available&&option(renderer)==1);
+   if(scale!=null)edit.putInt("ps2.upscale",option(scale));
+   if(gScale!=null)edit.putInt("scale."+i,option(gScale));
+   if(lle!=null)edit.putBoolean("snes.lle",lle.isChecked());
+   if(motor!=null)edit.putInt("snes.motor",option(motor)).putInt("snes.superfx",option(sfx)).putInt("snes.region",option(region))
+    .putBoolean("snes.gamma",gamma.isChecked()).putBoolean("snes.crop",crop.isChecked())
+    .putBoolean("snes.mouse",mouse.isChecked()).putBoolean("snes.rewind",rewind.isChecked());
+   if(soft!=null)edit.putBoolean("psp.software",soft.isChecked());
    edit.putBoolean("mark."+i,logo.isChecked());
    if(sync==null)edit.putInt("volume."+i,volume.getProgress());
    edit.putInt("fx."+i,option(fx)).putBoolean("aa."+i,option(engine)==1).putBoolean("pad."+i,option(input)==0);
    if(mode!=null)edit.putBoolean("direct."+i,option(mode)==0);
    if(gc(i)){
     int bits=option(cpu)*256+(push.isChecked()?512:0);for(int k=0;k<6;k++)if(k!=1&&tuning[k].isChecked())bits|=1<<k;
-    bits|=new int[]{0,2,1024,2048}[option(shaders)];
+    bits|=new int[]{2097152,2,1024,2048}[option(shaders)];
     bits|=flags(prefs,i)&~0xF3F; // preserva bits que esta tela não conhece
     edit.putInt("gpu.flags."+i,bits);
    }
    if(sync!=null)sync.setChecked(option(input)==0);edit.apply();
-  }).setNeutralButton(Lang.t("Padrão"),(d,w)->prefs.edit().remove("mmjr."+i).remove("vk."+i).remove("mark."+i).remove("aa."+i).remove("fx."+i).remove("pad."+i).remove("direct."+i).remove("gpu.flags."+i).remove("latency."+i).remove("meter."+i).remove("volume."+i).apply()).setNegativeButton(Lang.t("Cancelar"),null).create();
+  }).setNeutralButton(Lang.t("Padrão"),(d,w)->prefs.edit().remove("mmjr."+i).remove("vk."+i).remove("mark."+i).remove("aa."+i).remove("fx."+i).remove("pad."+i).remove("direct."+i).remove("gpu.flags."+i).remove("latency."+i).remove("meter."+i).remove("volume."+i).remove("ps2.upscale").remove("scale."+i).remove("snes.lle").remove("snes.motor").remove("snes.superfx").remove("snes.region").remove("snes.gamma").remove("snes.crop").remove("snes.mouse").remove("snes.rewind").remove("psp.software").apply()).setNegativeButton(Lang.t("Cancelar"),null).create();
   dialog.setOnKeyListener((d,key,event)->{
    if(key!=KeyEvent.KEYCODE_BACK||body==home)return false;
    if(event.getAction()==KeyEvent.ACTION_UP)open(home);

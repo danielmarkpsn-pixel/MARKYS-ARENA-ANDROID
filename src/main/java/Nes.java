@@ -27,8 +27,8 @@ public class Nes extends Activity {
     boolean vulkan;
     int vkGeneration;
     void fallback(){
-        prefs.edit().remove("per."+id+"."+getIntent().getDataString()).remove("vk."+id).remove("vk.pending."+id).commit();
-        note("Falha no Vulkan. Reabra o jogo com o motor padrão.");
+        prefs.edit().remove("per."+id+"."+getIntent().getDataString()).putBoolean("vk."+id,false).remove("vk.pending."+id).commit();
+        note("Falha no Vulkan. Reabra o jogo com OpenGL ES.");
         runOnUiThread(this::finish);
     }
     SurfaceView screen;
@@ -39,7 +39,7 @@ public class Nes extends Activity {
     int reach,deckSize,dead;
     LinearLayout bar;
     boolean nc,full;
-    volatile int aux,thumb,external,triggerMask;
+    volatile int aux,thumb,thumbR,external,externalR,triggerMask;
     View effect;
     static int pair(float x,float y){
         return (Math.round(Math.max(-1,Math.min(1,x))*32767)&65535)|(Math.round(Math.max(-1,Math.min(1,y))*32767)<<16);
@@ -59,7 +59,17 @@ public class Nes extends Activity {
             return true;
         });return v;
     }
-    void releasePads(){aux=thumb=external=triggerMask=0;pad.release();actions.release();}
+    void releasePads(){aux=thumb=thumbR=external=externalR=triggerMask=0;turbo=rewindHeld=false;pad.release();actions.release();}
+    // Segurar pra agir (TURBO acelera, VOLTAR volta no tempo — padrão SNES).
+    TextView holdAction(String label,java.util.function.Consumer<Boolean> set){
+        TextView v=key(label,()->{});v.setTextSize(12);v.setTypeface(Typeface.DEFAULT_BOLD);
+        v.setOnTouchListener((button,e)->{
+            int a=e.getActionMasked();
+            if(a==MotionEvent.ACTION_DOWN&&!paused){set.accept(true);button.setBackgroundColor(Identity.tint(id,45));}
+            if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL){set.accept(false);button.setBackgroundColor(Color.TRANSPARENT);}
+            return true;
+        });return v;
+    }
     class Deck extends ViewGroup {
         Deck(){super(Nes.this);setMotionEventSplittingEnabled(true);setBackgroundColor(Main.BG);}
         DeckPlan plan;
@@ -188,6 +198,30 @@ public class Nes extends Activity {
         Switch controls=new Switch(this);
         panel.addView(key("Salvar partida",()->{requests.offer(1);dialog.dismiss();}),-1,dp(48));
         panel.addView(key("Carregar partida",()->{requests.offer(2);dialog.dismiss();}),-1,dp(48));
+        if(id==0){
+            TextView slots=caption("ESPAÇO DE SAVE   •   "+Lang.t("atual")+" "+(slot+1),13,ink);slots.setLetterSpacing(.09f);panel.addView(slots);
+            LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);
+            for(int s=0;s<4;s++){final int chosen=s;
+                TextView b=key(String.valueOf(s+1),()->{slot=chosen;slots.setText("ESPAÇO DE SAVE   •   "+Lang.t("atual")+" "+(slot+1));note("Espaço de save "+(slot+1));});
+                if(s==slot)b.setTextColor(ink);
+                row.addView(b,new LinearLayout.LayoutParams(0,dp(48),1));
+            }
+            panel.addView(row);
+            panel.addView(key("Códigos (cheats) deste jogo   ›",()->{
+                String cheatKey="cheat."+getIntent().getDataString();
+                EditText input=new EditText(this);input.setMinLines(4);input.setGravity(Gravity.TOP);
+                input.setHint("XXXX-XXXX");input.setText(prefs.getString(cheatKey,""));
+                input.setTextColor(Main.WHITE);input.setHintTextColor(Main.SOFT);
+                new android.app.AlertDialog.Builder(this).setTitle(Lang.t("Códigos (cheats) deste jogo"))
+                  .setMessage(Lang.t("Um código por linha: Game Genie (XXXX-XXXX), Pro Action Replay (8 dígitos) ou endereço:valor. Apague tudo pra desligar."))
+                  .setView(input)
+                  .setNegativeButton(Lang.t("Cancelar"),null)
+                  .setPositiveButton(Lang.t("Aplicar"),(d,w)->{
+                      prefs.edit().putString(cheatKey,input.getText().toString()).apply();
+                      requests.offer(6);
+                  }).show();
+            }),-1,dp(48));
+        }
         panel.addView(key("Sair do jogo",()->{dialog.dismiss();screen.postDelayed(this::askExit,120);}),-1,dp(48));
         controls.setText(Lang.t("Mostrar controles  •  desligue para tela cheia"));controls.setChecked(pad.getVisibility()==View.VISIBLE);
         for(Switch sw:new Switch[]{controls}){sw.setTextColor(Main.WHITE);sw.setMinHeight(dp(48));panel.addView(sw);}
@@ -268,6 +302,7 @@ public class Nes extends Activity {
         strip.add(key("‹ Sair",this::askExit));strip.add(pause);
         for(Multi.Key k:(id==10?Multi.layoutAtari(machine):Multi.layout(id)))if(k.mask==4||k.mask==8)strip.add(hold(id==4?(nc?(k.mask==4?"2":"1"):(k.mask==4?"−":"+")):k.label,k.mask));
         if(id==10&&Atari.keyboard(machine))strip.add(key("Teclado",this::keyboard));
+        if(id==0){strip.add(holdAction("VOLTAR",on->rewindHeld=on));strip.add(holdAction("TURBO",on->turbo=on));}
         for(TextView v:strip)
             bar.addView(v,new LinearLayout.LayoutParams(0,dp(48),1));
         root.addView(bar,-1,-2);
@@ -281,7 +316,7 @@ public class Nes extends Activity {
         });
         pad=new Pad(false);actions=new Pad(true);pad.stick=nc||prefs.getBoolean("stick."+id,true);pad.setVisibility(prefs.getBoolean("pad."+id,true)?View.VISIBLE:View.GONE);actions.setVisibility(pad.getVisibility());stage.addView(screen);
         screen.setOnClickListener(v->{if(full)toggle();});
-        if(id==13||id==14)screen.setOnTouchListener((v,e)->{
+        if(id==13||id==14||id==4||(id==0&&prefs.getBoolean("snes.mouse",false)))screen.setOnTouchListener((v,e)->{
             Rect r=touchArea;int a=e.getActionMasked();
             if(a==MotionEvent.ACTION_DOWN&&full&&e.getY()<r.centerY()){toggle();return true;}
             if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL||!r.contains((int)e.getX(),(int)e.getY())){
@@ -292,10 +327,11 @@ public class Nes extends Activity {
             return true;
         });
         int fx=prefs.getInt("fx."+id,0);
+        smooth=fx==3||fx==4; // Suave/HQ do SNES: bilinear de alta qualidade
         effect=new View(this);
-        if(fx!=0){
+        if(fx==1||fx==2||fx==4){
             Bitmap tile=Bitmap.createBitmap(4,4,Bitmap.Config.ARGB_8888);
-            for(int j=0;j<4;j++){tile.setPixel(j,3,0x40000000);if(fx==2)tile.setPixel(3,j,0x30000000);}
+            for(int j=0;j<4;j++){tile.setPixel(j,3,fx==4?0x24000000:0x40000000);if(fx==2)tile.setPixel(3,j,0x30000000);}
             android.graphics.drawable.BitmapDrawable grid=new android.graphics.drawable.BitmapDrawable(getResources(),tile);
             grid.setTileModeXY(Shader.TileMode.REPEAT,Shader.TileMode.REPEAT);effect.setBackground(grid);
         }
@@ -308,6 +344,8 @@ public class Nes extends Activity {
     protected void onResume(){super.onResume();background=false;}
     protected void onPause(){penX=penY=-32768;background=true;axesMask=physical=triggerMask=0;releasePads();if(ready&&!done)requests.offer(5);super.onPause();}
     protected void onDestroy(){done=true;super.onDestroy();}
+    volatile boolean turbo,rewindHeld;
+    volatile int slot;
     volatile boolean quiet;
     void note(String s){if(quiet)return;String m=Lang.t(s);runOnUiThread(()->{if(!done)Toast.makeText(this,m,Toast.LENGTH_SHORT).show();});}
     int gameProfile;
@@ -519,6 +557,15 @@ public class Nes extends Activity {
     void syncSram(File folder,File dir,String tag,boolean toCache){
         syncFiles(folder,dir,toCache,name->name.equals(tag+".srm")||name.equals(tag+".sav"));
     }
+    void copyAssets(String path,File dest)throws Exception{
+        String[] list=getAssets().list(path);
+        if(list!=null&&list.length>0){dest.mkdirs();for(String n:list)copyAssets(path+"/"+n,new File(dest,n));return;}
+        if(dest.exists()&&dest.length()>0)return;
+        dest.getParentFile().mkdirs();
+        try(InputStream src=getAssets().open(path);OutputStream out=new FileOutputStream(dest)){
+            byte[] buf=new byte[32768];int read;while((read=src.read(buf))!=-1)out.write(buf,0,read);
+        }
+    }
     int mount()throws Exception{
         String name=getIntent().getStringExtra("name");
         if(name==null||!Disc.supported(id,name))throw new IOException();
@@ -529,18 +576,16 @@ public class Nes extends Activity {
             progress("Preparando "+Identity.title[id]);
             DolphinAssets.prepare(folder,getAssets().open("dolphin-sys.zip"),prefs.getBoolean("mmjr."+id,false)?getAssets().open("mmjr.profile"):null);
         }
-        if(id==6){
-            File assets=new File(folder,"PPSSPP");
-            if(!assets.isDirectory()&&!assets.mkdirs())throw new IOException();
-            for(String filename:new String[]{"ppge_atlas.zim","ppge_atlas.meta"}){
-                try(InputStream src=getAssets().open("PPSSPP/"+filename);
-                    OutputStream out=new FileOutputStream(new File(assets,filename))){
-                    byte[] buf=new byte[32768];int read;
-                    while((read=src.read(buf))!=-1)out.write(buf,0,read);
-                }
-            }
+        if(id==6)copyAssets("PPSSPP",new File(folder,"PPSSPP")); // assets completos, sem enxugar
+        if(id==7){
+            // BIOS obrigatória: <system>/pcsx2/bios (armsx2_bios=auto).
+            // Memory cards e ajustes persistem em platform-7/pcsx2.
+            for(String sub:new String[]{"pcsx2/bios","pcsx2/memcards","pcsx2/cheats","pcsx2/inis","memcards"})new File(folder,sub).mkdirs();
+            File[] bios=new File(folder,"pcsx2/bios").listFiles();
+            boolean ready=false;if(bios!=null)for(File f:bios)if(f.isFile()&&f.length()==4194304)ready=true;
+            if(!ready)throw new IOException("BIOS do PS2 não vinculada. Vincule a BIOS do seu console (SCPH*.BIN de 4 MiB) em Consoles > PlayStation 2 > Selecionar BIOS.");
         }
-        if(id==13&&ext.equals("3ds"))checkCitra();
+        if(id==13&&(ext.equals("3ds")||ext.equals("cci")||ext.equals("cxi")))checkCitra();
         staged=File.createTempFile("arena-", "."+ext,getCacheDir());
         MessageDigest hash=MessageDigest.getInstance("SHA-256");
         byte[] header=new byte[id==7?34816:id>=12||id==10?8192:32],buffer=new byte[128*1024];
@@ -563,8 +608,11 @@ public class Nes extends Activity {
         // sem apagar nem tentar abrir estado de outro modo.
         if(id==11&&(ext.equals("cue")||ext.equals("chd")))tag.append("cd-");
         else if(id==11&&!new File(folder,"neogeo.zip").exists())tag.append("aes-");
+        // Troca de motor: estado antigo preservado com a tag velha,
+        // nunca apagado nem forçado no motor novo.
+        if(id==14)tag.append("ds2-");if(id==13)tag.append("az1-");
         for(byte b:hash.digest())tag.append(String.format("%02x",b&255));
-        if(id>=12||id==2||id==5||id==10||id==11){
+        if(id>=12||id==2||id==5||id==8||id==10||id==11){
             File dir=new File(getCacheDir(),"disc-"+id);
             if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException();
             // Arcade: o motor identifica o jogo pelo nome curto do arquivo.
@@ -574,7 +622,7 @@ public class Nes extends Activity {
             if(id==12)new File(folder,"dc").mkdirs();
             if(id==15)for(String sub:new String[]{"mame/cfg","mame/nvram","mame/states","mame/samples","mame/bios","mame/roms"})
                 new File(folder,sub).mkdirs();
-            if(id==12||id==15||id==11||id==10)stageSiblings(dir,folder,name,ext);
+            if(id==12||id==15||id==11||id==10||id==5||id==8)stageSiblings(dir,folder,name,ext);
             if(id==12){migrateVmu(folder,tag.toString());syncVmu(folder,dir,true);}
             if(id==14)syncSram(folder,dir,tag.toString(),true);
         }
@@ -618,18 +666,23 @@ public class Nes extends Activity {
             return bytes;
         }
     }
-    void backup(){
+    void backup(AtomicFile state){
         if(!prefs.contains(Folders.ROOT)){note("Partida salva");return;}
         try{
             Folders.output(this,prefs,state.getBaseFile(),null,getIntent().getStringExtra("name"));
             note("Partida salva • Cópia em save");
         }catch(Exception e){note("Salvo no aparelho. Confira o acesso à pasta save.");}
     }
+    AtomicFile slotFile(){
+        if(id!=0||slot==0)return state;
+        return new AtomicFile(new File(state.getBaseFile().getAbsolutePath()+".slot"+slot));
+    }
     boolean process(int command){
+        AtomicFile state=slotFile();
         try{
             if((id>=12&&id<=15)||id==6||id==10||Identity.gpu(id)){
                 boolean ok=Multi.state(state.getBaseFile().getAbsolutePath(),command==1);
-                if(ok&&command==1){backup();return true;}
+                if(ok&&command==1){backup(state);return true;}
                 note(ok?(command==1?"Partida salva":"Partida restaurada"):(command==1?"Falha ao salvar. Confira o espaço livre.":"Sem estado compatível."));return ok;
             }
             if(command==2){byte[] data=state.readFully();note((multi?Multi.load(data):load(data))?"Partida restaurada":"Estado incompatível");return false;}
@@ -637,7 +690,7 @@ public class Nes extends Activity {
             FileOutputStream out=state.startWrite();
             try{out.write(data);state.finishWrite(out);}
             catch(IOException e){state.failWrite(out);throw e;}
-            backup();return true;
+            backup(state);return true;
         }catch(IOException|RuntimeException e){note(command==2?"Sem partida salva":"Falha ao salvar");return false;}
     }
     AudioTrack audio(int rate){
@@ -655,19 +708,31 @@ public class Nes extends Activity {
         try{
             System.loadLibrary(multi?"arena_multi":"arena_nes");
             if(prefs.getBoolean("vk.pending."+id,false)){
-                prefs.edit().remove("per."+id+"."+getIntent().getDataString()).remove("vk."+id).remove("vk.pending."+id).commit();
+                prefs.edit().remove("per."+id+"."+getIntent().getDataString()).putBoolean("vk."+id,false).remove("vk.pending."+id).commit();
                 note("Vulkan interrompido. Motor padrão restaurado.");
             }
             gameProfile=Identity.gpu(id)?prefs.getInt("per."+id+"."+getIntent().getDataString(),0):0;
-            vulkan=multi&&gameProfile!=2&&(gameProfile==3||Performance.vulkan(prefs,id));
-            if(multi)Multi.configure(Performance.flags(prefs,id)|(vulkan?4096:0)|(id==4?(nc?128:64):0));
+            vulkan=multi&&gameProfile!=2&&(gameProfile==3||Performance.vulkan(prefs,id))&&getPackageManager().hasSystemFeature("android.hardware.vulkan.version");
+            String gameName=getIntent().getStringExtra("name");String gameExt=gameName==null?"":Disc.ext(gameName);
+            if(multi)Multi.configure(Performance.flags(prefs,id)|(vulkan?4096:0)|(id==7?Performance.upscale(prefs)<<13:0)|(id==4?(nc?128:64):0)
+                |((Performance.gc(id)||id==6||id==13)?Performance.scale(prefs,id)<<15:0)
+                |(id==0&&prefs.getBoolean("snes.lle",false)?131072:0)
+                |(id==0?Math.max(0,Math.min(2,prefs.getInt("snes.motor",0)))<<21:0)
+                |(id==0?Math.max(0,Math.min(3,prefs.getInt("snes.superfx",0)))<<23:0)
+                |(id==0?Math.max(0,Math.min(2,prefs.getInt("snes.region",0)))<<25:0)
+                |(id==0&&prefs.getBoolean("snes.gamma",false)?1<<27:0)
+                |(id==0&&prefs.getBoolean("snes.crop",false)?1<<28:0)
+                |(id==0&&prefs.getBoolean("snes.mouse",false)?1<<29:0)
+                |(id==9?(gameExt.equals("gg")?1<<18:gameExt.equals("sg")?2<<18:0):0)
+                |(id==6&&prefs.getBoolean("psp.software",false)?1048576:0));
             boolean direct=vulkan||gameProfile==1||(gameProfile==0&&Performance.direct(prefs,id)),meter=prefs.getBoolean("meter."+id,Performance.gc(id));
             int bound=-1,frames=0,shown=0;long start=0;
-            int timing=(Identity.gpu(id)||id==2||id==5||id==6||id==10||(id>=11&&id<=15))?mount():multi?Multi.open(id,read(),cartDir.getAbsolutePath()):open(read(),cartDir.getAbsolutePath());
+            int timing=(Identity.gpu(id)||id==2||id==5||id==6||id==10||(id>=11&&id<=15)||(id==8&&(gameExt.equals("cue")||gameExt.equals("chd")||gameExt.equals("iso"))))?mount():multi?Multi.open(id,read(),cartDir.getAbsolutePath()):open(read(),cartDir.getAbsolutePath());
             if(vulkan){bound=vkGeneration;if(timing==0){if(!done)fallback();return;}}
             if(timing==0&&Identity.gpu(id)){note("Motor experimental indisponível. Confira o disco e o suporte OpenGL ES.");runOnUiThread(this::finish);return;}
             if(timing==0)throw new IOException();
             ready=true;runOnUiThread(()->{loading.setText(Lang.t("Iniciando…"));loading.setVisibility(meter&&!full?View.VISIBLE:View.GONE);});
+            if(id==0&&!prefs.getString("cheat."+getIntent().getDataString(),"").trim().isEmpty())requests.offer(6);
             int rate=multi?timing>>>14:48000;
             long period=100000000000L/(multi?timing&16383:timing);
             int[] rgb=new int[1024*768],size=new int[3];short[] pcm=new short[65536];
@@ -707,6 +772,11 @@ public class Nes extends Activity {
                         }catch(Exception e){note("Não foi possível salvar a captura.");}
                         continue;
                     }
+                    if(cmd==6){
+                        int applied=multi?Multi.cheat(prefs.getString("cheat."+getIntent().getDataString(),"")):-1;
+                        note(applied<0?"Códigos indisponíveis neste motor":applied==0?"Códigos desligados":"Códigos aplicados: "+applied);
+                        continue;
+                    }
                     if(cmd==3){
                         if(process(1)){runOnUiThread(this::finish);return;}
                         runOnUiThread(()->{exiting=false;paused=false;});
@@ -729,7 +799,17 @@ public class Nes extends Activity {
                 }
                 int mask=aux|touches|buttons|physical|axesMask|triggerMask;
                 if(id==12)mask=(mask&~0xc00)|((mask&1024)!=0?4096:0)|((mask&2048)!=0?8192:0);
-                int info=multi?Multi.frame(mask,rgb,pcm,size,false,thumb!=0?thumb:external,penX,penY):frame(mask,rgb,pcm);
+                // SNES: VOLTAR segura e volta no tempo (passo a cada 4
+                // quadros); captura a cada 20 quadros, ~16 s guardados.
+                if(id==0&&rewindHeld&&frames%4==0)Multi.rewindStep();
+                int info=multi?Multi.frame(mask,rgb,pcm,size,false,thumb!=0?thumb:external,thumbR!=0?thumbR:externalR,penX,penY):frame(mask,rgb,pcm);
+                if(id==0&&turbo&&!rewindHeld){
+                    // TURBO: dois quadros extras por quadro da tela (3×),
+                    // som só do último pra não virar ruído.
+                    Multi.frame(mask,rgb,pcm,size,false,thumb!=0?thumb:external,thumbR!=0?thumbR:externalR,penX,penY);
+                    info=Multi.frame(mask,rgb,pcm,size,false,thumb!=0?thumb:external,thumbR!=0?thumbR:externalR,penX,penY);
+                }
+                if(id==0&&!rewindHeld&&prefs.getBoolean("snes.rewind",true)&&frames%20==0)Multi.rewindCapture();
                 int w=multi?size[0]:info>>>20,h=multi?size[1]:(info>>12)&255,n=multi?info:info&4095;
                 if(multi&&w>0&&h>0&&w*h>rgb.length){
                     rgb=new int[w*h];
@@ -773,7 +853,9 @@ public class Nes extends Activity {
                             int dx=Math.round(w*k/2),dy=Math.round(h*k/2);
                             dst.set(x-dx,y-dy,x+dx,y+dy);
                             if(!touchArea.equals(dst))touchArea=new Rect(dst);
-                        }else if(id==6){int q=Math.min(x/16,y/9);dst.set(x-16*q,y-9*q,x+16*q,y+9*q);}else dst.set(x-4*u,y-3*u,x+4*u,y+3*u);brush.setFilterBitmap(smooth);c.drawBitmap(image,src,dst,brush);
+                        }else if(id==6){int q=Math.min(x/16,y/9);dst.set(x-16*q,y-9*q,x+16*q,y+9*q);}else dst.set(x-4*u,y-3*u,x+4*u,y+3*u);
+                        if(!touchArea.equals(dst))touchArea=new Rect(dst);
+                        brush.setFilterBitmap(smooth);c.drawBitmap(image,src,dst,brush);
                     }finally{holder.unlockCanvasAndPost(c);}
                 }
                 long now=System.nanoTime();
@@ -812,6 +894,7 @@ public class Nes extends Activity {
         if(event.isFromSource(InputDevice.SOURCE_JOYSTICK)){
             float x=event.getAxisValue(MotionEvent.AXIS_X),y=event.getAxisValue(MotionEvent.AXIS_Y);
             external=(Identity.gpu(id)||id==12||id==13||id==15||id==2||id==6)?PadGeometry.analog(x*86,y*86,dead):0;
+            externalR=id==7?PadGeometry.analog(event.getAxisValue(MotionEvent.AXIS_Z)*86,event.getAxisValue(MotionEvent.AXIS_RZ)*86,dead):0;
             axesMask=DeckPlan.axes(event.getAxisValue(MotionEvent.AXIS_X),event.getAxisValue(MotionEvent.AXIS_Y),
                 event.getAxisValue(MotionEvent.AXIS_Z),event.getAxisValue(MotionEvent.AXIS_RZ),
                 event.getAxisValue(MotionEvent.AXIS_HAT_X),event.getAxisValue(MotionEvent.AXIS_HAT_Y),
@@ -912,6 +995,8 @@ public class Nes extends Activity {
             case KeyEvent.KEYCODE_BUTTON_B:mask=(id==7||id==5||id==6)?256:id==2?2:1;break;
             case KeyEvent.KEYCODE_BUTTON_START:mask=8;break;
             case KeyEvent.KEYCODE_BUTTON_SELECT:mask=4;break;
+            case KeyEvent.KEYCODE_BUTTON_THUMBL:mask=16384;break;
+            case KeyEvent.KEYCODE_BUTTON_THUMBR:mask=32768;break;
             default:return super.dispatchKeyEvent(event);
         }
         if(event.getAction()==0)physical|=mask;else physical&=~mask;
@@ -922,10 +1007,10 @@ public class Nes extends Activity {
         boolean stick=true;
         final Multi.Key[] keys;final boolean action;
         final PadGeometry geo=new PadGeometry();
-        int owner=-1;
-        float dx,dy;
+        int owner=-1,ownerR=-1;
+        float dx,dy,dxR,dyR;
         boolean joystick(){return !action&&(id==2||id==6||id==10||id==12||id==13||id==15||Identity.gpu(id))&&stick;}
-        void release(){owner=-1;if(!action)thumb=0;dx=dy=0;if(action)buttons=0;else touches=0;invalidate();}
+        void release(){owner=-1;ownerR=-1;if(!action)thumb=0;if(action)thumbR=0;dx=dy=dxR=dyR=0;if(action)buttons=0;else touches=0;invalidate();}
         protected void onSizeChanged(int w,int h,int oldW,int oldH){geo.scale=Math.min(w/400f,h/568f);geo.left=w/2f-(action?600:200)*geo.scale;geo.top=h/2f-284*geo.scale;release();}
         Pad(boolean side){super(Nes.this);action=side;keys=DeckPlan.keys(id,side,nc,machine);pen.setTextAlign(Paint.Align.CENTER);pen.setTypeface(Typeface.DEFAULT_BOLD);}
         final Path dpad=new Path();
@@ -1006,6 +1091,17 @@ public class Nes extends Activity {
             cross(c);
             }
             }
+            if(action&&id==7){
+                int ink=Identity.ink[id];
+                pen.setColor(Identity.tint(id,17));c.drawCircle(480,470,72,pen);
+                pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(3);pen.setColor(Identity.tint(id,48));
+                c.drawCircle(480,470,68,pen);pen.setStyle(Paint.Style.FILL);
+                pen.setColor(Main.BG);c.drawCircle(480+dxR,476+dyR,34,pen);
+                pen.setColor(ink);c.drawCircle(480+dxR,470+dyR,32,pen);
+                pen.setShader(new LinearGradient(480+dxR,438+dyR,480+dxR,502+dyR,Identity.tint(id,52),Main.BG,Shader.TileMode.CLAMP));
+                c.drawCircle(480+dxR,470+dyR,28,pen);pen.setShader(null);
+                pen.setColor(ink);c.drawCircle(480+dxR,470+dyR,6,pen);
+            }
             for(Multi.Key k:keys)face(c,k.x,k.y,k.rx,k.ry,k.color,k.label,k.mask);
         }
         public boolean onTouchEvent(MotionEvent e){
@@ -1014,8 +1110,10 @@ public class Nes extends Activity {
             if(act==MotionEvent.ACTION_DOWN||act==MotionEvent.ACTION_POINTER_DOWN){
                 float x=geo.x(e.getX(j)),y=geo.y(e.getY(j));
                 if(!action&&owner<0&&Math.hypot(x-196,y-265)<=160)owner=e.getPointerId(j);
+                if(action&&id==7&&ownerR<0&&Math.hypot(x-480,y-470)<=86)ownerR=e.getPointerId(j);
             }
             if(act==MotionEvent.ACTION_POINTER_UP&&e.getPointerId(j)==owner){owner=-1;if(!action)thumb=0;dx=dy=0;}
+            if(act==MotionEvent.ACTION_POINTER_UP&&e.getPointerId(j)==ownerR){ownerR=-1;thumbR=0;dxR=dyR=0;}
             for(int i=0;i<e.getPointerCount();i++){
                 if(act==MotionEvent.ACTION_POINTER_UP&&i==j)continue;
                 float x=geo.x(e.getX(i)),y=geo.y(e.getY(i));
@@ -1026,6 +1124,11 @@ public class Nes extends Activity {
                         bits|=PadGeometry.direction(dx,dy,dead);
                         thumb=PadGeometry.analog(dx,dy,dead);
                     }else bits|=PadGeometry.cross(dx,dy);
+                }
+                else if(action&&id==7&&ownerR==e.getPointerId(i)){
+                    float factor=56f/Math.max(56f,(float)Math.hypot(x-480,y-470));
+                    dxR=(x-480)*factor;dyR=(y-470)*factor;
+                    thumbR=PadGeometry.analog(dxR*86/56,dyR*86/56,dead);
                 }
                 else if(x>=(action?400:0)&&x<(action?800:400)&&y>=0&&y<568)bits|=PadGeometry.maskAll(keys,x,y)&~240;
             }

@@ -11,11 +11,19 @@ final class Identity {
   for(int k=0;k<24;k+=8)result|=((((c>>k)&255)*percent+((b>>k)&255)*(100-percent))/100)<<k;
   return result;
  }
- static boolean hasBios(int id){return id==5||id==10||id==11;}
+ static boolean hasBios(int id){return id==5||id==7||id==8||id==9||id==10||id==11||id==12||id==13||id==14;}
  static String biosKey(int id){return "dir.bios."+id;}
  static boolean accepts(int id,String file){
   if(id==10)return Atari.biosName(file);
-  return id==5?(file.equalsIgnoreCase("SCPH1001.BIN")||file.equalsIgnoreCase("SCPH1001.ZIP")):id==11&&(file.equalsIgnoreCase("neogeo.zip")||file.equalsIgnoreCase("aes.zip")||file.equalsIgnoreCase("neocd.zip")||file.equalsIgnoreCase("neocdz.zip"));
+  if(id==7){String low=file.toLowerCase(java.util.Locale.ROOT);return (low.contains("scph")||low.contains("bios"))&&(low.endsWith(".bin")||low.endsWith(".rom")||low.endsWith(".img"));}
+  String low=file.toLowerCase(java.util.Locale.ROOT);
+  if(id==5)return low.matches("scph[0-9]{4}\\.(bin|zip)");
+  if(id==8)return low.matches("bios_cd_[uej]\\.bin");
+  if(id==9)return low.equals("bios.sms")||low.equals("bios.gg");
+  if(id==12)return low.equals("dc_boot.bin")||low.equals("dc_flash.bin");
+  if(id==13)return low.equals("aes_keys.txt")||low.equals("seeddb.bin")||low.equals("shared_font.bin");
+  if(id==14)return low.matches("(dsi_)?(bios7|bios9|firmware|nand)\\.bin");
+  return id==11&&(low.equals("neogeo.zip")||low.equals("aes.zip")||low.equals("neocd.zip")||low.equals("neocdz.zip"));
  }
- static boolean gpu(int i){return i==3||i==4||i==7;}
+ static boolean gpu(int i){return i==3||i==4||i==6||i==7||i==13;}
 }

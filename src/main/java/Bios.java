@@ -9,14 +9,22 @@ final class Bios {
   if(input.length!=524288){
    try(ZipInputStream zip=new ZipInputStream(new ByteArrayInputStream(input))){
     ZipEntry item=zip.getNextEntry();
-    if(item==null||!"SCPH1001.BIN".equalsIgnoreCase(item.getName()))throw new IOException();
+    if(item==null||!item.getName().toLowerCase(java.util.Locale.ROOT).matches("scph[0-9]{4}\\.bin"))throw new IOException();
     byte[] bin=new byte[524288];new DataInputStream(zip).readFully(bin);
     if(zip.read()!=-1||zip.getNextEntry()!=null)throw new IOException();
     input=bin;
    }
   }
-  CRC32 crc=new CRC32();crc.update(input);
-  if(crc.getValue()!=0x37157331L)throw new IOException();
+  // Qualquer região (SCPH5500/5501/5502…): 512 KiB é a assinatura;
+  // o núcleo escolhe a BIOS pelo nome em platform-5 (pcsx_rearmed_bios=auto).
+  if(input.length!=524288)throw new IOException();
+  return input;
+ }
+ // PS2: dump de BIOS do próprio usuário, 4 MiB. Sem BIOS no repo/APK;
+ // o núcleo (armsx2_bios=auto) escolhe a primeira imagem válida em
+ // <system>/pcsx2/bios — aqui só barra arquivo errado antes de vincular.
+ static byte[] ps2(byte[] input)throws IOException{
+  if(input==null||input.length!=4194304)throw new IOException("BIOS de PS2 deve ter 4 MiB");
   return input;
  }
  static void install(byte[] data,Writer writer)throws IOException {

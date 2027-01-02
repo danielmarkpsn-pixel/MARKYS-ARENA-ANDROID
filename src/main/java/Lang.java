@@ -11,6 +11,8 @@ final class Lang {
  // que nunca casam com uma chave inteira do languages.txt. Ordem: mais longo primeiro.
  // {pt, en, es}
  static final String[][] fragments={
+  {"Códigos aplicados: ","Cheats applied: ","Códigos aplicados: "},
+  {"Espaço de save ","Save slot ","Espacio de guardado "},
   {"Motor da Arena   /   ","Arena engine   /   ","Motor de Arena   /   "},
   {"Perfis de compatibilidade","Compatibility profiles","Perfiles de compatibilidad"},
   {"Pastas prontas • save, snaps e capas. Capas encontradas: ","Folders ready • saves, screenshots and covers. Covers found: ","Carpetas listas • partidas, capturas y portadas. Portadas encontradas: "},

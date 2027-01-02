@@ -13,19 +13,19 @@ final class Disc {
         if(name==null||name.lastIndexOf('.')<=0)return false;
         String ext=ext(name);
         if(id==12)return ext.equals("chd")||ext.equals("cdi")||ext.equals("gdi")||ext.equals("cue");
-        if(id==13)return ext.equals("3ds")||ext.equals("3dsx");
-        if(id==14)return ext.equals("nds");
+        if(id==13)return ext.matches("3ds|3dsx|cci|cxi|zcci|zcxi|app");
+        if(id==14)return ext.matches("nds|dsi|ids");
         if(id==15)return name.matches("(?i)[a-z0-9_]{1,40}[.](zip|7z)");
         if(id==10)return Atari.formats.contains(ext)&&(" "+Atari.formats+" ").contains(" "+ext+" ");
         if(id==16)return ext.equals("gba");
         if(id==17)return ext.equals("gb");
         if(id==18)return ext.equals("gbc")||ext.equals("gb");
-        return id==3&&ext.matches("iso|gcm|rvz")||id==4&&ext.matches("iso|wbfs|rvz")||id==7&&ext.matches("iso|chd")||id==2&&ext.matches("n64|v64|z64")||id==5&&ext.matches("bin|chd|pbp|exe")||
-            id==11&&ext.matches("neo|cue|chd")||id==6&&ext.matches("iso|cso|pbp");
+        return id==3&&ext.matches("iso|gcm|rvz")||id==4&&ext.matches("iso|wbfs|rvz")||id==7&&ext.matches("iso|chd|cso")||id==2&&ext.matches("n64|v64|z64")||id==5&&ext.matches("bin|chd|pbp|exe|cue")||
+            id==11&&ext.matches("neo|cue|chd|zip")||id==6&&ext.matches("iso|cso|pbp")||id==8&&ext.matches("md|gen|bin|cue|chd|iso")||id==9&&ext.matches("sms|gg|sg")||id==0&&ext.matches("sfc|smc|fig|swc|bs|zip");
     }
     static long limit(int id){if(id==10)return 1536L*MB;if(id==16)return 64L*MB;if(id==17||id==18)return 16L*MB;if(id==13)return 8L*1024*MB;if(id==14)return 512L*MB;return id==3||id==4||id==7?10L*1024*MB: id==6?2000*MB: id==2?64*MB:id==15?4096L*MB:1536*MB;}
     // Arquivos de texto que apontam para trilhas irmãs (Dreamcast gdi/cue).
-    static boolean sheet(int id,String ext){return (id==12&&(ext.equals("gdi")||ext.equals("cue")))||(id==11&&ext.equals("cue"))||(id==10&&ext.equals("cue"));}
+    static boolean sheet(int id,String ext){return ext.equals("cue")&&(id==12||id==11||id==10||id==5||id==8)||id==12&&ext.equals("gdi");}
     static void validate(int id,String ext,byte[] h,long length)throws IOException{
         if(length>limit(id)||length<(sheet(id,ext)?16:2048))throw new IOException("Tamanho incompatível");
         if(h==null||h.length<32||ext==null)throw new IOException("Arquivo ilegível ou incompleto");
@@ -58,6 +58,7 @@ final class Disc {
         }
         if(id==7){
             if(ext.equals("chd")&&magic.equals("MComprHD"))return;
+            if(ext.equals("cso")&&magic.startsWith("CISO"))return;
             if(ext.equals("iso")&&length>=34816&&length%2048==0&&h.length>=32774&&
                new String(h,32769,5,java.nio.charset.StandardCharsets.US_ASCII).equals("CD001"))return;
         }
@@ -111,6 +112,16 @@ final class Disc {
             }
             if(length>=1024)return;
         }
+        if(id==13&&(ext.matches("cci|cxi|app")&&h.length>=260&&(new String(h,256,4,java.nio.charset.StandardCharsets.US_ASCII).equals("NCSD")||new String(h,256,4,java.nio.charset.StandardCharsets.US_ASCII).equals("NCCH"))||ext.matches("zcci|zcxi")&&magic.startsWith("Z3DS")))return;
+        if(id==14&&ext.matches("dsi|ids")&&length>=512)return;
+        if(sheet(id,ext)&&length<=MB){
+            String text=new String(h,0,(int)Math.min(h.length,length),java.nio.charset.StandardCharsets.ISO_8859_1);
+            if(text.toUpperCase(Locale.ROOT).contains("FILE")&&text.toUpperCase(Locale.ROOT).contains("TRACK"))return;
+        }
+        if(id==8&&ext.equals("chd")&&magic.equals("MComprHD"))return;
+        if(id==8&&ext.equals("iso")&&length>=34816&&length%2048==0)return;
+        if(id==11&&ext.equals("zip")&&magic.startsWith("PK\003\004"))return;
+        if(id==0&&ext.equals("zip")&&magic.startsWith("PK\003\004"))return;
         throw new IOException("Cabeçalho inválido ou formato não suportado");
     }
     // --- Citra: .3ds criptografado é recusado antes de copiar GBs. ---

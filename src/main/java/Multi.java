@@ -7,7 +7,7 @@ final class Multi {
     static native boolean state(String path,boolean write);
     static native int disc(int id,String path,String folder,boolean europe,Object surface);
     static native int open(int id,byte[] rom,String dir);
-    static native int frame(int mask,int[] rgb,short[] sound,int[] size,boolean filter,int analog,int tx,int ty);
+    static native int frame(int mask,int[] rgb,short[] sound,int[] size,boolean filter,int analog,int analogR,int tx,int ty);
     static native boolean startAudio(int rate,int ms);
     static native int writeAudio(short[] pcm,int count,int volume);
     static native void endAudio();
@@ -15,10 +15,21 @@ final class Multi {
     static native boolean load(byte[] data);
     static native void close();
     static native void key(int code,boolean down);
+    static native boolean rewindCapture();
+    static native boolean rewindStep();
+    static native int cheat(String codes);
 
     static byte[] cartridge(int id,byte[] data) throws java.io.IOException {
         if(data==null||data.length==0)throw new java.io.IOException("Arquivo vazio ou ilegível");
         int n=data.length;
+        if(id==0&&n>4&&data[0]=='P'&&data[1]=='K'){ // cartucho SNES em ZIP: extrai o .sfc/.smc
+            try(java.util.zip.ZipInputStream zip=new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(data))){
+                java.util.zip.ZipEntry e;while((e=zip.getNextEntry())!=null){
+                    String low=e.getName().toLowerCase(java.util.Locale.ROOT);
+                    if(low.endsWith(".sfc")||low.endsWith(".smc")||low.endsWith(".fig")||low.endsWith(".swc")||low.endsWith(".bs")){data=zip.readAllBytes();n=data.length;break;}
+                }
+            }
+        }
         if(id==0&&n%32768==512)data=java.util.Arrays.copyOfRange(data,512,n);
         n=data.length;
         if(id==0&&n>=32768&&n%32768==0)return data;
@@ -68,6 +79,7 @@ final class Multi {
             k.add(new Key(698,257,256,ps?"○":"B",0xffc52a44));
             k.add(new Key(598,356,1,ps?"×":"A",BLUE));
             if(id==6){k.add(new Key(129,55,1024,"L",GREY));k.add(new Key(671,55,2048,"R",GREY));}else if(ps){
+                if(id==7){k.add(new Key(120,486,16384,"L3",GREY));k.add(new Key(680,486,32768,"R3",GREY));}
                 k.add(new Key(96,52,1024,"L1",GREY));k.add(new Key(264,52,4096,"L2",GREY));
                 k.add(new Key(536,52,8192,"R2",GREY));k.add(new Key(704,52,2048,"R1",GREY));
             }

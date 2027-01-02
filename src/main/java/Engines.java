@@ -14,7 +14,7 @@ final class Engines {
   "Arena Branco 3D",       // Wii
   "Arena Disco 32",        // PlayStation
   "Arena Portátil 16∶9",   // PSP
-  "Arena Disco HLE",       // PlayStation 2 (HLE, sem BIOS)
+  "Arena Disco 64",        // PlayStation 2 (BIOS do usuário obrigatória)
   "Arena Turbo 16",        // Mega Drive
   "Arena 8-bit Plus",      // Master System
   "Arena Atari Completo",  // Atari (2600/5200/7800/800/Lynx/Jaguar/ST)
