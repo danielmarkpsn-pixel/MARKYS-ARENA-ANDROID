@@ -567,7 +567,7 @@ API(jint,disc)(JNIEnv* e,jclass,jint id,jstring filename,jstring dir,jboolean eu
     europeanMvs=id==11&&europe;
     neoCd=false;neoAes=false;
     const char* library=id==12?"libmarkys_flycast.so":id==13?"libmarkys_citra.so":
-        id==14?"libmarkys_melonds.so":id==15?"libmarkys_mame2010.so":(id==3||id==4)?"libmarkys_dolphin.so":id==7?"libmarkys_play.so":id==6?"libmarkys_psp.so":id==5?"libmarkys_psx.so":id==2?"libmarkys_n64.so":id==11?"libmarkys_neo.so":nullptr;
+        id==14?"libmarkys_melonds.so":id==15?"libmarkys_arcade.so":(id==3||id==4)?"libmarkys_dolphin.so":id==7?"libmarkys_play.so":id==6?"libmarkys_psp.so":id==5?"libmarkys_psx.so":id==2?"libmarkys_n64.so":id==11?"libmarkys_neo.so":nullptr;
     if(!library)return 0;
     auto base=e->GetStringUTFChars(dir,nullptr);if(!base)return 0;
     root=base;e->ReleaseStringUTFChars(dir,base);
