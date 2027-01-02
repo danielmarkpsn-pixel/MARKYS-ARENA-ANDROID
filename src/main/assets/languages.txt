@@ -22,11 +22,7 @@ Procurar novos jogos|Scan for games|Buscar juegos
 Ajustes|Settings|Ajustes
 Motor|Engine|Motor
 Interno|Built-in|Interno
-Escolher emulador|Choose emulator|Elegir emulador
-Configurar no aplicativo instalado|Set up in installed app|Configurar en la aplicación instalada
-HLE sem BIOS externa. Para usar BIOS, escolha NetherSX2.|HLE without external BIOS. Choose NetherSX2 for BIOS support.|HLE sin BIOS externa. Elige NetherSX2 para usar BIOS.
-Não instalado|Not installed|No instalado
-Falha ao abrir o emulador|Could not open emulator|No se pudo abrir el emulador
+Este motor integrado usa HLE e dispensa BIOS.|This built-in engine uses HLE and needs no BIOS.|Este motor integrado usa HLE y no necesita BIOS.
 Retomar partida|Resume|Continuar
 Restaurar padrão|Restore defaults|Restablecer
 Configurar vídeo e áudio   ›|Video and audio settings   ›|Configurar vídeo y audio   ›
@@ -248,7 +244,6 @@ Arraste para pilotar. Colete escudo e tiro triplo. Toque em PULSO quando carrega
 Europa|Europe|Europa
 ENTRADA|INPUT|ENTRADA
 AAudio  •  nativo|AAudio  •  native|AAudio  •  nativo
-A Arena busca as imagens por título no Libretro e no GitHub. Seus arquivos de jogo ficam no celular. Capas locais têm prioridade. As buscas usam internet e podem consumir dados móveis.|The Arena searches Libretro and GitHub for cover art by title. Your game files stay on your phone. Local covers take priority. Searches use the internet and may consume mobile data.|La Arena busca las portadas por título en Libretro y GitHub. Tus archivos de juego quedan en el celular. Las portadas locales tienen prioridad. Las búsquedas usan internet y pueden consumir datos móviles.
 Falha no Vulkan. Reabra o jogo com o motor padrão.|Vulkan failed. Reopen the game with the default engine.|Falló Vulkan. Vuelve a abrir el juego con el motor predeterminado.
 Escolha a pasta da Arena em Biblioteca > Pastas da Arena.|Choose the Arena folder in Library > Arena folders.|Elige la carpeta de Arena en Biblioteca > Carpetas de Arena.
 Partida salva|Game saved|Guardada
@@ -267,3 +262,53 @@ Usando modo de compatibilidade.|Using compatibility mode.|Usando modo de compati
 Sem imagem. Tente outro formato de disco.|No picture. Try another disc format.|Sin imagen. Prueba otro formato de disco.
 Falha de vídeo. Selecione Compatibilidade no perfil.|Video failure. Select Compatibility in the profile.|Fallo de vídeo. Selecciona Compatibilidad en el perfil.
 Créditos gerais|General credits|Créditos generales
+Motor da Arena|Arena engine|Motor de Arena
+Arena Pixel 16|Arena Pixel 16|Arena Pixel 16
+Arena Pixel 8|Arena Pixel 8|Arena Pixel 8
+Arena Polígono 64|Arena Polygon 64|Arena Polígono 64
+Arena Cubo 3D|Arena Cube 3D|Arena Cubo 3D
+Arena Branco 3D|Arena White 3D|Arena Blanco 3D
+Arena Disco 32|Arena Disc 32|Arena Disco 32
+Arena Portátil 16∶9|Arena Portable 16∶9|Arena Portátil 16∶9
+Arena Disco HLE|Arena Disc HLE|Arena Disco HLE
+Arena Turbo 16|Arena Turbo 16|Arena Turbo 16
+Arena 8-bit Plus|Arena 8-bit Plus|Arena 8-bit Plus
+Arena Cartucho 2600|Arena Cartridge 2600|Arena Cartucho 2600
+Arena Neo Geo|Arena Neo Geo|Arena Neo Geo
+Arena GD-ROM|Arena GD-ROM|Arena GD-ROM
+Arena 3D Duplo|Arena Dual 3D|Arena 3D Doble
+Arena Dupla Tela|Arena Dual Screen|Arena Doble Pantalla
+Arena Arcade|Arena Arcade|Arena Arcade
+Arena Arcade direto|Arena Arcade direct|Arena Arcade directo
+Arena Arcade com salvar e carregar|Arena Arcade with save and load|Arena Arcade con guardar y cargar
+Escolher como jogar o arcade|Choose how to play arcade|Elige cómo jugar arcade
+Arcade MAME   /   Motor da Arena|Arcade MAME   /   Arena engine|Arcade MAME   /   Motor de Arena
+Direto   •   conjunto 0.139, sem salvar estado|Direct   •   0.139 set, no save states|Directo   •   conjunto 0.139, sin guardar estado
+Com salvar e carregar   •   conjunto 0.139|With save and load   •   0.139 set|Con guardar y cargar   •   conjunto 0.139
+Falha ao iniciar o arcade direto. Confira o ZIP do conjunto 0.139 com o nome curto original.|Could not start direct arcade. Check the 0.139 set ZIP with its original short name.|No se pudo iniciar el arcade directo. Revisa el ZIP del conjunto 0.139 con su nombre corto original.
+Mostrar controles|Show controls|Mostrar controles
+Tela cheia|Full screen|Pantalla completa
+Sair da partida|Leave game|Salir de la partida
+Perfis de compatibilidade|Compatibility profiles|Perfiles de compatibilidad
+Aplicar perfis de compatibilidade|Apply compatibility profiles|Aplicar perfiles de compatibilidad
+Correções específicas de vídeo e CPU|Per-game video and CPU fixes|Correcciones de vídeo y CPU por juego
+Ativos   •   Correções por jogo|On   •   Per-game fixes|Activos   •   Correcciones por juego
+Desativados   •   Vídeo e CPU por jogo|Off   •   Per-game video and CPU|Desactivados   •   Vídeo y CPU por juego
+Correções por código de jogo, reunidas pela Arena a partir de perfis da comunidade (créditos em Consoles, Créditos e licenças). Inclui ajustes de filtros, cópias de imagem e sincronização. Desative para restaurar os arquivos originais na próxima abertura.|Per-game-code fixes gathered by Arena from community profiles (credits under Consoles, Credits and licenses). Includes filter, framebuffer copy and sync tweaks. Turn off to restore the original files on next launch.|Correcciones por código de juego, reunidas por Arena desde perfiles de la comunidad (créditos en Consolas, Créditos y licencias). Incluye ajustes de filtros, copias de imagen y sincronización. Desactiva para restaurar los archivos originales en la próxima apertura.
+MOTOR DA ARENA   •   OPENGL ES 3.2|ARENA ENGINE   •   OPENGL ES 3.2|MOTOR DE ARENA   •   OPENGL ES 3.2
+Catálogo de capas|Cover catalog|Catálogo de portadas
+A Arena busca as imagens por título no catálogo de capas da comunidade e no GitHub. Seus arquivos de jogo ficam no celular. Capas locais têm prioridade. As buscas usam internet e podem consumir dados móveis. Fontes e licenças em Consoles, Créditos e licenças.|Arena searches the community cover catalog and GitHub by title. Your game files stay on your phone. Local covers take priority. Searches use the internet and may consume mobile data. Sources and licenses under Consoles, Credits and licenses.|Arena busca las imágenes por título en el catálogo de portadas de la comunidad y en GitHub. Tus archivos de juego quedan en el celular. Las portadas locales tienen prioridad. Las búsquedas usan internet y pueden consumir datos móviles. Fuentes y licencias en Consolas, Créditos y licencias.
+A Arena lê o código interno ou calcula o CRC32 no aparelho. Só a referência da capa vai ao catálogo de capas.|Arena reads the internal code or computes CRC32 on the device. Only the cover reference goes to the cover catalog.|Arena lee el código interno o calcula el CRC32 en el dispositivo. Solo la referencia de la portada va al catálogo de portadas.
+Completos  •  síncrona|Full  •  synchronous|Completos  •  síncrona
+Completos  •  assíncrona|Full  •  asynchronous|Completos  •  asíncrona
+Dependências MIT e BSD|MIT and BSD dependencies|Dependencias MIT y BSD
+melonDS   •   avisos BSD e MIT|melonDS   •   BSD and MIT notices|melonDS   •   avisos BSD y MIT
+Dados de capas e identificação|Cover and identification data|Datos de portadas e identificación
+Perfis e índices de jogos|Game profiles and indexes|Perfiles e índices de juegos
+Use CHD ou CDI.|Use CHD or CDI.|Usa CHD o CDI.
+Use 3DS ou 3DSX compatível. Requer OpenGL ES 3.2.|Use a compatible 3DS or 3DSX. Requires OpenGL ES 3.2.|Usa un 3DS o 3DSX compatible. Requiere OpenGL ES 3.2.
+Toque na tela inferior para usar a caneta.|Touch the lower screen to use the stylus.|Toca la pantalla inferior para usar el lápiz.
+Use ZIP do conjunto 0.139 com o nome curto original. Prefira conjuntos completos.|Use a 0.139 set ZIP with its original short name. Prefer complete sets.|Usa un ZIP del conjunto 0.139 con su nombre corto original. Prefiere conjuntos completos.
+Use CHD, CDI, GDI ou CUE.|Use CHD, CDI, GDI or CUE.|Usa CHD, CDI, GDI o CUE.
+Use 3DS ou 3DSX compatível. Requer OpenGL ES 3.1.|Use a compatible 3DS or 3DSX. Requires OpenGL ES 3.1.|Usa un 3DS o 3DSX compatible. Requiere OpenGL ES 3.1.
+Buscando capas no catálogo…|Searching covers in the catalog…|Buscando portadas en el catálogo…
