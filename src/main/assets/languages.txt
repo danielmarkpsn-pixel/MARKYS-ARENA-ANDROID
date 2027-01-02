@@ -22,7 +22,6 @@ Procurar novos jogos|Scan for games|Buscar juegos
 Ajustes|Settings|Ajustes
 Motor|Engine|Motor
 Interno|Built-in|Interno
-Este motor integrado usa HLE e dispensa BIOS.|This built-in engine uses HLE and needs no BIOS.|Este motor integrado usa HLE y no necesita BIOS.
 Retomar partida|Resume|Continuar
 Restaurar padrão|Restore defaults|Restablecer
 Configurar vídeo e áudio   ›|Video and audio settings   ›|Configurar vídeo y audio   ›
@@ -270,7 +269,7 @@ Arena Cubo 3D|Arena Cube 3D|Arena Cubo 3D
 Arena Branco 3D|Arena White 3D|Arena Blanco 3D
 Arena Disco 32|Arena Disc 32|Arena Disco 32
 Arena Portátil 16∶9|Arena Portable 16∶9|Arena Portátil 16∶9
-Arena Disco HLE|Arena Disc HLE|Arena Disco HLE
+Arena Disco 64|Arena Disc 64|Arena Disco 64
 Arena Turbo 16|Arena Turbo 16|Arena Turbo 16
 Arena 8-bit Plus|Arena 8-bit Plus|Arena 8-bit Plus
 Arena Cartucho 2600|Arena Cartridge 2600|Arena Cartucho 2600
@@ -290,7 +289,6 @@ Correções específicas de vídeo e CPU|Per-game video and CPU fixes|Correccion
 Ativos   •   Correções por jogo|On   •   Per-game fixes|Activos   •   Correcciones por juego
 Desativados   •   Vídeo e CPU por jogo|Off   •   Per-game video and CPU|Desactivados   •   Vídeo y CPU por juego
 Correções por código de jogo, reunidas pela Arena a partir de perfis da comunidade (créditos em Consoles, Créditos e licenças). Inclui ajustes de filtros, cópias de imagem e sincronização. Desative para restaurar os arquivos originais na próxima abertura.|Per-game-code fixes gathered by Arena from community profiles (credits under Consoles, Credits and licenses). Includes filter, framebuffer copy and sync tweaks. Turn off to restore the original files on next launch.|Correcciones por código de juego, reunidas por Arena desde perfiles de la comunidad (créditos en Consolas, Créditos y licencias). Incluye ajustes de filtros, copias de imagen y sincronización. Desactiva para restaurar los archivos originales en la próxima apertura.
-MOTOR DA ARENA   •   OPENGL ES 3.2|ARENA ENGINE   •   OPENGL ES 3.2|MOTOR DE ARENA   •   OPENGL ES 3.2
 Catálogo de capas|Cover catalog|Catálogo de portadas
 A Arena busca as imagens por título no catálogo de capas da comunidade e no GitHub. Seus arquivos de jogo ficam no celular. Capas locais têm prioridade. As buscas usam internet e podem consumir dados móveis. Fontes e licenças em Consoles, Créditos e licenças.|Arena searches the community cover catalog and GitHub by title. Your game files stay on your phone. Local covers take priority. Searches use the internet and may consume mobile data. Sources and licenses under Consoles, Credits and licenses.|Arena busca las imágenes por título en el catálogo de portadas de la comunidad y en GitHub. Tus archivos de juego quedan en el celular. Las portadas locales tienen prioridad. Las búsquedas usan internet y pueden consumir datos móviles. Fuentes y licencias en Consolas, Créditos y licencias.
 A Arena lê o código interno ou calcula o CRC32 no aparelho. Só a referência da capa vai ao catálogo de capas.|Arena reads the internal code or computes CRC32 on the device. Only the cover reference goes to the cover catalog.|Arena lee el código interno o calcula el CRC32 en el dispositivo. Solo la referencia de la portada va al catálogo de portadas.
@@ -322,3 +320,59 @@ Arena 64-bit Jaguar|Arena 64-bit Jaguar|Arena 64-bit Jaguar
 Arena Computador ST|Arena ST Computer|Arena Computadora ST
 Teclado|Keyboard|Teclado
 Um Atari só: 2600, 5200, 7800, 800/XL/XE, Lynx, Jaguar e ST. O app reconhece a máquina pelo arquivo. Lynx pede lynxboot.img; as outras rodam com sistema livre embutido.|One Atari only: 2600, 5200, 7800, 800/XL/XE, Lynx, Jaguar and ST. The app detects the machine from the file. Lynx needs lynxboot.img; the others run with a built-in free system.|Un solo Atari: 2600, 5200, 7800, 800/XL/XE, Lynx, Jaguar y ST. La app reconoce la máquina por el archivo. Lynx pide lynxboot.img; las demás funcionan con sistema libre incorporado.
+BIOS do seu PS2 obrigatória (SCPH*.BIN de 4 MiB) em Selecionar BIOS. Vulkan é o padrão; OpenGL ES é a alternativa em Gráficos. Memory cards ficam guardados no aparelho.|Your PS2 BIOS is required (4 MiB SCPH*.BIN) under Select BIOS. Vulkan is the default; OpenGL ES is the alternative under Graphics. Memory cards stay on the device.|BIOS de tu PS2 obligatoria (SCPH*.BIN de 4 MiB) en Seleccionar BIOS. Vulkan es el predeterminado; OpenGL ES es la alternativa en Gráficos. Las memory cards quedan en el dispositivo.
+MOTOR DA ARENA   •   ARENA DISCO 64|ARENA ENGINE   •   ARENA DISC 64|MOTOR DE ARENA   •   ARENA DISCO 64
+BIOS do seu PS2 obrigatória em Consoles > PlayStation 2 > Selecionar BIOS. Ajustes por jogo da base de compatibilidade entram automaticamente; memory cards ficam no aparelho.|Your PS2 BIOS is required under Consoles > PlayStation 2 > Select BIOS. Per-game fixes from the compatibility database apply automatically; memory cards stay on the device.|BIOS de tu PS2 obligatoria en Consolas > PlayStation 2 > Seleccionar BIOS. Los ajustes por juego de la base de compatibilidad entran automáticamente; las memory cards quedan en el dispositivo.
+Vulkan  •  padrão|Vulkan  •  default|Vulkan  •  predeterminado
+RESOLUÇÃO INTERNA|INTERNAL RESOLUTION|RESOLUCIÓN INTERNA
+1×  •  nativa (padrão)|1×  •  native (default)|1×  •  nativa (predeterminada)
+2×  •  mais nítida|2×  •  sharper|2×  •  más nítida
+3×  •  exige GPU forte|3×  •  needs a strong GPU|3×  •  exige GPU fuerte
+4×  •  exige GPU muito forte|4×  •  needs a very strong GPU|4×  •  exige GPU muy fuerte
+Comece em 1×. Suba só se o jogo estiver folgado; resolução maior pode derrubar a velocidade.|Start at 1×. Raise it only if the game has headroom; higher resolution can drop the speed.|Empieza en 1×. Sube solo si el juego va sobrado; una resolución mayor puede bajar la velocidad.
+Falha no Vulkan. Reabra o jogo com OpenGL ES.|Vulkan failed. Reopen the game with OpenGL ES.|Falló Vulkan. Vuelve a abrir el juego con OpenGL ES.
+Vincule a BIOS do seu PS2 (SCPH*.BIN de 4 MiB) em Consoles > PlayStation 2 > Selecionar BIOS. Sem BIOS o jogo não abre.|Link your PS2 BIOS (4 MiB SCPH*.BIN) under Consoles > PlayStation 2 > Select BIOS. Without a BIOS the game will not open.|Vincula la BIOS de tu PS2 (SCPH*.BIN de 4 MiB) en Consolas > PlayStation 2 > Seleccionar BIOS. Sin BIOS el juego no abre.
+Mega CD: cue/chd/iso com BIOS do seu Sega CD (bios_CD_U/E/J.bin) em Selecionar BIOS. 32X ainda não tem motor aberto vendável — não fingimos suporte.|Mega CD: cue/chd/iso with your Sega CD BIOS (bios_CD_U/E/J.bin) in Select BIOS. 32X has no sellable open engine yet — we do not fake support.|Mega CD: cue/chd/iso con la BIOS de tu Sega CD (bios_CD_U/E/J.bin) en Seleccionar BIOS. 32X aún no tiene motor abierto vendible — no fingimos soporte.
+BIOS real opcional (dc_boot.bin) em Selecionar BIOS desliga o HLE. Sem ela, o motor usa HLE.|Optional real BIOS (dc_boot.bin) in Select BIOS turns HLE off. Without it, the engine uses HLE.|BIOS real opcional (dc_boot.bin) en Seleccionar BIOS apaga el HLE. Sin ella, el motor usa HLE.
+Vulkan padrão, resolução 2× e cache de shader guardado. Jogo descriptografado (3ds/cci/cxi); CIA não abre direto — converta pra CCI. Sysdata opcional em Selecionar BIOS.|Vulkan by default, 2× resolution and saved shader cache. Decrypted games (3ds/cci/cxi); CIA does not open directly — convert to CCI. Optional sysdata in Select BIOS.|Vulkan por defecto, resolución 2× y caché de shaders guardada. Juegos descifrados (3ds/cci/cxi); CIA no abre directo — convierte a CCI. Sysdata opcional en Seleccionar BIOS.
+Motor atual com JIT e DSi automático. BIOS/firmware do seu DS/DSi são opcionais em Selecionar BIOS (DSi exige os dumps).|Current engine with JIT and automatic DSi. Your DS/DSi BIOS/firmware are optional in Select BIOS (DSi requires the dumps).|Motor actual con JIT y DSi automático. La BIOS/firmware de tu DS/DSi son opcionales en Seleccionar BIOS (DSi exige los dumps).
+OpenGL ES  •  alternativa|OpenGL ES  •  alternative|OpenGL ES  •  alternativa
+Vulkan  •  padrão|Vulkan  •  default|Vulkan  •  predeterminado
+RESOLUÇÃO INTERNA|INTERNAL RESOLUTION|RESOLUCIÓN INTERNA
+Desempenho primeiro: suba só se o jogo estiver folgado.|Performance first: raise it only if the game has headroom.|Rendimiento primero: súbela solo si el juego va sobrado.
+CHIPS ESPECIAIS|SPECIAL CHIPS|CHIPS ESPECIALES
+Chips especiais em LLE (preciso, mais pesado)|Special chips in LLE (accurate, heavier)|Chips especiales en LLE (preciso, más pesado)
+Desligado usa HLE rápido. Ligue se um jogo com chip especial falhar.|Off uses fast HLE. Turn on if a special-chip game fails.|Apagado usa HLE rápido. Actívalo si un juego con chip especial falla.
+RENDERIZAÇÃO|RENDERING|RENDERIZADO
+Software (último recurso, lento)|Software (last resort, slow)|Software (último recurso, lento)
+Padrão: Vulkan, depois OpenGL ES. Software só se a GPU falhar.|Default: Vulkan, then OpenGL ES. Software only if the GPU fails.|Predeterminado: Vulkan, luego OpenGL ES. Software solo si la GPU falla.
+Suave  •  alta qualidade|Smooth  •  high quality|Suave  •  alta calidad
+HQ  •  suave com linhas leves|HQ  •  smooth with light scanlines|HQ  •  suave con líneas leves
+MOTOR   /   ARENA PIXEL 16|ENGINE   /   ARENA PIXEL 16|MOTOR   /   ARENA PIXEL 16
+Desempenho  •  o mais rápido (padrão)|Performance  •  the fastest (default)|Rendimiento  •  el más rápido (predeterminado)
+Equilibrado  •  precisão e velocidade|Balanced  •  accuracy and speed|Equilibrado  •  precisión y velocidad
+Precisão máxima  •  o mais fiel, mais pesado|Maximum accuracy  •  most faithful, heavier|Precisión máxima  •  el más fiel, más pesado
+Três motores embutidos. Troque se um jogo falhar ou se quiser a imagem mais fiel ao console.|Three built-in engines. Switch if a game fails or you want the image most faithful to the console.|Tres motores integrados. Cambia si un juego falla o quieres la imagen más fiel a la consola.
+SUPER FX   /   VELOCIDADE DO CHIP|SUPER FX   /   CHIP SPEED|SUPER FX   /   VELOCIDAD DEL CHIP
+100%  •  original (padrão)|100%  •  original (default)|100%  •  original (predeterminado)
+150%  •  mais fluido|150%  •  smoother|150%  •  más fluido
+200%  •  bem mais fluido|200%  •  much smoother|200%  •  mucho más fluido
+300%  •  máximo, pode quebrar o jogo|300%  •  maximum, may break the game|300%  •  máximo, puede romper el juego
+REGIÃO|REGION|REGIÓN
+Automática  •  pelo cartucho (padrão)|Automatic  •  from the cartridge (default)|Automática  •  por el cartucho (predeterminado)
+NTSC  •  60 Hz|NTSC  •  60 Hz|NTSC  •  60 Hz
+PAL  •  50 Hz|PAL  •  50 Hz|PAL  •  50 Hz
+IMAGEM E CONTROLE|IMAGE AND CONTROLS|IMAGEN Y CONTROL
+Gama do console (cores como na TV da época)|Console gamma (colors like a period TV)|Gama de la consola (colores como en la TV de la época)
+Cortar bordas pretas (overscan)|Crop black borders (overscan)|Recortar bordes negros (overscan)
+Mouse do SNES no toque (jogos de mouse)|SNES mouse on touch (mouse games)|Mouse de SNES al tacto (juegos de mouse)
+Com o mouse ligado, o toque na tela move o cursor e pressiona o botão. Desligue pros jogos normais.|With the mouse on, touching the screen moves the cursor and presses the button. Turn it off for normal games.|Con el mouse activado, tocar la pantalla mueve el cursor y presiona el botón. Desactívalo para juegos normales.
+Voltar no tempo (segure VOLTAR na barra)|Rewind (hold REWIND in the bar)|Rebobinar (mantén VOLVER en la barra)
+Turbo: segure TURBO na barra pra acelerar. Códigos e espaços de save ficam no menu de pausa. Ainda não tem: 2 jogadores, rede, Chromecast e nuvem.|Turbo: hold TURBO in the bar to speed up. Cheats and save slots are in the pause menu. Not yet: 2 players, network, Chromecast and cloud.|Turbo: mantén TURBO en la barra para acelerar. Códigos y espacios de guardado están en el menú de pausa. Aún no: 2 jugadores, red, Chromecast y nube.
+ESPAÇO DE SAVE|SAVE SLOT|ESPACIO DE GUARDADO
+atual|current|actual
+Códigos (cheats) deste jogo   ›|Cheat codes for this game   ›|Códigos (cheats) de este juego   ›
+Códigos (cheats) deste jogo|Cheat codes for this game|Códigos (cheats) de este juego
+Um código por linha: Game Genie (XXXX-XXXX), Pro Action Replay (8 dígitos) ou endereço:valor. Apague tudo pra desligar.|One code per line: Game Genie (XXXX-XXXX), Pro Action Replay (8 digits) or address:value. Clear all to turn off.|Un código por línea: Game Genie (XXXX-XXXX), Pro Action Replay (8 dígitos) o dirección:valor. Borra todo para desactivar.
+Códigos indisponíveis neste motor|Cheats unavailable in this engine|Códigos no disponibles en este motor
+Códigos desligados|Cheats off|Códigos desactivados
