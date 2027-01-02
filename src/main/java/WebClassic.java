@@ -18,11 +18,11 @@ public final class WebClassic extends Activity {
         fallback=true;setResult(RESULT_FIRST_USER);finish();
     }
     public void onCreate(Bundle saved){
-        super.onCreate(saved);Lang.init(this);
+        super.onCreate(saved);Lang.init(this);getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xff040c18));
         id=getIntent().getIntExtra("game",-1);
         if(id<0||id>4){finish();return;}
         try{
-            board=new WebView(this);board.setBackgroundColor(0xff080808);
+            board=new WebView(this);board.setBackgroundColor(0xff040c18);
             WebSettings settings=board.getSettings();
             settings.setBlockNetworkLoads(true);settings.setAllowFileAccess(false);
             settings.setAllowContentAccess(false);settings.setDomStorageEnabled(true);
@@ -56,10 +56,11 @@ public final class WebClassic extends Activity {
                 }
                 public void onReceivedTitle(WebView v,String t){if("arena-close".equals(t))finish();}
             });
-            FrameLayout frame=new FrameLayout(this);frame.setBackgroundColor(0xff080808);
+            FrameLayout frame=new FrameLayout(this);frame.setBackgroundColor(0xff040c18);
             frame.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
             frame.addView(board,-1,-1);setContentView(frame);
-            board.loadUrl("file:///android_asset/classics/index.html?lang="+Lang.code()+"#"+id);
+            boolean sfx=getSharedPreferences("arena",0).getBoolean("sfx",true);
+            board.loadUrl("file:///android_asset/classics/index.html?lang="+Lang.code()+"&sfx="+(sfx?1:0)+"#"+id);
         }catch(RuntimeException err){classicFallback();}
     }
     protected void onPause(){if(board!=null){board.onPause();board.pauseTimers();}super.onPause();}
