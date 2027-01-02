@@ -25,21 +25,13 @@ Arena Neo Geo (Neo Geo) — Geolith — BSD de 3 cláusulas, partes MIT — 10 e
 Arena GD-ROM (Dreamcast) — Flycast — GPLv2 — 11
 Arena 3D Duplo (Nintendo 3DS) — Citra — GPLv2 — 12
 Arena Dupla Tela (Nintendo DS) — melonDS — GPLv3, partes BSD/MIT — 13 e 16
-Arena Arcade com salvar e carregar — MAME 2010 — licença MAME antiga — 14
-Arena Arcade direto — MAME4droid (David Valdeita/Seleuco, equipe MAME) —
-  dupla GPL / licença MAME antiga — mame4droid.txt e mame4droid.htm
+Arena Fliperama (Arcade) — MAME 0.289 — GPL-2.0+, maioria BSD de 3 cláusulas — 14
 Dependências libretro-common, ParaLLEl-RDP/RSP e Geolith — MIT/BSD — 15
 Dados de capas e identificação — libretro-database CC BY-SA 4.0,
   libretro-thumbnails e GameTDB (capas dos respectivos titulares) — 17
 Perfis de compatibilidade e índice de PS2 — dados Dolphin MMJR2 (GPLv2) e
   GameIndex do PCSX2 (GPLv3), sem binários desses projetos — 18
 Fonte Oxanium — SIL Open Font License 1.1 — Oxanium-OFL.txt
-
-NÃO COMERCIAL: os dois motores de arcade usam código MAME antigo (conjunto
-0.139), cuja licença proíbe vender redistribuições e usar o código em
-produto ou atividade comercial. Enquanto qualquer um deles acompanhar o
-aplicativo, esta edição da Arena é distribuída gratuitamente, sem venda,
-sem anúncios pagos e sem uso comercial.
 
 Código-fonte (GPL/AGPL): quem receber este aplicativo pode pedir o
 código-fonte correspondente dos componentes GPL/AGPL e das adaptações da
@@ -77,21 +69,13 @@ Arena Neo Geo (Neo Geo) — Geolith — BSD 3-Clause, MIT parts — 10 and 15
 Arena GD-ROM (Dreamcast) — Flycast — GPLv2 — 11
 Arena Dual 3D (Nintendo 3DS) — Citra — GPLv2 — 12
 Arena Dual Screen (Nintendo DS) — melonDS — GPLv3, BSD/MIT parts — 13 and 16
-Arena Arcade with save and load — MAME 2010 — old MAME license — 14
-Arena Arcade direct — MAME4droid (David Valdeita/Seleuco, MAME team) —
-  dual GPL / old MAME license — mame4droid.txt and mame4droid.htm
+Arena Arcade (Arcade) — MAME 0.289 — GPL-2.0+, mostly BSD 3-Clause — 14
 libretro-common, ParaLLEl-RDP/RSP and Geolith dependencies — MIT/BSD — 15
 Cover and identification data — libretro-database CC BY-SA 4.0,
   libretro-thumbnails and GameTDB (covers belong to their owners) — 17
 Compatibility profiles and PS2 index — Dolphin MMJR2 data (GPLv2) and
   PCSX2 GameIndex data (GPLv3), no binaries from those projects — 18
 Oxanium typeface — SIL Open Font License 1.1 — Oxanium-OFL.txt
-
-NON-COMMERCIAL: both arcade engines use old MAME code (0.139 set) whose
-license forbids selling redistributions and using the code in a commercial
-product or activity. While either of them ships with the app, this Arena
-edition is distributed free of charge, with no sale, no paid ads and no
-commercial use.
 
 Source code (GPL/AGPL): anyone who receives this app may request the
 corresponding source code of the GPL/AGPL components and of Arena's
@@ -129,21 +113,13 @@ Arena Neo Geo (Neo Geo) — Geolith — BSD de 3 cláusulas, partes MIT — 10 y
 Arena GD-ROM (Dreamcast) — Flycast — GPLv2 — 11
 Arena 3D Doble (Nintendo 3DS) — Citra — GPLv2 — 12
 Arena Doble Pantalla (Nintendo DS) — melonDS — GPLv3, partes BSD/MIT — 13 y 16
-Arena Arcade con guardar y cargar — MAME 2010 — licencia MAME antigua — 14
-Arena Arcade directo — MAME4droid (David Valdeita/Seleuco, equipo MAME) —
-  doble GPL / licencia MAME antigua — mame4droid.txt y mame4droid.htm
+Arena Arcade (Arcade) — MAME 0.289 — GPL-2.0+, mayoría BSD de 3 cláusulas — 14
 Dependencias libretro-common, ParaLLEl-RDP/RSP y Geolith — MIT/BSD — 15
 Datos de portadas e identificación — libretro-database CC BY-SA 4.0,
   libretro-thumbnails y GameTDB (portadas de sus titulares) — 17
 Perfiles de compatibilidad e índice de PS2 — datos Dolphin MMJR2 (GPLv2) y
   GameIndex de PCSX2 (GPLv3), sin binarios de esos proyectos — 18
 Fuente Oxanium — SIL Open Font License 1.1 — Oxanium-OFL.txt
-
-NO COMERCIAL: los dos motores de arcade usan código MAME antiguo (conjunto
-0.139), cuya licencia prohíbe vender redistribuciones y usar el código en un
-producto o actividad comercial. Mientras cualquiera de ellos acompañe la
-aplicación, esta edición de Arena se distribuye gratis, sin venta, sin
-anuncios pagos y sin uso comercial.
 
 Código fuente (GPL/AGPL): quien reciba esta aplicación puede pedir el código
 fuente correspondiente de los componentes GPL/AGPL y de las adaptaciones de
