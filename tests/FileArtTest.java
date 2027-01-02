@@ -32,7 +32,7 @@ class FileArtTest {
   ByteArrayOutputStream bytes=new ByteArrayOutputStream();
   try(ZipOutputStream zip=new ZipOutputStream(bytes)){zip.putNextEntry(new ZipEntry("unknown"));zip.write(b);}
   assert arcade.identify(15,stream(bytes.toByteArray())).equals("test.png");
-  assert Disc.supported(12,"x.chd")&&!Disc.supported(12,"x.gdi");
+  assert Disc.supported(12,"x.chd")&&Disc.supported(12,"x.gdi")&&Disc.supported(12,"x.cue");
   assert Disc.supported(13,"x.3ds")&&Disc.supported(14,"x.nds");
   assert Disc.supported(15,"set01.zip")&&!Disc.supported(15,"../set.zip");
   System.out.println("16 local indexes, disc IDs, serials, cartridge CRC and ZIP member CRC OK");

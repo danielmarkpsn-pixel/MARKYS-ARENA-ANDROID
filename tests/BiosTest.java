@@ -32,6 +32,15 @@ public class BiosTest {
   try{Bios.europe(new File("nao-existe-neogeo.zip"));throw new AssertionError();}
   catch(IOException expected){assert expected.getMessage().contains("Neo Geo");}
   try{Bios.ps1(null);throw new AssertionError();}catch(IOException expected){}
+  // AES/CD: zip com ROM dentro entra; sem ROM ou nome errado, não.
+  ByteArrayOutputStream aes=new ByteArrayOutputStream();
+  try(ZipOutputStream out=new ZipOutputStream(aes)){out.putNextEntry(new ZipEntry("sp-e.sp1"));out.write(new byte[131072]);out.closeEntry();}
+  Bios.installNamed("aes.zip",aes.toByteArray(),writer);assert stored[0].length==aes.size();
+  Bios.installNamed("neogeo.zip",valid,writer);assert stored[0]==valid;
+  for(String badName:new String[]{"neocdz.zip","outra.zip"}){
+   try{Bios.installNamed(badName,new byte[4],writer);throw new AssertionError();}catch(IOException expected){}
+  }
+  assert Identity.accepts(11,"aes.zip")&&Identity.accepts(11,"neocdz.zip")&&!Identity.accepts(11,"jogo.zip");
   System.out.println("MVS archive structure + preservation OK");
  }
 }
