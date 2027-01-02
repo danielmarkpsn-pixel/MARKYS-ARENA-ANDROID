@@ -1,18 +1,35 @@
 #pragma once
 #include <algorithm>
+#include <vector>
 #include <EGL/egl.h>
 #include <GLES3/gl3.h>
 #ifdef __ANDROID__
 #include <android/native_window_jni.h>
 #endif
 namespace gpu {
+// Teto seguro do quadro HW: cresce sob demanda (geometria do núcleo ou
+// primeiro quadro maior), nunca descarta quadro só por passar de 1024x768.
+static const unsigned MAX_W=2560,MAX_H=1600;
 static EGLConfig chosen;
 static EGLDisplay display=EGL_NO_DISPLAY;
 static EGLContext context=EGL_NO_CONTEXT;
 static EGLSurface surface=EGL_NO_SURFACE;
 static retro_hw_render_callback api{};
 static GLuint fbo,color,depth;
-static bool active=false;
+static unsigned fbW=0,fbH=0;
+static int deviceMinor=0;
+static bool active=false;      // contexto EGL criado e corrente
+static bool resetDone=false;   // context_reset já entregue ao núcleo
+static bool versionOk(){
+ if(api.version_major>3)return false;
+ if(api.version_major==3&&api.version_minor>unsigned(deviceMinor))return false;
+ return true;
+}
+static bool resetIfPending(){
+ if(!active||resetDone||!api.context_reset)return active;
+ if(!versionOk())return false;
+ resetDone=true;api.context_reset();return true;
+}
 static bool request(retro_hw_render_callback* cb){
  auto type=cb->context_type;
  if(type!=RETRO_HW_CONTEXT_OPENGLES_VERSION&&type!=RETRO_HW_CONTEXT_OPENGLES3&&type!=RETRO_HW_CONTEXT_OPENGLES2)return false;
@@ -21,10 +38,39 @@ static bool request(retro_hw_render_callback* cb){
   auto ptr=eglGetProcAddress(name);
   return ptr?reinterpret_cast<retro_proc_address_t>(ptr):reinterpret_cast<retro_proc_address_t>(dlsym(RTLD_DEFAULT,name));
  };
- api=*cb;return true;
+ bool same=api.context_reset==cb->context_reset;
+ api=*cb;
+ // Pedido durante load_game/run com contexto já preparado: entrega o
+ // context_reset na hora, com o contexto corrente, em vez de depois do load.
+ if(active&&!same)resetDone=false;
+ if(active)return resetIfPending();
+ return true;
 }
-static bool start(bool ps2){
- if(!api.context_reset)return false;
+static bool resize(unsigned w,unsigned h){
+ if(!active||!w||!h||w>MAX_W||h>MAX_H)return false;
+ if(w<=fbW&&h<=fbH)return true;
+ unsigned nw=std::max(w,fbW),nh=std::max(h,fbH);
+ GLint oldDraw=0,oldRead=0;
+ glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING,&oldDraw);
+ glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING,&oldRead);
+ glBindFramebuffer(GL_FRAMEBUFFER,fbo);
+ glBindRenderbuffer(GL_RENDERBUFFER,color);
+ glRenderbufferStorage(GL_RENDERBUFFER,GL_RGBA8,nw,nh);
+ glBindRenderbuffer(GL_RENDERBUFFER,depth);
+ glRenderbufferStorage(GL_RENDERBUFFER,GL_DEPTH24_STENCIL8,nw,nh);
+ bool ok=glCheckFramebufferStatus(GL_FRAMEBUFFER)==GL_FRAMEBUFFER_COMPLETE&&glGetError()==GL_NO_ERROR;
+ if(ok){fbW=nw;fbH=nh;}
+ glBindFramebuffer(GL_DRAW_FRAMEBUFFER,oldDraw);
+ glBindFramebuffer(GL_READ_FRAMEBUFFER,oldRead);
+ return ok;
+}
+// Cria o contexto EGL e o FBO e deixa corrente, SEM context_reset: quem
+// chama decide a ordem (antes do load_game quando o núcleo já pediu HW;
+// dentro do SET_HW_RENDER quando ele pede durante o load_game).
+// Só o Play! (ps2) exige GLES 3.2; Citra pede 3.1 e Flycast 3.0 — o
+// contexto criado é o maior que o aparelho oferece, sem impor 3.2.
+static bool prepare(bool ps2){
+ if(active)return true;
  display=eglGetDisplay(EGL_DEFAULT_DISPLAY);
  if(!eglInitialize(display,nullptr,nullptr))return false;
  EGLint surfaces=EGL_PBUFFER_BIT;
@@ -42,8 +88,9 @@ static bool start(bool ps2){
  context=eglCreateContext(display,config,EGL_NO_CONTEXT,attrs);
  surface=eglCreatePbufferSurface(display,config,size);
  if(!context||!surface||!eglMakeCurrent(display,surface,surface,context))return false;
- GLint minor=0;glGetIntegerv(GL_MINOR_VERSION,&minor);
- if((ps2&&minor<2)||api.version_major>3||(api.version_major==3&&api.version_minor>unsigned(minor)))return false;
+ GLint minor=0;glGetIntegerv(GL_MINOR_VERSION,&minor);deviceMinor=minor;
+ if(ps2&&minor<2)return false;
+ if(api.context_reset&&!versionOk())return false;
  glGenFramebuffers(1,&fbo);glBindFramebuffer(GL_FRAMEBUFFER,fbo);
  glGenRenderbuffers(1,&color);glBindRenderbuffer(GL_RENDERBUFFER,color);
  glRenderbufferStorage(GL_RENDERBUFFER,GL_RGBA8,1024,768);
@@ -52,17 +99,20 @@ static bool start(bool ps2){
  glRenderbufferStorage(GL_RENDERBUFFER,GL_DEPTH24_STENCIL8,1024,768);
  glFramebufferRenderbuffer(GL_FRAMEBUFFER,GL_DEPTH_STENCIL_ATTACHMENT,GL_RENDERBUFFER,depth);
  if(glCheckFramebufferStatus(GL_FRAMEBUFFER)!=GL_FRAMEBUFFER_COMPLETE)return false;
- glViewport(0,0,640,480);active=true;api.context_reset();return true;
+ fbW=1024;fbH=768;
+ glViewport(0,0,640,480);active=true;return true;
 }
+static bool start(bool ps2){return prepare(ps2)&&resetIfPending();}
 static void read(int32_t* output,unsigned w,unsigned h){
- static uint32_t rgba[1024*768];
+ static std::vector<uint32_t> rgba;
+ if(rgba.size()<size_t(w)*h)rgba.resize(size_t(w)*h);
  GLint old,pack,row,rows,cols,align;
  glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING,&old);glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING,&pack);
  glGetIntegerv(GL_PACK_ROW_LENGTH,&row);glGetIntegerv(GL_PACK_SKIP_ROWS,&rows);glGetIntegerv(GL_PACK_SKIP_PIXELS,&cols);
  glGetIntegerv(GL_PACK_ALIGNMENT,&align);
  glBindFramebuffer(GL_READ_FRAMEBUFFER,fbo);glBindBuffer(GL_PIXEL_PACK_BUFFER,0);
  glPixelStorei(GL_PACK_ROW_LENGTH,0);glPixelStorei(GL_PACK_SKIP_ROWS,0);glPixelStorei(GL_PACK_SKIP_PIXELS,0);glPixelStorei(GL_PACK_ALIGNMENT,4);
- glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,rgba);
+ glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,rgba.data());
  glPixelStorei(GL_PACK_ROW_LENGTH,row);glPixelStorei(GL_PACK_SKIP_ROWS,rows);glPixelStorei(GL_PACK_SKIP_PIXELS,cols);glPixelStorei(GL_PACK_ALIGNMENT,align);
  glBindBuffer(GL_PIXEL_PACK_BUFFER,pack);glBindFramebuffer(GL_READ_FRAMEBUFFER,old);
  for(unsigned y=0;y<h;y++)for(unsigned x=0;x<w;x++){
@@ -113,13 +163,13 @@ static bool present(unsigned w,unsigned h){
 }
 static void stop(){
  detach();
- if(active&&api.context_destroy)api.context_destroy();
+ if(resetDone&&api.context_destroy)api.context_destroy();
  if(display){
   eglMakeCurrent(display,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);
   if(surface)eglDestroySurface(display,surface);
   if(context)eglDestroyContext(display,context);
   eglTerminate(display);
  }
- active=false;display=EGL_NO_DISPLAY;surface=EGL_NO_SURFACE;context=EGL_NO_CONTEXT;api={};fbo=color=depth=0;
+ active=false;resetDone=false;display=EGL_NO_DISPLAY;surface=EGL_NO_SURFACE;context=EGL_NO_CONTEXT;api={};fbo=color=depth=0;fbW=fbH=0;
 }
 }

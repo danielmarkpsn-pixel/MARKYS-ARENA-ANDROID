@@ -26,22 +26,37 @@ inline Territory territory(const std::vector<unsigned char>& data){
     return {"elsewhere","ntsc"};
 }
 static bool europeanMvs=false;
+static bool neoCd=false;
+static bool neoAes=false;
 static Territory mdRegion={"elsewhere","ntsc"};
 static const char* preset(const char* key){
     if(!strcmp(key,"geolith_region"))return europeanMvs?"eu":"us";
+    if(!strcmp(key,"geolith_system_type"))return neoAes?"aes":"mvs";
+    if(!strcmp(key,"geolith_cd_system_type"))return "cdz";
     if(!strcmp(key,"clownmdemu_overseas_region"))return mdRegion.region;
     if(!strcmp(key,"clownmdemu_tv_standard"))return mdRegion.standard;
     if(!strcmp(key,"parallel-n64-angrylion-multithread"))return sysconf(_SC_NPROCESSORS_ONLN)>=4?"2":"off";
     static const char* const values[][2]={
+        // Conferidos contra as chaves reais dos binários (strings): o
+        // melonds_opengl_renderer antigo não existe neste núcleo e saiu.
         {"melonds_touch_mode","Touch"},
         {"melonds_boot_directly","enabled"},
         {"melonds_screen_layout","Top/Bottom"},
         {"melonds_screen_gap","0"},
-        {"melonds_opengl_renderer","disabled"},
+        {"melonds_console_mode","DS"},
+        {"melonds_use_fw_settings","disabled"},
         {"citra_touch_touchscreen","enabled"},
         {"citra_layout_option","Default Top-Bottom Screen"},
+        {"citra_use_libretro_save_path","LibRetro Default"},
         {"reicast_internal_resolution","640x480"},
         {"reicast_hle_bios","enabled"},
+        {"reicast_per_content_vmus","enabled"},
+        {"reicast_linked_vmu_storage","disabled"},
+        {"reicast_device_port1_slot1","VMU"},
+        {"reicast_digital_triggers","disabled"},
+        {"mame_current_skip_gameinfo","enabled"},
+        {"mame_current_skip_nagscreen","enabled"},
+        {"mame_current_skip_warnings","enabled"},
         {"bsnes_region","auto"},
         {"bsnes_superfx_overclock","100%"},
         {"bsnes_violate_accuracy","disabled"},
@@ -86,7 +101,6 @@ static const char* preset(const char* key){
         {"pcsx_rearmed_spu_interpolation","gaussian"},
         {"pcsx_rearmed_spu_thread","disabled"},
         {"pcsx_rearmed_show_overscan","disabled"},
-        {"geolith_system_type","mvs"},
         {"geolith_region","us"},
         {"geolith_aspect","4:3"},
         {"geolith_overscan_t","0"},

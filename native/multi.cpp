@@ -4,12 +4,15 @@
 #include <unistd.h>
 #include <sys/mman.h>
 #include <dlfcn.h>
+#include <dirent.h>
 #include <string>
 #include <vector>
+#include <map>
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <cmath>
+#include <cerrno>
 #include "presets.h"
 #ifndef HOST
 #include "gpu.h"
@@ -20,12 +23,30 @@
 namespace {
 void* handle;
 int profile=0;bool sent=false,failed=false;
-bool running;
+bool running=false,initialized=false;
+// Quadro/áudio dinâmicos com teto seguro: crescem sob demanda em vez de
+// descartar quadro maior que 1024x768 ou truncar áudio em 16384 amostras.
+const unsigned MAX_W=2560,MAX_H=1600,MAX_SND=65536;
 unsigned keys,w,h,n,format;
-int32_t pixels[1024*768];
-int16_t sound[16384];
+std::vector<int32_t> pixels;
+std::vector<int16_t> sound;
 std::string root,path;
 std::vector<unsigned char> bytes;
+std::map<std::string,std::string> overrides;
+unsigned geoMaxW=0,geoMaxH=0;
+// hwMode: 0 software, 1 GLES (gpu.h), 2 Vulkan (arena_vk.h).
+int hwMode=0;bool hwPs2=false,hwWide=false,hwStarted=false;
+void* hwWindow=nullptr;
+#ifdef HOST
+// Gancho do teste headless: registra pedido HW e a ordem contexto/load.
+bool hostHwRequested=false,hostHwStarted=false,hostHwPrepared=false;
+retro_hw_render_callback hostHwCb{};
+#endif
+bool ensurePixels(unsigned width,unsigned height){
+    if(!width||!height||width>MAX_W||height>MAX_H)return false;
+    if(pixels.size()<size_t(width)*height)pixels.resize(size_t(width)*height);
+    return true;
+}
 #define LIST(X) X(set_environment) X(set_video_refresh) X(set_audio_sample) X(set_audio_sample_batch) X(set_input_state) X(set_input_poll) X(init) X(deinit) X(load_game) X(unload_game) X(get_system_av_info) X(run) X(serialize_size) X(serialize) X(unserialize) X(get_system_info) X(set_controller_port_device)
 #define DECL(f) decltype(&retro_##f) f;
 LIST(DECL)
@@ -33,6 +54,92 @@ LIST(DECL)
 void log_stub(retro_log_level,const char* msg,...){
 #ifdef HOST
 va_list a;va_start(a,msg);vfprintf(stderr,msg,a);va_end(a);
+#endif
+}
+// ---- VFS (API v3) sobre POSIX: núcleos novos (Citra) pedem antes do load.
+struct VfsFile{FILE* f;std::string path;};
+struct VfsDir{DIR* d;std::string base,name;bool isDir=false,hidden=false;};
+retro_vfs_interface vfsIface{};
+bool vfsReady=false;
+void buildVfs(){
+    if(vfsReady)return;vfsReady=true;
+    vfsIface.get_path=[](retro_vfs_file_handle* s)->const char*{return s?((VfsFile*)s)->path.c_str():nullptr;};
+    vfsIface.open=[](const char* p,unsigned mode,unsigned)->retro_vfs_file_handle*{
+        if(!p)return nullptr;
+        struct stat st{};if(stat(p,&st)==0&&S_ISDIR(st.st_mode))return nullptr;
+        bool read=mode&RETRO_VFS_FILE_ACCESS_READ,write=mode&RETRO_VFS_FILE_ACCESS_WRITE;
+        bool update=mode&RETRO_VFS_FILE_ACCESS_UPDATE_EXISTING;
+        const char* m=update?(read||write?"r+b":"rb"):read&&write?"w+b":write?"wb":"rb";
+        FILE* f=fopen(p,m);
+        if(!f&&update&&write)f=fopen(p,"w+b");
+        return f?(retro_vfs_file_handle*)new VfsFile{f,p}:nullptr;
+    };
+    vfsIface.close=[](retro_vfs_file_handle* s){if(!s)return -1;auto* v=(VfsFile*)s;int r=fclose(v->f);delete v;return r?-1:0;};
+    vfsIface.size=[](retro_vfs_file_handle* s)->int64_t{
+        if(!s)return -1;struct stat st{};
+        return fstat(fileno(((VfsFile*)s)->f),&st)==0?st.st_size:-1;
+    };
+    vfsIface.tell=[](retro_vfs_file_handle* s)->int64_t{return s?ftello(((VfsFile*)s)->f):-1;};
+    vfsIface.seek=[](retro_vfs_file_handle* s,int64_t off,int pos)->int64_t{
+        if(!s)return -1;
+        int whence=pos==RETRO_VFS_SEEK_POSITION_CURRENT?SEEK_CUR:pos==RETRO_VFS_SEEK_POSITION_END?SEEK_END:SEEK_SET;
+        return fseeko(((VfsFile*)s)->f,off,whence)==0?ftello(((VfsFile*)s)->f):-1;
+    };
+    vfsIface.read=[](retro_vfs_file_handle* s,void* buf,uint64_t len)->int64_t{
+        if(!s||!buf)return -1;size_t r=fread(buf,1,len,((VfsFile*)s)->f);
+        return r||feof(((VfsFile*)s)->f)?int64_t(r):-1;
+    };
+    vfsIface.write=[](retro_vfs_file_handle* s,const void* buf,uint64_t len)->int64_t{
+        if(!s||!buf)return -1;size_t r=fwrite(buf,1,len,((VfsFile*)s)->f);
+        return r||!len?int64_t(r):-1;
+    };
+    vfsIface.flush=[](retro_vfs_file_handle* s){return s&&fflush(((VfsFile*)s)->f)==0?0:-1;};
+    vfsIface.remove=[](const char* p){return p&&::remove(p)==0?0:-1;};
+    vfsIface.rename=[](const char* a,const char* b){return a&&b&&::rename(a,b)==0?0:-1;};
+    vfsIface.truncate=[](retro_vfs_file_handle* s,int64_t len)->int64_t{
+        if(!s||len<0)return -1;FILE* f=((VfsFile*)s)->f;
+        return fflush(f)==0&&ftruncate(fileno(f),len)==0?0:-1;
+    };
+    vfsIface.stat=[](const char* p,int32_t* size)->int{
+        struct stat st{};if(!p||stat(p,&st)!=0){if(size)*size=0;return 0;}
+        if(size)*size=st.st_size>INT32_MAX?INT32_MAX:int32_t(st.st_size);
+        int flags=RETRO_VFS_STAT_IS_VALID;
+        if(S_ISDIR(st.st_mode))flags|=RETRO_VFS_STAT_IS_DIRECTORY;
+        if(S_ISCHR(st.st_mode))flags|=RETRO_VFS_STAT_IS_CHARACTER_SPECIAL;
+        return flags;
+    };
+    vfsIface.mkdir=[](const char* dir)->int{
+        if(!dir)return -1;
+        if(::mkdir(dir,0755)==0)return 0;
+        return errno==EEXIST?-2:-1;
+    };
+    vfsIface.opendir=[](const char* dir,bool hidden)->retro_vfs_dir_handle*{
+        if(!dir)return nullptr;DIR* d=::opendir(dir);
+        return d?(retro_vfs_dir_handle*)new VfsDir{d,dir,"",false,hidden}:nullptr;
+    };
+    vfsIface.readdir=[](retro_vfs_dir_handle* s)->bool{
+        if(!s)return false;auto* v=(VfsDir*)s;
+        while(dirent* e=::readdir(v->d)){
+            if(!strcmp(e->d_name,".")||!strcmp(e->d_name,".."))continue;
+            if(!v->hidden&&e->d_name[0]=='.')continue;
+            v->name=e->d_name;
+            struct stat st{};
+            v->isDir=stat((v->base+"/"+v->name).c_str(),&st)==0&&S_ISDIR(st.st_mode);
+            return true;
+        }
+        return false;
+    };
+    vfsIface.dirent_get_name=[](retro_vfs_dir_handle* s)->const char*{return s?((VfsDir*)s)->name.c_str():nullptr;};
+    vfsIface.dirent_is_dir=[](retro_vfs_dir_handle* s)->bool{return s&&((VfsDir*)s)->isDir;};
+    vfsIface.closedir=[](retro_vfs_dir_handle* s){if(!s)return -1;auto* v=(VfsDir*)s;int r=::closedir(v->d);delete v;return r?-1:0;};
+}
+bool hwRequested(){
+#ifdef HOST
+    return hostHwRequested;
+#else
+    if(hwMode==2)return arena_vk::hw.context_reset!=nullptr;
+    if(hwMode==1)return gpu::api.context_reset!=nullptr;
+    return false;
 #endif
 }
 bool env(unsigned cmd,void* value){
@@ -48,19 +155,105 @@ bool env(unsigned cmd,void* value){
         case RETRO_ENVIRONMENT_GET_PREFERRED_HW_RENDER:
             *(retro_hw_context_type*)value=RETRO_HW_CONTEXT_OPENGLES3;return true;
         case RETRO_ENVIRONMENT_SET_HW_RENDER:return gpu::request((retro_hw_render_callback*)value);
+#else
+        case RETRO_ENVIRONMENT_GET_PREFERRED_HW_RENDER:
+            *(retro_hw_context_type*)value=RETRO_HW_CONTEXT_OPENGLES3;return true;
+        case RETRO_ENVIRONMENT_SET_HW_RENDER:{
+            hostHwCb=*(retro_hw_render_callback*)value;hostHwRequested=true;
+            // Espelha gpu::request: contexto preparado => reset na hora.
+            if(hostHwPrepared&&!hostHwStarted){hostHwStarted=true;hwStarted=true;hostHwCb.context_reset();}
+            return true;
+        }
 #endif
         case RETRO_ENVIRONMENT_GET_CAN_DUPE:*(bool*)value=true;return true;
         case RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY:
         case RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY:
+        case RETRO_ENVIRONMENT_GET_CORE_ASSETS_DIRECTORY:
             *(const char**)value=root.c_str();return true;
         case RETRO_ENVIRONMENT_GET_LOG_INTERFACE:
             ((retro_log_callback*)value)->log=log_stub;return true;
         case RETRO_ENVIRONMENT_SET_PIXEL_FORMAT:
             format=*(retro_pixel_format*)value;return format<=2;
         case RETRO_ENVIRONMENT_GET_INPUT_BITMASKS:return true;
+        case RETRO_ENVIRONMENT_GET_INPUT_DEVICE_CAPABILITIES:
+            *(uint64_t*)value=(1<<RETRO_DEVICE_JOYPAD)|(1<<RETRO_DEVICE_ANALOG)|(1<<RETRO_DEVICE_POINTER);return true;
+        case RETRO_ENVIRONMENT_GET_INPUT_MAX_USERS:*(unsigned*)value=1;return true;
+        case RETRO_ENVIRONMENT_GET_USERNAME:*(const char**)value="Arena";return true;
+        case RETRO_ENVIRONMENT_GET_LANGUAGE:*(unsigned*)value=RETRO_LANGUAGE_PORTUGUESE_BRAZIL;return true;
+        case RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE:*(bool*)value=false;return true;
+        case RETRO_ENVIRONMENT_GET_CORE_OPTIONS_VERSION:*(unsigned*)value=2;return true;
+        case RETRO_ENVIRONMENT_SET_VARIABLES:
+        case RETRO_ENVIRONMENT_SET_CORE_OPTIONS:
+        case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_INTL:
+        case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2:
+        case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2_INTL:
+        case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_DISPLAY:
+        case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_UPDATE_DISPLAY_CALLBACK:
+        case RETRO_ENVIRONMENT_SET_CONTROLLER_INFO:
+        case RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS:
+        case RETRO_ENVIRONMENT_SET_SUBSYSTEM_INFO:
+        case RETRO_ENVIRONMENT_SET_SERIALIZATION_QUIRKS:
+        case RETRO_ENVIRONMENT_SET_PERFORMANCE_LEVEL:
+        case RETRO_ENVIRONMENT_SET_SUPPORT_ACHIEVEMENTS:
+            return true;
+        case RETRO_ENVIRONMENT_SET_VARIABLE:{
+            auto v=(retro_variable*)value;
+            if(!v||!v->key)return false;
+            if(v->value)overrides[v->key]=v->value;else overrides.erase(v->key);
+            return true;
+        }
+        case RETRO_ENVIRONMENT_GET_VFS_INTERFACE:{
+            auto info=(retro_vfs_interface_info*)value;
+            if(!info||info->required_interface_version>3)return false;
+            buildVfs();info->iface=&vfsIface;
+            info->required_interface_version=3;return true;
+        }
+        case RETRO_ENVIRONMENT_GET_MESSAGE_INTERFACE_VERSION:*(unsigned*)value=1;return true;
+        case RETRO_ENVIRONMENT_SET_MESSAGE:{
+            auto m=(retro_message*)value;
+            if(m&&m->msg)log_stub(RETRO_LOG_INFO,"%s\n",m->msg);
+            return true;
+        }
+        case RETRO_ENVIRONMENT_SET_MESSAGE_EXT:{
+            auto m=(retro_message_ext*)value;
+            if(m&&m->msg)log_stub(RETRO_LOG_INFO,"%s\n",m->msg);
+            return true;
+        }
+        case RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE:*(int*)value=1|2;return true;
+        case RETRO_ENVIRONMENT_GET_FASTFORWARDING:*(bool*)value=false;return true;
+        case RETRO_ENVIRONMENT_GET_TARGET_REFRESH_RATE:*(float*)value=60.0f;return true;
+        case RETRO_ENVIRONMENT_GET_THROTTLE_STATE:{
+            auto t=(retro_throttle_state*)value;
+            if(!t)return false;t->mode=RETRO_THROTTLE_NONE;t->rate=60.0f;return true;
+        }
+        case RETRO_ENVIRONMENT_GET_SAVESTATE_CONTEXT:
+            *(retro_savestate_context*)value=RETRO_SAVESTATE_CONTEXT_NORMAL;return true;
+        case RETRO_ENVIRONMENT_SET_GEOMETRY:{
+            auto g=(retro_game_geometry*)value;
+            if(!g)return false;
+            geoMaxW=std::max(geoMaxW,g->max_width);geoMaxH=std::max(geoMaxH,g->max_height);
+            ensurePixels(std::min(geoMaxW,MAX_W),std::min(geoMaxH,MAX_H));
+#ifndef HOST
+            if(hwMode==1&&gpu::active)gpu::resize(std::min(geoMaxW,MAX_W),std::min(geoMaxH,MAX_H));
+#endif
+            return true;
+        }
+        case RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO:{
+            auto av=(retro_system_av_info*)value;
+            if(!av)return false;
+            geoMaxW=std::max(geoMaxW,av->geometry.max_width);
+            geoMaxH=std::max(geoMaxH,av->geometry.max_height);
+            ensurePixels(std::min(geoMaxW,MAX_W),std::min(geoMaxH,MAX_H));
+#ifndef HOST
+            if(hwMode==1&&gpu::active)gpu::resize(std::min(geoMaxW,MAX_W),std::min(geoMaxH,MAX_H));
+#endif
+            return true;
+        }
         case RETRO_ENVIRONMENT_GET_VARIABLE:{
             auto v=(retro_variable*)value;
-            v->value=preset(v->key);
+            if(!v||!v->key)return false;
+            auto it=overrides.find(v->key);
+            v->value=it!=overrides.end()?it->second.c_str():preset(v->key);
             if(!strcmp(v->key,"ppsspp_backend"))v->value=profile&4096?"vulkan":"none";
             if(!strcmp(v->key,"ppsspp_software_rendering"))v->value=profile&4096?"disabled":"enabled";
             if(!strcmp(v->key,"dolphin_cpu_core"))v->value=profile&256?"5":"4";
@@ -96,13 +289,20 @@ void video(const void* data,unsigned width,unsigned height,size_t pitch){
     }
 #endif
 #ifndef HOST
-    if(data==RETRO_HW_FRAME_BUFFER_VALID&&gpu::active&&width<=1024&&height<=768){
+    if(data==RETRO_HW_FRAME_BUFFER_VALID&&gpu::active){
+        if(!ensurePixels(width,height)){failed=true;return;}
         w=width;h=height;
+        if(width>gpu::fbW||height>gpu::fbH){
+            // Geometria avisou menos que o quadro real: amplia o FBO e
+            // perde só este quadro; o próximo já cabe inteiro.
+            gpu::resize(width,height);sent=false;failed=false;return;
+        }
         if(gpu::output){sent=gpu::present(w,h);failed=!sent;return;}
-        gpu::read(pixels,width,height);return;
+        gpu::read(pixels.data(),width,height);return;
     }
 #endif
-    if(data==RETRO_HW_FRAME_BUFFER_VALID||!data||width>1024||height>768||pitch<width*(format==1?4:2))return;
+    if(data==RETRO_HW_FRAME_BUFFER_VALID||!data)return;
+    if(pitch<width*(format==1?4:2)||!ensurePixels(width,height))return;
     w=width;h=height;
     for(unsigned y=0;y<h;y++){
         auto row=(const unsigned char*)data+y*pitch;
@@ -117,10 +317,16 @@ void video(const void* data,unsigned width,unsigned height,size_t pitch){
         }
     }
 }
-void sample(int16_t a,int16_t b){if(n+2<=16384){sound[n++]=a;sound[n++]=b;}}
+void sample(int16_t a,int16_t b){
+    if(n+2>MAX_SND)return;
+    if(sound.size()<n+2)sound.resize(std::min<unsigned>(MAX_SND,std::max(16384u,(n+2)*2)));
+    sound[n++]=a;sound[n++]=b;
+}
 size_t batch(const int16_t* src,size_t count){
-    size_t length=std::min<size_t>(16384-n,count*2);
-    if(length)memcpy(sound+n,src,2*length);
+    size_t room=n<MAX_SND?MAX_SND-n:0;
+    size_t length=std::min(room,count*2);
+    if(sound.size()<n+length)sound.resize(std::min<size_t>(MAX_SND,std::max<size_t>(16384,(n+length)*2)));
+    if(length)memcpy(sound.data()+n,src,2*length);
     n+=length;return count;
 }
 static int stick,penX,penY;static bool penDown;
@@ -129,10 +335,26 @@ int16_t input(unsigned port,unsigned device,unsigned index,unsigned id){
         if(id==RETRO_DEVICE_ID_POINTER_PRESSED||id==RETRO_DEVICE_ID_POINTER_COUNT)return penDown;
         return id==RETRO_DEVICE_ID_POINTER_X?penX:id==RETRO_DEVICE_ID_POINTER_Y?penY:0;
     }
-    if(!port&&device==RETRO_DEVICE_ANALOG&&index<2&&id<2){
-        if(!index&&stick)return (int16_t)(stick>>(16*id));
-        int shift=16+4*index+2*id;
-        return 32767*(((keys>>(shift+1))&1)-int((keys>>shift)&1));
+    if(!port&&device==RETRO_DEVICE_ANALOG){
+        if(index==RETRO_DEVICE_INDEX_ANALOG_BUTTON){
+            // Gatilhos analógicos (Dreamcast): nível 0..15 nos bits
+            // 24..27 (L) e 28..31 (R) da máscara; botão digital vira cheio.
+            if(id==RETRO_DEVICE_ID_JOYPAD_L2){
+                unsigned level=(keys>>24)&15;
+                return level?int16_t(level*32767/15):(keys&4096)?32767:0;
+            }
+            if(id==RETRO_DEVICE_ID_JOYPAD_R2){
+                unsigned level=(keys>>28)&15;
+                return level?int16_t(level*32767/15):(keys&8192)?32767:0;
+            }
+            return 0;
+        }
+        if(index<2&&id<2){
+            if(!index&&stick)return (int16_t)(stick>>(16*id));
+            int shift=16+4*index+2*id;
+            return 32767*(((keys>>(shift+1))&1)-int((keys>>shift)&1));
+        }
+        return 0;
     }
     if(port||device!=RETRO_DEVICE_JOYPAD||(id>=16&&id!=RETRO_DEVICE_ID_JOYPAD_MASK))return 0;
     return id==RETRO_DEVICE_ID_JOYPAD_MASK?(keys&65535):id<16?((keys>>id)&1):0;
@@ -155,20 +377,30 @@ static void* mapped=MAP_FAILED;
 static size_t mappedSize;
 void shutdownCore(){
     penDown=false;
+    // unload/deinit ANTES de destruir o contexto: o núcleo ainda usa GL/
+    // Vulkan ao descarregar (flush de VMU/SRAM inclusive).
+    if(running){unload_game();running=false;}
+    if(initialized){deinit();initialized=false;}
+#ifdef HOST
+    if(hostHwStarted&&hostHwCb.context_destroy)hostHwCb.context_destroy();
+#endif
 #if !defined(HOST) || defined(VK_TEST)
  if(arena_vk::enabled)arena_vk::stop();
 #endif
 #ifndef HOST
     gpu::stop();
 #endif
-    if(running){unload_game();deinit();running=false;}
 #if !defined(HOST) || defined(VK_TEST)
  if(arena_vk::enabled)arena_vk::release();
 #endif
     if(handle){dlclose(handle);handle=nullptr;}
     if(mapped!=MAP_FAILED){munmap(mapped,mappedSize);mapped=MAP_FAILED;mappedSize=0;}
     if(!path.empty())std::remove(path.c_str());
-    path.clear();bytes.clear();
+    path.clear();bytes.clear();overrides.clear();
+    hwMode=0;hwStarted=false;hwWindow=nullptr;geoMaxW=geoMaxH=0;
+#ifdef HOST
+    hostHwRequested=hostHwStarted=hostHwPrepared=false;hostHwCb={};
+#endif
 }
 // Keep large PPSSPP snapshots out of the Java heap. Only replace after sync.
 bool diskState(const std::string& base,bool write){
@@ -196,13 +428,60 @@ bool diskState(const std::string& base,bool write){
     }
     return ok;
 }
+// Contexto HW antes do load_game para quem já pediu no set_environment/
+// init; quem pede durante o load_game recebe context_reset dentro do
+// próprio SET_HW_RENDER (GLES, contexto já preparado e corrente) ou logo
+// após o load (Vulkan). Dolphin/Play!/PPSSPP seguem no padrão que pedirem.
+bool startHwBeforeLoad(){
+    if(!hwMode||hwStarted)return true;
+#ifdef HOST
+    hostHwPrepared=true;
+    if(hostHwRequested&&!hostHwStarted){hostHwStarted=true;hwStarted=true;hostHwCb.context_reset();}
+    return true;
+#else
+    if(hwMode==1){
+        if(!gpu::prepare(hwPs2))return false;
+        if(geoMaxW||geoMaxH)gpu::resize(std::min(std::max(geoMaxW,1u),MAX_W),std::min(std::max(geoMaxH,1u),MAX_H));
+        if(gpu::api.context_reset){
+            if(!gpu::resetIfPending())return false;
+            hwStarted=true;
+        }
+        return true;
+    }
+    if(hwMode==2&&arena_vk::hw.context_reset){
+        if(!hwWindow||!arena_vk::start(hwWindow,hwWide))return false;
+        hwStarted=true;
+    }
+    return true;
+#endif
+}
+bool startHwAfterLoad(){
+    if(!hwMode||hwStarted)return true;
+#ifdef HOST
+    if(hostHwRequested&&!hostHwStarted){hostHwStarted=true;hwStarted=true;hostHwCb.context_reset();}
+    return hwMode!=2||hostHwStarted;
+#else
+    if(hwMode==1){
+        if(!gpu::api.context_reset)return true; // núcleo optou por software
+        if(!gpu::prepare(hwPs2)||!gpu::resetIfPending())return false;
+        hwStarted=true;return true;
+    }
+    if(hwMode==2){
+        if(!arena_vk::hw.context_reset||!hwWindow)return false;
+        if(!arena_vk::start(hwWindow,hwWide))return false;
+        hwStarted=true;return true;
+    }
+    return true;
+#endif
+}
 bool boot(const char* lib,const char* ext,const char* file=nullptr){
     if(!strcmp(ext,"md"))mdRegion=territory(bytes);
     handle=dlopen(lib,RTLD_NOW|RTLD_LOCAL);
     if(!handle){fprintf(stderr,"%s\n",dlerror());return false;}
 #define RESOLVE(f) f=(decltype(f))dlsym(handle,"retro_" #f);if(!f)return false;
     LIST(RESOLVE)
-    n=w=h=keys=format=0;
+    n=w=h=keys=format=0;overrides.clear();geoMaxW=geoMaxH=0;
+    initialized=running=hwStarted=false;
     path=file?file:root+"/markys-session."+ext;
     retro_system_info meta{};get_system_info(&meta);
     if(!meta.need_fullpath&&file){
@@ -223,10 +502,21 @@ bool boot(const char* lib,const char* ext,const char* file=nullptr){
     }
     set_environment(env);set_input_poll([](){});set_input_state(input);
     set_audio_sample(sample);set_audio_sample_batch(batch);set_video_refresh(video);
-    init();
+    init();initialized=true;
+    if(!startHwBeforeLoad())return false;
     retro_game_info rom{path.c_str(),meta.need_fullpath?nullptr:file?mapped:bytes.data(),meta.need_fullpath?0:file?mappedSize:bytes.size(),nullptr};
-    if(!load_game(&rom)){deinit();return false;}
+    if(!load_game(&rom))return false;
     running=true;
+    if(!startHwAfterLoad())return false;
+    retro_system_av_info av{};get_system_av_info(&av);
+    if(av.geometry.max_width||av.geometry.max_height){
+        geoMaxW=std::max(geoMaxW,av.geometry.max_width);
+        geoMaxH=std::max(geoMaxH,av.geometry.max_height);
+        ensurePixels(std::min(geoMaxW,MAX_W),std::min(geoMaxH,MAX_H));
+#ifndef HOST
+        if(hwMode==1&&gpu::active)gpu::resize(std::min(geoMaxW,MAX_W),std::min(geoMaxH,MAX_H));
+#endif
+    }
     accum=left=right=0;divisor=strcmp(ext,"md")==0?5:1;
     set_controller_port_device(0,RETRO_DEVICE_JOYPAD | ((profile&128?3:profile&64?4:0)<<8));
     return true;
@@ -238,8 +528,8 @@ bool boot(const char* lib,const char* ext,const char* file=nullptr){
 API(void,configure)(JNIEnv*,jclass,jint flags){profile=flags;}
 API(jboolean,attach)(JNIEnv* e,jclass,jobject view){if(!arena_vk::enabled)return gpu::attach(e,view);auto window=ANativeWindow_fromSurface(e,view);if(!window)return false;bool ok=arena_vk::rebind(window);ANativeWindow_release(window);return ok;}
 API(jboolean,snapshot)(JNIEnv* e,jclass,jintArray rgb){
- if(!gpu::active||!w||!h||w*h>e->GetArrayLength(rgb))return false;
- gpu::read(pixels,w,h);e->SetIntArrayRegion(rgb,0,w*h,pixels);return true;
+ if(!gpu::active||!w||!h||w*h>unsigned(e->GetArrayLength(rgb))||!ensurePixels(w,h))return false;
+ gpu::read(pixels.data(),w,h);e->SetIntArrayRegion(rgb,0,w*h,pixels.data());return true;
 }
 API(jboolean,state)(JNIEnv* e,jclass,jstring name,jboolean write){
     auto raw=e->GetStringUTFChars(name,nullptr);if(!raw)return false;
@@ -247,16 +537,32 @@ API(jboolean,state)(JNIEnv* e,jclass,jstring name,jboolean write){
 }
 API(jint,disc)(JNIEnv* e,jclass,jint id,jstring filename,jstring dir,jboolean europe,jobject view){
     europeanMvs=id==11&&europe;
+    neoCd=false;neoAes=false;
     const char* library=id==12?"libmarkys_flycast.so":id==13?"libmarkys_citra.so":
         id==14?"libmarkys_melonds.so":id==15?"libmarkys_mame2010.so":(id==3||id==4)?"libmarkys_dolphin.so":id==7?"libmarkys_play.so":id==6?"libmarkys_psp.so":id==5?"libmarkys_psx.so":id==2?"libmarkys_n64.so":id==11?"libmarkys_neo.so":nullptr;
     if(!library)return 0;
     auto base=e->GetStringUTFChars(dir,nullptr);if(!base)return 0;
     root=base;e->ReleaseStringUTFChars(dir,base);
     auto file=e->GetStringUTFChars(filename,nullptr);if(!file)return 0;
+    if(id==11){
+        std::string path=file;size_t dot=path.rfind('.');
+        std::string ext=dot==std::string::npos?"":path.substr(dot+1);
+        for(char& c:ext)c=std::tolower((unsigned char)c);
+        neoCd=ext=="cue"||ext=="chd";
+        // AES só quando não há BIOS MVS vinculada; com as duas, MVS manda
+        // (compatibilidade maior, como recomenda o próprio núcleo).
+        neoAes=!neoCd&&access((root+"/neogeo.zip").c_str(),F_OK)!=0&&access((root+"/aes.zip").c_str(),F_OK)==0;
+    }
     arena_vk::enabled=(profile&4096)&&(id==3||id==4||id==6);
+    hwMode=arena_vk::enabled?2:(id==3||id==4||id==7||id==12||id==13)?1:0;
+    hwPs2=id==7;hwWide=id==6;
+    ANativeWindow* window=nullptr;
+    if(arena_vk::enabled&&view)window=ANativeWindow_fromSurface(e,view);
+    hwWindow=window;
     bool ok=boot(library,"disc",file);
     e->ReleaseStringUTFChars(filename,file);
-    if(ok&&arena_vk::enabled){auto window=view?ANativeWindow_fromSurface(e,view):nullptr;ok=window&&arena_vk::start(window,id==6);if(window)ANativeWindow_release(window);}else if(ok&&(id==3||id==4||id==7||id==12||id==13))ok=gpu::start(id==7);
+    if(window)ANativeWindow_release(window);
+    hwWindow=nullptr;
     if(!ok){shutdownCore();return 0;}
     retro_system_av_info av{};get_system_av_info(&av);
     int rate=std::lround(av.timing.sample_rate),fps=std::lround(av.timing.fps*100);
@@ -276,6 +582,7 @@ API(jint,open)(JNIEnv* e,jclass,jint id,jbyteArray rom,jstring dir){
     root=folder;e->ReleaseStringUTFChars(dir,folder);
     bytes.resize(e->GetArrayLength(rom));
     e->GetByteArrayRegion(rom,0,bytes.size(),(jbyte*)bytes.data());
+    hwMode=0;
     if(!boot(lib,ext)){shutdownCore();return 0;}
     retro_system_av_info av{};get_system_av_info(&av);
     int rate=std::lround(av.timing.sample_rate/divisor),fps=std::lround(av.timing.fps*100);
@@ -286,14 +593,16 @@ API(jint,frame)(JNIEnv* e,jclass,jint buttons,jintArray rgb,jshortArray pcm,jint
     gpu::smooth=filter;sent=failed=false;
     if(!running)return 0;
     keys=buttons;render();
+    unsigned pcmRoom=std::min<unsigned>(n,e->GetArrayLength(pcm));
     if(arena_vk::enabled){
         jint result[]={(int)w,(int)h,arena_vk::error.load()?-1:(arena_vk::delivered.exchange(false)?1:0)};
-        e->SetIntArrayRegion(dims,0,3,result);if(n>e->GetArrayLength(pcm))return 0;
-        e->SetShortArrayRegion(pcm,0,n,sound);return n;
+        e->SetIntArrayRegion(dims,0,3,result);
+        if(pcmRoom)e->SetShortArrayRegion(pcm,0,pcmRoom,sound.data());return pcmRoom;
     }
-    if(w*h>e->GetArrayLength(rgb)||n>e->GetArrayLength(pcm))return 0;
-    jint size[]={(int)w,(int)h,failed?-1:sent?1:0};e->SetIntArrayRegion(dims,0,3,size);
-    if(!gpu::output)e->SetIntArrayRegion(rgb,0,w*h,pixels);e->SetShortArrayRegion(pcm,0,n,sound);return n;
+    bool resize=w*h>unsigned(e->GetArrayLength(rgb));
+    jint size[]={(int)w,(int)h,failed?-1:sent?1:resize?2:0};e->SetIntArrayRegion(dims,0,3,size);
+    if(!gpu::output&&!resize&&w*h)e->SetIntArrayRegion(rgb,0,w*h,pixels.data());
+    if(pcmRoom)e->SetShortArrayRegion(pcm,0,pcmRoom,sound.data());return pcmRoom;
 }
 API(jbyteArray,save)(JNIEnv* e,jclass){
     size_t len=running?serialize_size():0;if(!len||len>16777216)return nullptr;
@@ -301,7 +610,7 @@ API(jbyteArray,save)(JNIEnv* e,jclass){
     auto out=e->NewByteArray(len);if(out)e->SetByteArrayRegion(out,0,len,b.data());return out;
 }
 API(jboolean,load)(JNIEnv* e,jclass,jbyteArray data){
-    if(!running||serialize_size()!=e->GetArrayLength(data))return false;
+    if(!running||serialize_size()!=size_t(e->GetArrayLength(data)))return false;
     auto p=e->GetByteArrayElements(data,nullptr);if(!p)return false;
     bool ok=unserialize(p,e->GetArrayLength(data));e->ReleaseByteArrayElements(data,p,JNI_ABORT);return ok;
 }
@@ -333,8 +642,8 @@ API(jboolean,startAudio)(JNIEnv*,jclass,jint rate,jint ms){
  AAudioStream_close(stream);stream=nullptr;return false;
 }
 API(jint,writeAudio)(JNIEnv* e,jclass,jshortArray pcm,jint count,jint volume){
- static int16_t samples[16384];
- if(!stream||count<0||count>16384||count%2||count>e->GetArrayLength(pcm))return -1;
+ static int16_t samples[MAX_SND];
+ if(!stream||count<0||count>int(MAX_SND)||count%2||count>e->GetArrayLength(pcm))return -1;
  e->GetShortArrayRegion(pcm,0,count,samples);
  if(volume!=100)for(int i=0;i<count;i++)samples[i]=samples[i]*volume/100;
  for(int i=0;i<count;){
