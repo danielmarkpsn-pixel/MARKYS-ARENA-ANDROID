@@ -33,7 +33,10 @@ class Shelf{
    if(path!=null)m.loadCover(cover,path);
    TextView caption=m.label(Folders.stem(name),15,Main.WHITE);caption.setMinLines(2);caption.setMaxLines(2);
    caption.setEllipsize(android.text.TextUtils.TruncateAt.END);caption.setGravity(17);caption.setPadding(m.dp(4),m.dp(8),m.dp(4),m.dp(4));
-   tile.addView(caption);tile.setOnClickListener(v->m.entry(uri));
+   tile.addView(caption);
+   TextView star=m.star(uri);star.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
+   tile.addView(star,-1,m.dp(48));
+   tile.setOnClickListener(v->m.entry(uri));
    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(mode==0?0:m.dp(212),-2,mode==0?1:0);
    lp.setMargins(m.dp(4),0,m.dp(4),m.dp(12));row.addView(tile,lp);pos++;
   }
