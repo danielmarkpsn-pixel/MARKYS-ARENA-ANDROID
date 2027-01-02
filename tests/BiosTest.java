@@ -41,6 +41,10 @@ public class BiosTest {
    try{Bios.installNamed(badName,new byte[4],writer);throw new AssertionError();}catch(IOException expected){}
   }
   assert Identity.accepts(11,"aes.zip")&&Identity.accepts(11,"neocdz.zip")&&!Identity.accepts(11,"jogo.zip");
-  System.out.println("MVS archive structure + preservation OK");
+  // PS2: só dump de 4 MiB entra; tamanho errado não vincula.
+  assert Bios.ps2(new byte[4194304]).length==4194304;
+  for(int bad:new int[]{0,524288,4194303,4194305})try{Bios.ps2(new byte[bad]);throw new AssertionError();}catch(IOException expected){}
+  try{Bios.ps2(null);throw new AssertionError();}catch(IOException expected){}
+  System.out.println("MVS archive structure + preservation + PS2 BIOS size OK");
  }
 }

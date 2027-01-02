@@ -10,7 +10,7 @@ class DiscTest {
             for(Multi.Key k:keys)assert Multi.mask(keys,k.x,k.y)==k.mask;
             invalid(id,"bad",new byte[32],4096);
         }
-        assert !Disc.supported(11,"game.zip")&&Disc.supported(11,"game.NEO");
+        assert Disc.supported(11,"game.zip")&&Disc.supported(11,"game.NEO"); // zip romset: reconhecido, ficha manda pro Arcade
         // Geolith: cartucho .neo (MVS/AES) e CD .cue/.chd; zip de jogo não abre.
         assert Disc.supported(11,"game.cue")&&Disc.supported(11,"game.CHD")&&Disc.sheet(11,"cue");
         byte[] neoCue="FILE \"track01.bin\" BINARY\n  TRACK 01 MODE1/2352\n".getBytes("US-ASCII");
@@ -20,7 +20,7 @@ class DiscTest {
         assert Disc.siblingRank(11,"game.cue","track01.bin",false)>=0;
         assert !Disc.supported(6,"iso")&&!Disc.supported(6,".iso")&&!Disc.supported(6,null);
         invalid(5,"chd",new byte[4],4096);invalid(5,"chd",null,4096);
-        assert Disc.supported(6,"game.cso")&&!Disc.supported(5,"game.cue");
+        assert Disc.supported(6,"game.cso")&&Disc.supported(5,"game.cue");
         byte[] h=new byte[32];h[0]=-128;h[1]=55;h[2]=18;h[3]=64;
         Disc.validate(2,"z64",h,64L*Disc.MB);invalid(2,"z64",h,65L*Disc.MB);
         System.arraycopy("MComprHD".getBytes("US-ASCII"),0,h,0,8);
