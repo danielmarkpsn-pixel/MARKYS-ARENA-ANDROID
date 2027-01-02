@@ -5,7 +5,7 @@
 #include <vector>
 #include "gpu.h"
 int main(){
- // minor 0 = Flycast, 1 = Citra (GLES 3.1, não 3.2), 2 = Play! (ps2).
+ // minor 0 = Flycast, 1 = Citra (GLES 3.1, não 3.2), 2 = PS2 (Arena Disco 64, OpenGL ES).
  for(int cycle=0;cycle<3;cycle++){
   retro_hw_render_callback cb{};
   cb.context_type=RETRO_HW_CONTEXT_OPENGLES_VERSION;

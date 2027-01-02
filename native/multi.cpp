@@ -7,6 +7,7 @@
 #include <dirent.h>
 #include <string>
 #include <vector>
+#include <deque>
 #include <map>
 #include <algorithm>
 #include <cstdio>
@@ -257,8 +258,23 @@ bool env(unsigned cmd,void* value){
             if(!v||!v->key)return false;
             auto it=overrides.find(v->key);
             v->value=it!=overrides.end()?it->second.c_str():preset(v->key);
-            if(!strcmp(v->key,"ppsspp_backend"))v->value=profile&4096?"vulkan":"none";
-            if(!strcmp(v->key,"ppsspp_software_rendering"))v->value=profile&4096?"disabled":"enabled";
+            if(!strcmp(v->key,"armsx2_renderer"))v->value=profile&4096?"Vulkan":"OpenGL";
+            if(!strcmp(v->key,"armsx2_upscale"))v->value=(const char*[]){"1x","2x","3x","4x"}[(profile>>13)&3];
+            if(!strcmp(v->key,"ppsspp_backend"))v->value=profile&1048576?"none":profile&4096?"vulkan":"opengl";
+            if(!strcmp(v->key,"ppsspp_software_rendering"))v->value=profile&1048576?"enabled":"disabled";
+            if(!strcmp(v->key,"ppsspp_internal_resolution"))v->value=(const char*[]){"480x272","960x544","1440x816"}[std::min(2,(profile>>15)&3)];
+            if(!strcmp(v->key,"citra_graphics_api"))v->value=profile&4096?"Vulkan":"OpenGL";
+            if(!strcmp(v->key,"citra_resolution_factor"))v->value=(const char*[]){"1x (Native 400x240)","2x (800x480)","3x (1200x720)"}[std::min(2,(profile>>15)&3)];
+            // SNES no padrão SuperRetro16: escolhas do jogador valem de
+            // verdade. violate_accuracy ligado é o que permite ao núcleo
+            // aceitar HLE/overclock (sem ele, lia sempre o padrão LLE).
+            if(!strcmp(v->key,"bsnes_violate_accuracy"))v->value="enabled";
+            if(!strcmp(v->key,"bsnes_chip_hle"))v->value=profile&131072?"LLE":"HLE";
+            if(!strcmp(v->key,"bsnes_superfx_overclock"))v->value=(const char*[]){"100%","150%","200%","300%"}[(profile>>23)&3];
+            if(!strcmp(v->key,"bsnes_region"))v->value=(const char*[]){"auto","ntsc","pal","auto"}[(profile>>25)&3];
+            if(!strcmp(v->key,"bsnes_gamma_ramp"))v->value=profile&(1<<27)?"enabled":"disabled";
+            if(!strcmp(v->key,"bsnes_crop_overscan"))v->value=profile&(1<<28)?"enabled":"disabled";
+            if(!strcmp(v->key,"reicast_hle_bios"))v->value=access((root+"/dc_boot.bin").c_str(),F_OK)==0?"disabled":"enabled";
             if(!strcmp(v->key,"dolphin_cpu_core"))v->value=profile&256?"5":"4";
             if(!strcmp(v->key,"dolphin_call_back_audio_method"))v->value=profile&512?"0":"1";
             if(!strcmp(v->key,"dolphin_wiimote_default_device")&&(profile&192))v->value=profile&128?"nunchuk":"classic";
@@ -270,9 +286,9 @@ bool env(unsigned cmd,void* value){
             if(!strcmp(v->key,"dolphin_defer_efb_copies"))v->value="enabled";
             if(!strcmp(v->key,"dolphin_efb_access_enable"))v->value=profile&32?"enabled":"disabled";
             if(!strcmp(v->key,"dolphin_renderer"))v->value="Hardware";
-            if(!strcmp(v->key,"dolphin_efb_scale"))v->value="1";
+            if(!strcmp(v->key,"dolphin_efb_scale"))v->value=(const char*[]){"1","2","3"}[std::min(2,(profile>>15)&3)];
             if(!strcmp(v->key,"dolphin_main_cpu_thread"))v->value=profile&1?"enabled":"disabled";
-            if(!strcmp(v->key,"dolphin_shader_compilation_mode"))v->value=profile&2048?"2":profile&1024?"1":profile&2?"3":"0";
+            if(!strcmp(v->key,"dolphin_shader_compilation_mode"))v->value=profile&2097152?"0":profile&1024?"1":profile&2?"3":"2";
             if(!strcmp(v->key,"dolphin_skip_dupe_frames"))v->value=profile&4?"enabled":"disabled";
             if(!strcmp(v->key,"dolphin_dsp_hle"))v->value=profile&8?"disabled":"enabled";
             if(!strcmp(v->key,"dolphin_fast_depth_calculation"))v->value=profile&16?"enabled":"disabled";
@@ -332,7 +348,7 @@ size_t batch(const int16_t* src,size_t count){
     if(length)memcpy(sound.data()+n,src,2*length);
     n+=length;return count;
 }
-static int stick,penX,penY;static bool penDown;
+static int stick,stickR,penX,penY;static bool penDown;
 static bool keyHeld[512]={};
 int16_t input(unsigned port,unsigned device,unsigned index,unsigned id){
     if(device==RETRO_DEVICE_KEYBOARD)return id<512&&keyHeld[id]?1:0;
@@ -365,6 +381,7 @@ int16_t input(unsigned port,unsigned device,unsigned index,unsigned id){
             return 0;
         }
         if(index<2&&id<2){
+            if(index==1&&stickR)return (int16_t)(stickR>>(16*id));
             if(!index&&stick)return (int16_t)(stick>>(16*id));
             int shift=16+4*index+2*id;
             return 32767*(((keys>>(shift+1))&1)-int((keys>>shift)&1));
@@ -418,7 +435,13 @@ void flushSram(){
     bool ok=fwrite(data,1,len,f)==len;if(fclose(f))ok=false;
     if(ok)std::rename(tmp.c_str(),file.c_str());else std::remove(tmp.c_str());
 }
+// Rewind (voltar no tempo) e cheats: estado em memória, sem tocar no
+// save do jogo. Cheats são opcionais no núcleo (dlsym, sem exigir).
+std::deque<std::vector<unsigned char>> rewindBuf;
+void (*cheat_reset_fn)()=nullptr;
+void (*cheat_set_fn)(unsigned,bool,const char*)=nullptr;
 void shutdownCore(){
+    rewindBuf.clear();cheat_reset_fn=nullptr;cheat_set_fn=nullptr;
     penDown=false;keyboardCb=nullptr;memset(keyHeld,0,sizeof keyHeld);
     // unload/deinit ANTES de destruir o contexto: o núcleo ainda usa GL/
     // Vulkan ao descarregar (flush de VMU/SRAM inclusive).
@@ -474,7 +497,7 @@ bool diskState(const std::string& base,bool write){
 // Contexto HW antes do load_game para quem já pediu no set_environment/
 // init; quem pede durante o load_game recebe context_reset dentro do
 // próprio SET_HW_RENDER (GLES, contexto já preparado e corrente) ou logo
-// após o load (Vulkan). Dolphin/Play!/PPSSPP seguem no padrão que pedirem.
+// após o load (Vulkan). Dolphin/ARMSX2/PPSSPP seguem no padrão que pedirem.
 bool startHwBeforeLoad(){
     if(!hwMode||hwStarted)return true;
 #ifdef HOST
@@ -523,6 +546,9 @@ bool boot(const char* lib,const char* ext,const char* file=nullptr){
     if(!handle){fprintf(stderr,"%s\n",dlerror());return false;}
 #define RESOLVE(f) f=(decltype(f))dlsym(handle,"retro_" #f);if(!f)return false;
     LIST(RESOLVE)
+    rewindBuf.clear();
+    cheat_reset_fn=(decltype(cheat_reset_fn))dlsym(handle,"retro_cheat_reset");
+    cheat_set_fn=(decltype(cheat_set_fn))dlsym(handle,"retro_cheat_set");
     n=w=h=keys=format=0;overrides.clear();geoMaxW=geoMaxH=0;
     initialized=running=hwStarted=false;
     path=file?file:root+"/markys-session."+ext;
@@ -561,7 +587,10 @@ bool boot(const char* lib,const char* ext,const char* file=nullptr){
 #endif
     }
     accum=left=right=0;divisor=strcmp(ext,"md")==0?5:1;
-    set_controller_port_device(0,RETRO_DEVICE_JOYPAD | ((profile&128?3:profile&64?4:0)<<8));
+    // SNES com mouse (padrão SuperRetro16): porta 1 vira mouse, o toque
+    // na tela move o cursor e o toque pressiona o botão.
+    if(!strcmp(ext,"sfc")&&(profile&(1<<29)))set_controller_port_device(0,RETRO_DEVICE_MOUSE);
+    else set_controller_port_device(0,RETRO_DEVICE_JOYPAD | ((profile&128?3:profile&64?4:0)<<8));
     return true;
 }
 }
@@ -581,8 +610,8 @@ API(jboolean,state)(JNIEnv* e,jclass,jstring name,jboolean write){
 API(jint,disc)(JNIEnv* e,jclass,jint id,jstring filename,jstring dir,jboolean europe,jobject view){
     europeanMvs=id==11&&europe;
     neoCd=false;neoAes=false;
-    const char* library=id==12?"libmarkys_flycast.so":id==13?"libmarkys_citra.so":
-        id==14?"libmarkys_melonds.so":id==15?"libmarkys_arcade.so":(id==3||id==4)?"libmarkys_dolphin.so":id==7?"libmarkys_play.so":id==6?"libmarkys_psp.so":id==5?"libmarkys_psx.so":id==2?"libmarkys_n64.so":id==11?"libmarkys_neo.so":id==10?"libmarkys_a26.so":nullptr;
+    const char* library=id==12?"libmarkys_flycast.so":id==13?"libmarkys_3ds.so":
+        id==14?"libmarkys_melonds.so":id==15?"libmarkys_arcade.so":(id==3||id==4)?"libmarkys_dolphin.so":id==7?"libmarkys_ps2.so":id==6?"libmarkys_psp.so":id==5?"libmarkys_psx.so":id==2?"libmarkys_n64.so":id==11?"libmarkys_neo.so":id==10?"libmarkys_a26.so":id==8?"libmarkys_md.so":nullptr;
     if(!library)return 0;
     auto base=e->GetStringUTFChars(dir,nullptr);if(!base)return 0;
     root=base;e->ReleaseStringUTFChars(dir,base);
@@ -618,6 +647,7 @@ API(jint,disc)(JNIEnv* e,jclass,jint id,jstring filename,jstring dir,jboolean eu
         library=machine==1||machine==3?"libmarkys_a800.so":machine==2?"libmarkys_a7800.so":
             machine==4?"libmarkys_lynx.so":machine==5?"libmarkys_jaguar.so":machine==6?"libmarkys_ast.so":"libmarkys_a26.so";
     }
+    if(id==8)mdCd=true;
     if(id==11){
         std::string path=file;size_t dot=path.rfind('.');
         std::string ext=dot==std::string::npos?"":path.substr(dot+1);
@@ -628,8 +658,8 @@ API(jint,disc)(JNIEnv* e,jclass,jint id,jstring filename,jstring dir,jboolean eu
         // (compatibilidade maior, como recomenda o próprio núcleo).
         neoAes=!neoCd&&access((root+"/neogeo.zip").c_str(),F_OK)!=0&&access((root+"/aes.zip").c_str(),F_OK)==0;
     }
-    arena_vk::enabled=(profile&4096)&&(id==3||id==4||id==6);
-    hwMode=arena_vk::enabled?2:(id==3||id==4||id==7||id==12||id==13)?1:0;
+    arena_vk::enabled=(profile&4096)&&(id==3||id==4||id==6||id==7||id==13);
+    hwMode=arena_vk::enabled?2:(id==2||id==3||id==4||id==6||id==7||id==12||id==13||id==14)?1:0;
     hwPs2=id==7;hwWide=id==6;
     ANativeWindow* window=nullptr;
     if(arena_vk::enabled&&view)window=ANativeWindow_fromSurface(e,view);
@@ -647,7 +677,10 @@ API(jint,disc)(JNIEnv* e,jclass,jint id,jstring filename,jstring dir,jboolean eu
 API(jint,open)(JNIEnv* e,jclass,jint id,jbyteArray rom,jstring dir){
     const char* lib;const char* ext;
     switch(id){
-        case 0:lib="libmarkys_sfc.so";ext="sfc";break;
+        // Três motores SNES embutidos (tamanho não importa, desempenho
+        // sim): desempenho é o padrão, equilibrado e precisão máxima
+        // são escolha do jogador em Configurações do console.
+        case 0:lib=((profile>>21)&3)==2?"libmarkys_sfc_accuracy.so":((profile>>21)&3)==1?"libmarkys_sfc_balanced.so":"libmarkys_sfc.so";ext="sfc";break;
         case 8:lib="libmarkys_md.so";ext="md";break;
         case 9:lib="libmarkys_sms.so";ext="sms";break;
         case 10:lib="libmarkys_a26.so";ext="a26";break;
@@ -658,6 +691,7 @@ API(jint,open)(JNIEnv* e,jclass,jint id,jbyteArray rom,jstring dir){
     }
     auto folder=e->GetStringUTFChars(dir,nullptr);if(!folder)return 0;
     root=folder;e->ReleaseStringUTFChars(dir,folder);
+    mdCd=false;smsModel=(profile>>18)&3;
     bytes.resize(e->GetArrayLength(rom));
     e->GetByteArrayRegion(rom,0,bytes.size(),(jbyte*)bytes.data());
     hwMode=0;
@@ -667,7 +701,7 @@ API(jint,open)(JNIEnv* e,jclass,jint id,jbyteArray rom,jstring dir){
     if(rate<8000||rate>130000||fps<3000||fps>8000){shutdownCore();return 0;}
     return (rate<<14)|fps;
 }
-API(jint,frame)(JNIEnv* e,jclass,jint buttons,jintArray rgb,jshortArray pcm,jintArray dims,jboolean filter,jint analog,jint tx,jint ty){stick=analog;penDown=tx>=-32767&&ty>=-32767;penX=tx;penY=ty;
+API(jint,frame)(JNIEnv* e,jclass,jint buttons,jintArray rgb,jshortArray pcm,jintArray dims,jboolean filter,jint analog,jint analogR,jint tx,jint ty){stick=analog;stickR=analogR;penDown=tx>=-32767&&ty>=-32767;penX=tx;penY=ty;
     gpu::smooth=filter;sent=failed=false;
     if(!running)return 0;
     keys=buttons;render();
@@ -691,6 +725,38 @@ API(jboolean,load)(JNIEnv* e,jclass,jbyteArray data){
     if(!running||serialize_size()!=size_t(e->GetArrayLength(data)))return false;
     auto p=e->GetByteArrayElements(data,nullptr);if(!p)return false;
     bool ok=unserialize(p,e->GetArrayLength(data));e->ReleaseByteArrayElements(data,p,JNI_ABORT);return ok;
+}
+API(jboolean,rewindCapture)(JNIEnv*,jclass){
+    if(!running)return false;
+    size_t len=serialize_size();if(!len||len>8388608)return false;
+    std::vector<unsigned char> snap(len);
+    if(!serialize(snap.data(),len))return false;
+    rewindBuf.push_back(std::move(snap));
+    while(rewindBuf.size()>48)rewindBuf.pop_front();
+    return true;
+}
+API(jboolean,rewindStep)(JNIEnv*,jclass){
+    if(!running||rewindBuf.empty())return false;
+    auto snap=std::move(rewindBuf.back());rewindBuf.pop_back();
+    return unserialize(snap.data(),snap.size());
+}
+API(jint,cheat)(JNIEnv* e,jclass,jstring codes){
+    if(!running||!cheat_set_fn)return -1;
+    auto raw=e->GetStringUTFChars(codes,nullptr);if(!raw)return -1;
+    if(cheat_reset_fn)cheat_reset_fn();
+    int applied=0;std::string text=raw;e->ReleaseStringUTFChars(codes,raw);
+    size_t at=0;
+    while(at<text.size()){
+        size_t end=text.find_first_of("\n\r",at);
+        std::string line=text.substr(at,end==std::string::npos?std::string::npos:end-at);
+        at=end==std::string::npos?text.size():end+1;
+        size_t first=line.find_first_not_of(" \t");
+        if(first==std::string::npos||line[first]=='#')continue;
+        line=line.substr(first,line.find_last_not_of(" \t")-first+1);
+        if(line.size()>200)continue;
+        cheat_set_fn(applied,true,line.c_str());applied++;
+    }
+    return applied;
 }
 API(void,close)(JNIEnv*,jclass){shutdownCore();}
 API(void,key)(JNIEnv*,jclass,jint code,jboolean down){

@@ -15,7 +15,13 @@ build(){
  cp libs/arm64-v8a/libretro.so "$out/libmarkys_$2.so")
 }
 build Gearsystem-master/platforms/libretro sms
+# SNES: três perfis do mesmo motor aberto embutidos (desempenho é o
+# padrão; equilibrado e precisão máxima são escolha do jogador).
 build bsnes-mercury-master/target-libretro sfc
+(cd bsnes-mercury-master/target-libretro; "$ndk/ndk-build" NDK_PROJECT_PATH="$PWD" -j4 APP_ABI=arm64-v8a APP_PLATFORM=android-26 APP_SUPPORT_FLEXIBLE_PAGE_SIZES=true APP_STL=c++_static PROFILE=balanced
+ cp libs/arm64-v8a/libretro.so "$out/libmarkys_sfc_balanced.so")
+(cd bsnes-mercury-master/target-libretro; "$ndk/ndk-build" NDK_PROJECT_PATH="$PWD" -j4 APP_ABI=arm64-v8a APP_PLATFORM=android-26 APP_SUPPORT_FLEXIBLE_PAGE_SIZES=true APP_STL=c++_static PROFILE=accuracy
+ cp libs/arm64-v8a/libretro.so "$out/libmarkys_sfc_accuracy.so")
 build stella2014-libretro-master a26
 build pcsx_rearmed-master psx
 build parallel-n64-master n64

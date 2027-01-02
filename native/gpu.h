@@ -67,7 +67,7 @@ static bool resize(unsigned w,unsigned h){
 // Cria o contexto EGL e o FBO e deixa corrente, SEM context_reset: quem
 // chama decide a ordem (antes do load_game quando o núcleo já pediu HW;
 // dentro do SET_HW_RENDER quando ele pede durante o load_game).
-// Só o Play! (ps2) exige GLES 3.2; Citra pede 3.1 e Flycast 3.0 — o
+// Só o PS2 (Arena Disco 64, caminho OpenGL ES) exige GLES 3.2; Citra pede 3.1 e Flycast 3.0 — o
 // contexto criado é o maior que o aparelho oferece, sem impor 3.2.
 static bool prepare(bool ps2){
  if(active)return true;
