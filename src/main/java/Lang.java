@@ -58,7 +58,24 @@ final class Lang {
   {"Vermelhas","Red","Rojas"},
   {"Brancas","White","Blancas"},
   {"Pretas","Black","Negras"},
-  {" jog."," moves"," mov."}
+  {" jog."," moves"," mov."},
+  {"ONDA ","WAVE ","OLEADA "},
+  {"% DA META","% OF GOAL","% DE LA META"},
+  {"COMBO ×","COMBO ×","COMBO ×"},
+  {"  •  Meta ","  •  Goal ","  •  Meta "},
+  {" pts e gelo zerado. Combine perto do gelo; 4 doces ativam ×2."," pts and zero ice. Match near the ice; 4 candies activate ×2."," pts y hielo en cero. Combina cerca del hielo; 4 dulces activan ×2."},
+  {"  •  Destrua ","  •  Destroy ","  •  Destruye "},
+  {" drones e o guardião"," drones and the guardian"," drones y al guardián"},
+  {" drones"," drones"," drones"},
+  {". Ondas a cada 10; pulso com 6 cargas.",". Waves every 10; pulse at 6 charges.",". Oleadas cada 10; pulso con 6 cargas."},
+  {"Setor ","Sector ","Sector "},
+  {"   •   Capturas ","   •   Captures ","   •   Capturas "},
+  {"   •   Peças ","   •   Pieces ","   •   Piezas "},
+  {"Placar  ","Score  ","Marcador  "},
+  {"   •   Meta 4","   •   Goal 4","   •   Meta 4"},
+  {"Cristais ","Crystals ","Cristales "},
+  {"   •   Combo ×","   •   Combo ×","   •   Combo ×"},
+  {"   •   Recorde ","   •   Best ","   •   Récord "}
  };
  static int valid(int i){return i>=0&&i<codes.length?i:0;}
  static void init(Context c){

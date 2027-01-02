@@ -3,7 +3,7 @@ import java.util.*;
 
 final class Draughts {
     int[] cells=new int[64];
-    int side=1, quiet=0, winner=0;
+    int side=1, quiet=0, winner=0,lastFrom=-1,lastTo=-1,captures;
     List<Move> legal;
     Map<String,Integer> history=new HashMap<>();
     static class Move {
@@ -57,7 +57,8 @@ final class Draughts {
     }
     void play(Move move){
         if(winner!=0||!legal.contains(move))return;
-        int b=move.to;
+        int b=move.to;lastFrom=move.from;lastTo=b;
+        if(move.count>0)captures++;
         cells[b]=cells[move.from];cells[move.from]=0;
         if(move.victim>=0)cells[move.victim]=9;
         if(move.count>1){legal=options(b);return;}
@@ -83,7 +84,10 @@ final class Draughts {
         for(Move m:legal)if(m.from==move.from&&m.to==move.to&&m.count==move.count){play(m);break;}
         while(winner==0&&side==who&&!legal.isEmpty())play(legal.get(0));
     }
-    Move computer(){
+    Move computer(){return computer(2);}
+    // Nível da CPU: 1 = só material imediato (erra de propósito às vezes),
+    // 2 = enxerga a resposta, 3 = enxerga resposta e contra-resposta.
+    Move computer(int depth){
         Move choice=null;double best=-100000;
         for(Move m:legal){
             Draughts after=copy();
@@ -91,20 +95,27 @@ final class Draughts {
             double value;
             if(after.winner==side)value=10000;
             else if(after.winner==-side)value=-10000;
+            else if(depth<=1)value=after.material(side)*10+Math.random()*6;
             else{
-                // One reply deep: if the opponent has a capture, assume the
-                // best one happens, so the CPU stops hanging pieces for free.
-                if(!after.legal.isEmpty()&&after.legal.get(0).count>0){
-                    Draughts reply=after.copy();
-                    reply.applyFull(reply.legal.get(0));
-                    after=reply;
-                }
-                value=after.material(side)*10
+                value=search(after,depth-1,side)*10
                     +(Math.abs(cells[m.from])==1&&(m.to/8==0||m.to/8==7)?4:0)
                     -Math.abs(m.to%8-3.5)*.25+Math.random()*.5;
             }
             if(value>best){choice=m;best=value;}
         }
         return choice;
+    }
+    double search(Draughts state,int depth,int who){
+        if(state.winner==who)return 1000;
+        if(state.winner==-who)return -1000;
+        if(depth==0||state.legal.isEmpty())return state.material(who);
+        boolean mine=state.side==who;
+        double best=mine?-100000:100000;
+        for(Move m:state.legal){
+            Draughts next=state.copy();next.applyFull(m);
+            double value=search(next,depth-1,who);
+            best=mine?Math.max(best,value):Math.min(best,value);
+        }
+        return best;
     }
 }

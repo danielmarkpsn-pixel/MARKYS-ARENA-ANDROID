@@ -25,8 +25,9 @@ class Pool extends Classic {
     }
     void release(){
         if(!aiming)return;aiming=false;
-        if(Math.hypot(dx,dy)<26)return;
+        if(Math.hypot(dx,dy)<26){event(3,(int)cue.x,(int)cue.y);return;}
         cue.u=dx/19;cue.v=dy/19;rolling=true;scored=scratch=false;
+        event(1,(int)cue.x,(int)cue.y);
     }
     boolean active(){return rolling;}
     void tick(){
@@ -36,8 +37,8 @@ class Pool extends Classic {
             Ball b=balls.get(i);b.x+=b.u;b.y+=b.v;
             if((b.x<100||b.x>700)&&(b.y<116||b.y>884||Math.abs(b.y-500)<37)){
                 balls.remove(i);
-                if(b==cue)scratch=true;
-                else{scores[turn]++;scored=true;}
+                if(b==cue){scratch=true;event(3,(int)b.x,(int)b.y);}
+                else{scores[turn]++;scored=true;event(2,(int)b.x,(int)b.y);}
                 continue;
             }
             if(b.x<86||b.x>714){b.x=Math.max(86,Math.min(714,b.x));b.u*=-.88f;}
@@ -72,10 +73,17 @@ class Pool extends Classic {
         }
     }
     void draw(Surface s){
-        s.text("J"+(turn+1)+"     /     "+scores[0]+"   ×   "+scores[1],400,32,43,white);
-        s.box(26,60,748,890,44,0xff8e552b);s.box(62,78,676,844,28,0xff006451);
+        s.text("J"+(turn+1)+"     /     "+scores[0]+"   ×   "+scores[1]+"   •   Meta 4",400,32,40,white);
+        s.box(26,60,748,890,44,0xff123a66);s.box(40,72,720,866,34,0xff0d2c50);
+        s.box(62,78,676,844,28,0xff006451);
         for(int x:new int[]{68,732})for(int y:new int[]{88,500,912})s.dot(x,y,43,ink);
-        if(aiming){s.line(cue.x,cue.y,cue.x+dx,cue.y+dy,4,white);s.line(cue.x-dx*.2f,cue.y-dy*.2f,cue.x-dx,cue.y-dy,12,gold);}
+        if(aiming){
+            for(int i=1;i<=8;i++)s.dot(cue.x+dx*i/8,cue.y+dy*i/8,5-i/3,0xcc66d9ff);
+            s.line(cue.x-dx*.2f,cue.y-dy*.2f,cue.x-dx,cue.y-dy,12,0xff9fd8ff);
+            float power=(float)Math.min(1,Math.hypot(dx,dy)/320);
+            s.box(120,958,560,18,9,0xff16283f);
+            s.box(120,958,560*power,18,9,power>.8?red:sky);
+        }
         for(Ball b:balls){s.ball(b.x,b.y,24,b.id==0?white:b.id==7?navy:colors[b.id-1]);
             if(b.id>0)s.text(""+b.id,b.x,b.y,24,white);}
     }

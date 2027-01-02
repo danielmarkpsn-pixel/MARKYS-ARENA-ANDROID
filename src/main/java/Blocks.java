@@ -7,7 +7,7 @@ final class Blocks {
         {0,4,8,9},{0,1,2,5},{0,4,5},{0,1,2,3},{0,4,8,12},{0,1,5,6},{1,4,5,6}};
     final int[] cells=new int[64], hand=new int[3];
     final Random random=new Random();
-    int score,lines;
+    int score,lines;long clearedMask;int gemsCleared;
     static final int LIMIT=50;
     long gems;
     int streak;
@@ -83,7 +83,12 @@ final class Blocks {
             rows&=~(1<<(i/8));cols&=~(1<<(i%8));
         }
         lines=Integer.bitCount(rows)+Integer.bitCount(cols);
-        for(int i=0;i<64;i++)if(((rows>>(i/8)|cols>>(i%8))&1)!=0){cells[i]=0;gems&=~(1L<<i);}
+        clearedMask=0;
+        for(int i=0;i<64;i++)if(((rows>>(i/8)|cols>>(i%8))&1)!=0){
+            clearedMask|=1L<<i;
+            if((gems&(1L<<i))!=0)gemsCleared++;
+            cells[i]=0;gems&=~(1L<<i);
+        }
         streak=lines==0?0:streak+1;
         score+=Math.max(0,streak-1)*8;
         score+=forms[type].length+15*lines*lines;

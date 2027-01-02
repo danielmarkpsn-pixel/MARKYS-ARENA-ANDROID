@@ -16,6 +16,24 @@ final class Arcade extends View implements Classic.Surface {
     int pickups; Bitmap art;android.media.SoundPool effects;int[] tones=new int[5];
     int hits,damage=3,points,frame=-1;
     long flash,burst;
+    // Partículas próprias (acerto/captura/conquista) + faixa de aviso da fase.
+    final java.util.List<float[]> sparks=new java.util.ArrayList<>();
+    String banner="";long bannerUntil;int milestone,iceLeft=-1,wave;boolean wasDuel;
+    void showBanner(String text){banner=text;bannerUntil=android.os.SystemClock.uptimeMillis()+1600;}
+    void spawn(int x,int y,int color,int count){
+        for(int i=0;i<count;i++){
+            double a=Math.random()*Math.PI*2,v=2+Math.random()*5;
+            sparks.add(new float[]{x,y,(float)(Math.cos(a)*v),(float)(Math.sin(a)*v-2),26,color});
+        }
+    }
+    void consumeFx(){
+        if(game.fx==0)return;
+        int kind=game.fx;game.fx=0;
+        if(kind==1)play(2,.5f,.92f);
+        else if(kind==2){play(3,.75f,1.15f);spawn(game.fxX,game.fxY,0xff66d9ff,20);}
+        else if(kind==3)play(4,.55f,.72f);
+        else{play(3,.85f,1.45f);spawn(game.fxX,game.fxY,0xff7dffce,34);}
+    }
     final Rect source=new Rect();final RectF dest=new RectF();
     void play(int n,float volume,float rate){
         if(effects!=null&&host.prefs.getBoolean("sfx",true))effects.play(tones[n],volume,volume,1,0,rate);
@@ -35,14 +53,16 @@ final class Arcade extends View implements Classic.Surface {
         if(id==6)((Sweets)game).stage(stage);
         if(id==7)((SpaceAttack)game).stage(stage);
         p.setTextAlign(Paint.Align.CENTER);p.setTypeface(ArenaUI.font(host));
-        if(id==6||id==7){
-         art=host.atlas("arcade_icons");
-         effects=new android.media.SoundPool.Builder().setMaxStreams(6).setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_GAME).build()).build();
-         String[] files={"pulse","burst","pop","spark","damage"};
-         for(int j=0;j<files.length;j++)tones[j]=effects.load(host,getResources().getIdentifier(files[j],"raw",host.getPackageName()),1);
-        }
-        int tone=id==7?0xff1a2257:0xff44255a;
-        backdrop.setShader(new RadialGradient(385,370,700,tone,id==8?0xff05231e:0xff070e1b,Shader.TileMode.CLAMP));
+        if(id==6||id==7)art=host.atlas("arcade_icons");
+        // Som real em TODOS os clássicos nativos (antes só Sweet/Space).
+        effects=new android.media.SoundPool.Builder().setMaxStreams(6).setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_GAME).build()).build();
+        String[] files={"pulse","burst","pop","spark","damage"};
+        for(int j=0;j<files.length;j++)tones[j]=effects.load(host,getResources().getIdentifier(files[j],"raw",host.getPackageName()),1);
+        // Fundo idêntico ao BG do app na borda: abrir o clássico não troca
+        // de cor (antes roxo/índigo sobre o fundo #05080d do menu).
+        setBackgroundColor(0xff05080d);
+        int tone=id==7?0xff14295e:id==6?0xff1b3a6b:0xff102a4d;
+        backdrop.setShader(new RadialGradient(385,370,720,tone,0xff05080d,Shader.TileMode.CLAMP));
     }
     void pause(){if(game.active()){paused=true;game.release();invalidate();}}
     public boolean onTouchEvent(MotionEvent e){
@@ -64,6 +84,7 @@ final class Arcade extends View implements Classic.Surface {
         if(action==2)game.drag(x,y);
         if(action==1){if(game instanceof Pool)game.drag(x,y);game.release();}
         if(action==3&&game instanceof Pool)((Pool)game).aiming=false;
+        consumeFx();
         invalidate();return true;
     }
     protected void onDraw(Canvas c){
@@ -107,6 +128,36 @@ final class Arcade extends View implements Classic.Surface {
               postInvalidateOnAnimation();
             }
         }
+        consumeFx();
+        if(game instanceof SpaceAttack){
+            SpaceAttack sp=(SpaceAttack)game;
+            if(sp.duel()&&!wasDuel){showBanner("GUARDIÃO DO SETOR");play(4,.8f,.8f);}
+            wasDuel=sp.duel();
+            int w=sp.kills/10;
+            if(w>wave&&sp.kills<sp.goal){wave=w;showBanner("ONDA "+(w+1));play(0,.6f,1.3f);}
+        }
+        if(game instanceof Sweets){
+            Sweets sw=(Sweets)game;
+            int iceNow=Long.bitCount(sw.ice);
+            if(iceLeft>=0&&iceNow<iceLeft)spawn(400,400,0xffbfefff,26);
+            iceLeft=iceNow;
+            int mark=sw.goal==0?0:sw.score*4/sw.goal;
+            if(mark>milestone&&mark<4){milestone=mark;showBanner(mark*25+"% DA META");play(3,.7f,1.2f);}
+        }
+        if(!sparks.isEmpty()){
+            for(int i=sparks.size()-1;i>=0;i--){
+                float[] q=sparks.get(i);q[0]+=q[2];q[1]+=q[3];q[3]+=.22f;q[4]--;
+                if(q[4]<=0)sparks.remove(i);
+                else dot(q[0],q[1],2+q[4]/6,(int)q[5]);
+            }
+            postInvalidateOnAnimation();
+        }
+        if(!banner.isEmpty()&&clock<bannerUntil){
+            float fade=Math.min(1,(bannerUntil-clock)/300f);
+            box(90,452,620,96,28,Color.argb((int)(225*fade),7,24,46));
+            text(banner,400,500,44,Color.argb((int)(255*fade),102,217,255));
+            postInvalidateOnAnimation();
+        }
         if(!game.end.isEmpty()&&!reported){
             reported=true;post(()->{
                 if(!isAttachedToWindow())return;
@@ -116,7 +167,13 @@ final class Arcade extends View implements Classic.Surface {
                     SpaceAttack sp=index==7?(SpaceAttack)game:null;
                     int level=sw!=null?sw.level:sp.level,limit=sw!=null?Sweets.LIMIT:SpaceAttack.LIMIT;
                     boolean win=sw!=null?sw.won():sp.won();
-                    String detail="Fase "+level+" / "+limit+"   •   "+(sw!=null?sw.score+" de "+sw.goal+" pts • Gelo "+Long.bitCount(sw.ice):sp.kills+" de "+sp.goal+" drones"+(sp.boss>0?" • Guardião "+sp.boss:""));
+                    int stars=!win?0:sw!=null?(sw.moves>=8?3:sw.moves>=4?2:1):(sp.hp>=3?3:sp.hp==2?2:1);
+                    if(win){
+                        String key="stars."+index+"."+level;
+                        if(stars>host.prefs.getInt(key,0))host.prefs.edit().putInt(key,stars).apply();
+                    }
+                    String detail="Fase "+level+" / "+limit+"   •   "+(sw!=null?sw.score+" de "+sw.goal+" pts • Gelo "+Long.bitCount(sw.ice):sp.kills+" de "+sp.goal+" drones"+(sp.boss>0?" • Guardião "+sp.boss:""))
+                        +(win?"   •   "+"★★★".substring(0,stars)+"☆☆☆".substring(0,3-stars):"");
                     if(win)host.prefs.edit().putInt("stage."+index,level%limit+1).apply();
                     play(win?3:4,.9f,win?1.45f:.7f);
                     ArenaUI.result(host,host.games[index],win?(level==limit?"Campanha concluída":"Vitória"):"Derrota",detail,win?(level==limit?"Recomeçar":"Próxima fase"):"Tentar novamente",()->host.openClassic(index),()->host.show(1));

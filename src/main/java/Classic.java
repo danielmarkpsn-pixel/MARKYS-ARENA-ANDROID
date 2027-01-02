@@ -13,6 +13,10 @@ abstract class Classic {
         void ball(float x,float y,float r,int color);
     }
     String end="",help="";
+    // Efeito pendente pro Arcade tocar/mostrar: 1 mover, 2 captura/acerto,
+    // 3 erro, 4 conquista. fxX/fxY = ponto das partículas (grade 800x1000).
+    int fx,fxX=400,fxY=500;
+    void event(int kind,int x,int y){fx=kind;fxX=x;fxY=y;}
     abstract void draw(Surface s);
     abstract void tap(int x,int y);
     void drag(int x,int y){}

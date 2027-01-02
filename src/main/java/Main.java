@@ -265,14 +265,19 @@ public class Main extends Activity {
   String hint=consoles[id]+(playable?"  •  ▶  Jogar":"  •  Ver requisitos");
   LinearLayout row=box(true);row.setGravity(Gravity.CENTER_VERTICAL);
   GradientDrawable shell=fill(PANEL,0xff101e30);shell.setStroke(dp(1),0xff1e3a5c);row.setBackground(shell);
-  row.setPadding(dp(8),dp(8),dp(8),dp(8));
-  ImageView cover=new ImageView(this);cover.setScaleType(ImageView.ScaleType.CENTER_INSIDE);cover.setPadding(dp(4),dp(4),dp(4),dp(4));row.addView(cover,dp(72),dp(88));
-  LinearLayout info=box(false);TextView title=label(name,16,WHITE);title.setMaxLines(2);
-  title.setEllipsize(android.text.TextUtils.TruncateAt.END);info.addView(title);info.addView(label(hint,13,SOFT));
+  row.setPadding(dp(6),dp(6),dp(4),dp(6));
+  FrameLayout box=new FrameLayout(this);
+  GradientDrawable inset=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff0a1a30,0xff050d1a});
+  inset.setCornerRadius(dp(10));inset.setStroke(dp(1),0xff1e3a5c);box.setBackground(inset);box.setClipToOutline(true);
+  box.setOutlineProvider(new ViewOutlineProvider(){public void getOutline(View v,Outline o){o.setRoundRect(0,0,v.getWidth(),v.getHeight(),dp(10));}});
+  ImageView cover=new ImageView(this);cover.setScaleType(ImageView.ScaleType.FIT_CENTER);cover.setPadding(dp(4),dp(4),dp(4),dp(4));
+  box.addView(cover,new FrameLayout.LayoutParams(-1,-1));row.addView(box,dp(54),dp(68));
+  LinearLayout info=box(false);info.setPadding(dp(4),0,0,0);TextView title=label(name,15,WHITE);title.setMaxLines(2);
+  title.setEllipsize(android.text.TextUtils.TruncateAt.END);info.addView(title);info.addView(label(hint,12,SOFT));
   row.addView(info,new LinearLayout.LayoutParams(0,-2,1));
-  row.addView(star(key));
+  TextView fav=star(key);fav.setMinWidth(dp(44));fav.setMinHeight(dp(44));row.addView(fav);
   row.setOnClickListener(v->entry(key));ArenaUI.pressable(row);row.setContentDescription(name);
-  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(8);list.addView(row,lp);
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(6);list.addView(row,lp);
   if(art==null)cover.setImageResource(getResources().getIdentifier("console_"+id,"drawable",getPackageName()));else loadCover(cover,art);
  }
  void loadCover(ImageView cover,String art){Covers.load(cover,art);}

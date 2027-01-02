@@ -12,7 +12,7 @@ class SpaceAttack extends Classic {
     float bx=400;
     boolean duel(){return kills>=goal&&boss>0;}
     boolean won(){return hp>0&&kills>=goal&&boss==0;}
-    void stage(int n){level=n;goal=22+n;boss=maxBoss=n%3==0?10+n:0;help="Arraste e use o pulso. A cada 3 setores, desvie do laser do guardião.";}
+    void stage(int n){level=n;goal=22+n;boss=maxBoss=n%3==0?10+n:0;help="Setor "+n+"  •  Destrua "+goal+" drones"+(boss>0?" e o guardião":"")+". Ondas a cada 10; pulso com 6 cargas.";}
     void explode(float[] e){
         kills++;charge=Math.min(6,charge+1);
         if(kills%4==0)loot.add(new float[]{e[0],e[1],kills%8});
@@ -38,6 +38,7 @@ class SpaceAttack extends Classic {
     boolean active(){return running;}
     void strike(int amount){
         boss=Math.max(0,boss-amount);
+        if(boss==0)event(4,(int)bx,195);
         for(int i=0;i<(boss==0?84:12);i++)sparks.add(new float[]{bx,195,(float)Math.sin(i*2.4)*(3+i%11),(float)Math.cos(i*2.4)*(3+i%11),24});
     }
     int period(){return boss*2>maxBoss?118:89;}
@@ -76,18 +77,24 @@ class SpaceAttack extends Classic {
         }
         if(!duel()&&time%Math.max(26,54-kills/2-level)==0){
             float center=154+(float)Math.random()*492;
-            foes.add(new float[]{center,108,(time/7)%2});
-            if(level>=4&&kills%5==3)foes.add(new float[]{center+(center>400?-122:122),80,1});
+            // A partir do setor 6, drone blindado (2 tiros, anel dourado).
+            boolean armored=level>=6&&(time/97)%4==0;
+            foes.add(new float[]{center,108,armored?2:(time/7)%2,armored?2:1});
+            if(level>=4&&kills%5==3)foes.add(new float[]{center+(center>400?-122:122),80,1,1});
         }
         time++;for(float[] a:sparks){a[0]+=a[2];a[1]+=a[3];a[4]--;}sparks.removeIf(a->a[4]<=0);
         for(float[] p:shots)p[1]-=17;
         shots.removeIf(p->p[1]<0);
         if(duel()){guardian();return;}
         for(int i=foes.size()-1;i>=0;i--){
-            float[] e=foes.get(i);e[1]+=3+level*.105f+kills*.047f;e[0]=Math.max(48,Math.min(752,e[0]+(float)Math.sin(time*.045+e[1]*.008)*(1+e[2])));
+            float[] e=foes.get(i);e[1]+=3+level*.105f+kills*.047f+(kills/10)*.22f;e[0]=Math.max(48,Math.min(752,e[0]+(float)Math.sin(time*.045+e[1]*.008)*(1+e[2])));
             boolean hit=false;
             for(float[] p:shots)if(Math.abs(e[0]-p[0])<41&&Math.abs(e[1]-p[1])<36){
-                shots.remove(p);hit=true;explode(e);
+                shots.remove(p);
+                if(e.length>3&&e[3]>1){e[3]--;event(1,(int)e[0],(int)e[1]);
+                    for(int j=0;j<10;j++)sparks.add(new float[]{e[0],e[1],(float)Math.sin(j*2.4)*4,(float)Math.cos(j*2.4)*4,12});
+                    break;}
+                hit=true;explode(e);
                 for(int j=0;j<14;j++)sparks.add(new float[]{e[0],e[1],(float)Math.sin(j*2.4)*(3+j%5),(float)Math.cos(j*2.4)*(3+j%5),15});
                 break;
             }
@@ -132,8 +139,11 @@ class SpaceAttack extends Classic {
         for(float[] a:sparks)s.dot(a[0],a[1],a[4]/3,a[4]>8?white:gold);
         for(float[] p:shots){s.box(p[0]-11,p[1],22,46,10,0x3531baff);s.box(p[0]-4,p[1],8,34,4,sky);}
         for(float[] e:foes){
-            s.dot(e[0],e[1],46,0x35ff335c);
-            s.sprite(7+(int)e[2],e[0],e[1],92,(float)Math.sin(time*.05)*9);
+            s.dot(e[0],e[1],46,e[2]==2?0x55ffc64d:0x35ff335c);
+            s.sprite(7+(e[2]==2?1:(int)e[2]),e[0],e[1],92,(float)Math.sin(time*.05)*9);
+            if(e[2]==2&&e.length>3&&e[3]>1){
+                s.dot(e[0]-14,e[1]-52,7,gold);s.dot(e[0]+14,e[1]-52,7,gold);
+            }
         }
         for(int side:new int[]{-1,1}){
             s.line(x+side*21,908,x+side*21,961+time%18,13,0x8859ceff);

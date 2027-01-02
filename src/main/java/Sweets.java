@@ -4,7 +4,7 @@ class Sweets extends Classic {
     static final int[] scene={0x90292852,0x90337184,0x90843865,0x905255a6};
     int[] a=new int[64];
     long cleared;int chain;
-    int level=1,goal=1500,buff,bombs=1;
+    int level=1,goal=1500,buff,bombs=1,types=5,bad=-1;long badAt;
     static final int LIMIT=60;
     long ice;
     boolean won(){return score>=goal&&ice==0;}
@@ -15,17 +15,22 @@ class Sweets extends Classic {
     }
     void stage(int n){
         level=n;goal=1500+110*(n-1);moves=25+(n-1)/3;
+        // Dificuldade de verdade por fase: 5 doces no começo, 6 a partir da
+        // fase 12 (menos combinações), gelo e meta crescendo junto.
+        int wanted=n>=12?6:5;
+        if(wanted!=types){types=wanted;generate();}
+        bad=-1;
         java.util.Random layout=new java.util.Random(991L*n);
         ice=0;
         for(int i=0;i<2+(n-1)/5;i++){
             int p;do{p=layout.nextInt(32);}while((ice&(1L<<p))!=0);
             ice|=(1L<<p)|(1L<<(63-p));
         }
-        help="Fase "+level+"  •  Combine perto do gelo para quebrá-lo. Quatro doces ativam ×2.";
+        help="Fase "+level+"  •  Meta "+goal+" pts e gelo zerado. Combine perto do gelo; 4 doces ativam ×2.";
     }
     int moves=25,score,sel=-1;
     Sweets(){help="Troque vizinhos para alinhar 3 ou mais doces. Meta de 1.500 pontos.";generate();}
-    int fresh(){return 1+(int)(Math.random()*6);}
+    int fresh(){return 1+(int)(Math.random()*types);}
     void generate(){
         do{
             for(int i=0;i<64;i++)do{a[i]=fresh();}
@@ -50,13 +55,14 @@ class Sweets extends Classic {
     void tap(int x,int y){
         if(!end.isEmpty())return;
         if(y>=800){
-            if(y>=830&&y<=930&&x>=590&&x<=790&&bombs>0&&moves>0){bombs--;moves+=4;sel=-1;}
+            if(y>=830&&y<=930&&x>=590&&x<=790&&bombs>0&&moves>0){bombs--;moves+=4;sel=-1;event(4,690,880);}
             return;
         }
         int j=y/100*8+x/100,i=sel;sel=j;
-        if(i<0||Math.abs(i%8-j%8)+Math.abs(i/8-j/8)!=1)return;
+        if(i<0||Math.abs(i%8-j%8)+Math.abs(i/8-j/8)!=1){event(1,x,y);return;}
         swap(i,j);sel=-1;
-        if(match()==0){swap(i,j);return;}
+        if(match()==0){swap(i,j);bad=j;badAt=System.currentTimeMillis();event(3,x,y);return;}
+        bad=-1;event(2,x,y);
         boolean doubled=buff>0;if(doubled)buff--;cleared=0;moves--;int combo=1;long mask;
         while((mask=match())!=0){
             thaw(mask);cleared|=mask;chain=combo;int count=Long.bitCount(mask);
@@ -79,6 +85,9 @@ class Sweets extends Classic {
             s.box(x+3,y+3,94,94,21,sel==i?gold:((i+i/8)%2==0?0x90112045:scene[(level-1)/6%scene.length]));
             s.dot(x+50,y+55,41,0x55000000);
             s.sprite(n,x+50,y+50,sel==i?98:87,sel==i?-9:0);
+            if(bad==i&&System.currentTimeMillis()-badAt<420){
+                s.line(x+22,y+22,x+78,y+78,9,red);s.line(x+78,y+22,x+22,y+78,9,red);
+            }
             if((ice&(1L<<i))!=0){
                 s.box(x+4,y+4,92,92,20,0x6737eaff);
                 for(int k:new int[]{1,-1}){
@@ -90,10 +99,12 @@ class Sweets extends Classic {
         s.box(8,830,784,150,32,0xef151535);
         s.text("FASE "+level+"    "+score+" / "+goal,199,880,32,white);
         s.text("GELO   "+Long.bitCount(ice),199,914,24,sky);
-        s.text(moves+" jog.",490,875,30,gold);
+        s.text(moves+" jog.",490,875,30,moves<=5?red:gold);
         if(buff>0)s.text("×2   •   "+buff,490,911,23,sky);
         s.box(610,843,165,72,20,bombs>0?0xff006ece:navy);
         s.text("+4   ×"+bombs,692,879,30,white);
-        s.box(42,937,716,15,7,0xff3a3556);s.box(42,937,Math.min(716,score*716/goal),15,7,sky);
+        s.box(42,937,716,15,7,0xff16283f);s.box(42,937,Math.min(716,score*716/goal),15,7,sky);
+        // Marcas de estrela na barra: meta, meta com folga de jogadas.
+        for(int mark:new int[]{358,537,716})s.box(42+mark-2,933,4,23,2,white);
     }
 }

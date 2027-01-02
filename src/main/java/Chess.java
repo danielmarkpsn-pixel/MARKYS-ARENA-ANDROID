@@ -4,13 +4,13 @@ import java.util.*;
 class Chess extends Classic {
     // Pawn, knight, bishop, rook, queen, king. Positive pieces start below.
     int[] a=new int[64];
-    int side=1,sel=-1,ep=-1,promotion=-1,half=0;
+    int side=1,sel=-1,ep=-1,promotion=-1,half=0,lastFrom=-1,lastTo=-1,captures;
     long moved;
     Map<String,Integer> repeats=new HashMap<>();
     Chess(){
         int[] back={4,2,3,5,6,3,2,4};
         for(int i=0;i<8;i++){a[i]=-back[i];a[i+8]=-1;a[i+48]=1;a[i+56]=back[i];}
-        help="Dois jogadores • Toque na peça e no destino.";
+        help="Dois jogadores • Toque na peça e no destino. Meta: xeque-mate.";
         record();
     }
     boolean reaches(int i,int j,boolean attack){
@@ -82,9 +82,12 @@ class Chess extends Classic {
         }
         if(y>=800)return;
         int j=x/100+8*(y/100);
-        if(a[j]*side>0){sel=j;return;}
-        if(sel<0||!legal(sel,j))return;
+        if(a[j]*side>0){sel=j;event(1,x,y);return;}
+        if(sel<0||!legal(sel,j)){event(3,x,y);return;}
         boolean pawn=Math.abs(a[sel])==1;
+        if(a[j]!=0)captures++;
+        lastFrom=sel;lastTo=j;
+        event(a[j]!=0?2:1,x,y);
         half=pawn||a[j]!=0?0:half+1;
         moved|=(1L<<sel)|(1L<<j);
         shift(sel,j);ep=pawn&&Math.abs(sel-j)==16?(sel+j)/2:-1;
@@ -93,14 +96,26 @@ class Chess extends Classic {
     void draw(Surface s){
         for(int i=0;i<64;i++){
             int x=i%8*100,y=i/8*100;
-            s.box(x,y,100,100,0,i==sel?0xff0089cc:(i+i/8)%2==0?0xffa2bfd4:0xff42628b);
+            s.box(x,y,100,100,0,i==sel?0xff0089cc:(i==lastFrom||i==lastTo)?0xff1d7fc4:(i+i/8)%2==0?0xffa2bfd4:0xff42628b);
+            if(a[i]==side*6&&check())s.box(x+4,y+4,92,92,10,0x66ff5068);
+            if(i%8==0)s.text(""+(8-i/8),x+14,y+20,22,(i+i/8)%2==0?0xff42628b:0xffa2bfd4);
+            if(i>=56)s.text("abcdefgh".substring(i%8,i%8+1),x+86,y+86,22,(i+i/8)%2==0?0xff42628b:0xffa2bfd4);
             if(a[i]!=0){
                 String piece=" ♟♞♝♜♛♚".substring(Math.abs(a[i]),Math.abs(a[i])+1);
                 s.text(piece,x+50,y+53,78,0x77000000);s.text(piece,x+50,y+49,78,a[i]>0?white:ink);
             }
             if(sel>=0&&promotion<0&&legal(sel,i))s.dot(x+50,y+50,13,gold);
         }
-        if(promotion>=0)for(int i=0;i<4;i++)s.text(new String[]{"Dama","Torre","Bispo","Cavalo"}[i],100+200*i,910,40,sky);
-        else s.text((side==1?"Brancas":"Pretas")+(check()?"  •  Xeque":""),400,900,46,sky);
+        if(promotion>=0)for(int i=0;i<4;i++){
+            s.box(12+200*i,845,176,110,22,0xff0d2c50);
+            s.text(new String[]{"Dama","Torre","Bispo","Cavalo"}[i],100+200*i,900,38,sky);
+        }
+        else{
+            int material=0;int[] value={0,1,3,3,5,9,0};
+            for(int piece:a)material+=Integer.signum(piece)*value[Math.abs(piece)];
+            s.text((side==1?"Brancas":"Pretas")+(check()?"  •  Xeque":"")+
+                (material!=0?"   •   "+(material>0?"Brancas +"+material:"Pretas +"+-material):"")+
+                "   •   Capturas "+captures,400,900,40,sky);
+        }
     }
 }

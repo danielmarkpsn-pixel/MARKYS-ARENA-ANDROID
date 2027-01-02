@@ -4,12 +4,12 @@ import java.util.*;
 class Domino extends Classic {
     List<Integer> hand=new ArrayList<>(),bot=new ArrayList<>(),deck=new ArrayList<>();
     LinkedList<Integer> line=new LinkedList<>();
-    int sel=-1,passes=0;
+    int sel=-1,passes=0,youPoints,cpuPoints,rounds;
     Domino(){
         for(int i=0;i<=6;i++)for(int j=i;j<=6;j++)deck.add(i*10+j);
         Collections.shuffle(deck);
         for(int i=0;i<7;i++){hand.add(deck.remove(0));bot.add(deck.remove(0));}
-        help="Escolha uma pedra e toque na ponta esquerda ou direita.";
+        help="Escolha uma pedra e toque na ponta. Meta da partida: 100 pts no placar.";
     }
     boolean fits(int p,boolean left){
         if(line.isEmpty())return true;
@@ -23,13 +23,25 @@ class Domino extends Classic {
     int sum(List<Integer> h){int v=0;for(int p:h)v+=p/10+p%10;return v;}
     void put(List<Integer> h,int p,boolean left){
         if(p<0){
-            if(++passes==2)end=sum(hand)==sum(bot)?"Empate":sum(hand)<sum(bot)?"Você venceu":"CPU venceu";
+            if(++passes==2){
+                rounds++;
+                if(sum(hand)<sum(bot))youPoints+=sum(bot)-sum(hand);
+                else if(sum(bot)<sum(hand))cpuPoints+=sum(hand)-sum(bot);
+                end=sum(hand)==sum(bot)?"Empate":sum(hand)<sum(bot)?"Você venceu":"CPU venceu";
+                event(end.equals("Você venceu")?4:3,400,300);
+            }
             return;
         }
         passes=0;h.remove(Integer.valueOf(p));
+        event(h==hand?1:2,400,300);
         if(!line.isEmpty()&&(left?p%10!=line.getFirst()/10:p/10!=line.getLast()%10))p=p%10*10+p/10;
         if(left)line.addFirst(p);else line.addLast(p);
-        if(h.isEmpty())end=h==hand?"Você venceu":"CPU venceu";
+        if(h.isEmpty()){
+            rounds++;
+            if(h==hand)youPoints+=sum(bot);else cpuPoints+=sum(hand);
+            end=h==hand?"Você venceu":"CPU venceu";
+            event(h==hand?4:3,400,300);
+        }
     }
     int botChoice(){
         // The CPU sheds its heaviest playable tile instead of the first fit,
@@ -44,7 +56,7 @@ class Domino extends Classic {
         // below the table does it, no need to hit the button exactly.
         if(y>=550&&option(hand)>=0){
             int i=x/100+8*((y-550)/145);
-            if(i<hand.size())sel=hand.get(i);
+            if(i<hand.size()){sel=hand.get(i);event(fits(sel,true)||fits(sel,false)?1:3,x,y);}
             return;
         }
         if(option(hand)<0){
@@ -68,6 +80,9 @@ class Domino extends Classic {
     }
     void draw(Surface s){
         s.text("CPU   "+bot.size()+"     /     Monte   "+deck.size(),400,45,38,white);
+        s.box(60,58,680,14,7,0xff16283f);
+        s.box(60,58,680f*Math.min(100,youPoints)/100,14,7,sky);
+        s.text("Placar  "+youPoints+" × "+cpuPoints+"  /  100",400,392,30,sky);
         int i=0;
         for(int p:line){
             int x=12+i%7*112,y=100+i/7*67;
