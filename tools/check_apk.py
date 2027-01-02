@@ -17,3 +17,7 @@ with zipfile.ZipFile(sys.argv[1]) as apk, tempfile.TemporaryDirectory() as td:
         print(name,len(expected),'API symbols OK')
     for i in range(19):assert apk.getinfo('assets/identify/%s.gz'%i).file_size>0
     print('19 identify OK')
+    ppsspp=[n for n in apk.namelist() if n.startswith('assets/PPSSPP/') and not n.endswith('/')]
+    assert len(ppsspp)==170, len(ppsspp)
+    assert all(apk.getinfo(n).file_size>0 for n in ppsspp)
+    print('170 assets PPSSPP OK')
