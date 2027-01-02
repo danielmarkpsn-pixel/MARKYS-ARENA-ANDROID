@@ -1,0 +1,25 @@
+Componente: perfis de compatibilidade e índices de jogos (Dolphin MMJR2, PCSX2)
+Licença: GPLv2 (perfis GameSettings do Dolphin MMJR2) e GPLv3 (GameIndex do PCSX2), só dados
+Component: compatibility profiles and game indexes (Dolphin MMJR2, PCSX2)
+License: GPLv2 (Dolphin MMJR2 GameSettings profiles) and GPLv3 (PCSX2 GameIndex), data only
+Componente: perfiles de compatibilidad e índices de juegos (Dolphin MMJR2, PCSX2)
+Licencia: GPLv2 (perfiles GameSettings de Dolphin MMJR2) y GPLv3 (GameIndex de PCSX2), solo datos
+----------------------------------------------------------------
+
+Perfis de compatibilidade (GameCube e Wii): os ajustes por código de jogo
+que a Arena aplica quando o jogador ativa "Perfis de compatibilidade"
+derivam dos arquivos GameSettings do Dolphin MMJR2 (fork do Dolphin,
+distribuído sob a GNU General Public License v2; texto no arquivo 3 desta
+pasta). São só dados de configuração (filtros, cópias de imagem,
+sincronização e CPU); nenhum binário do MMJR2 acompanha o aplicativo.
+
+Índice de jogos de PlayStation 2: as referências por serial (código, região
+e título) derivam do GameIndex do PCSX2 (distribuído sob a GNU General
+Public License v3), na cópia fornecida com o NetherSX2, com dados de
+SonyIndex, SerialStation, PSX DataCenter, Redump e da equipe PCSX2. São só
+dados de identificação; nenhum binário do PCSX2 ou do NetherSX2 acompanha o
+aplicativo, e o motor de PlayStation 2 da Arena é outro componente, creditado
+no arquivo 6 desta pasta.
+
+Cabeçalhos GameSettings de GameCube e Wii usados na identificação também
+derivam do Dolphin MMJR2, nos mesmos termos acima.

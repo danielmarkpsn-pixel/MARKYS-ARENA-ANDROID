@@ -1,0 +1,24 @@
+Componente: dados de capas e identificação (libretro-database, libretro-thumbnails, GameTDB)
+Licença: CC BY-SA 4.0 nos dados do libretro-database; capas dos respectivos titulares
+Component: cover and identification data (libretro-database, libretro-thumbnails, GameTDB)
+License: CC BY-SA 4.0 for libretro-database data; covers belong to their owners
+Componente: datos de portadas e identificación (libretro-database, libretro-thumbnails, GameTDB)
+Licencia: CC BY-SA 4.0 en los datos de libretro-database; portadas de sus titulares
+----------------------------------------------------------------
+
+Os índices de identificação de jogos e de nomes de capas que acompanham a
+Arena (assets/box e assets/identify) derivam dos dados do projeto
+libretro-database (https://github.com/libretro/libretro-database),
+distribuídos sob a Creative Commons Attribution-ShareAlike 4.0 International
+(CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/). Atribuição:
+comunidade libretro e contribuidores do libretro-database. Quem redistribuir
+esses índices ou derivados deles deve dar o mesmo crédito e licenciar o
+material derivado sob a mesma CC BY-SA 4.0.
+
+As imagens de capa buscadas online vêm do catálogo libretro-thumbnails
+(Named_Boxarts, https://thumbnails.libretro.com/ e repositório
+libretro-thumbnails no GitHub) e, para discos Nintendo, do GameTDB
+(https://www.gametdb.com/). As capas pertencem aos respectivos titulares;
+a Arena apenas consulta a imagem pelo título ou código e a guarda no
+aparelho do usuário. Nenhuma capa comercial acompanha o aplicativo, e capas
+locais da pasta do usuário têm prioridade.

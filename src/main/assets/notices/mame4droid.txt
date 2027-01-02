@@ -1,0 +1,76 @@
+Componente: MAME4droid (motor arcade direto, conjunto 0.139u1) — David Valdeita (Seleuco) e equipe MAME
+Licença: dupla GPL / licença MAME antiga, à escolha; a parte MAME é NÃO COMERCIAL
+Component: MAME4droid (direct arcade engine, 0.139u1 set) — David Valdeita (Seleuco) and the MAME team
+License: dual GPL / old MAME license, your choice; the MAME part is NON-COMMERCIAL
+Componente: MAME4droid (motor arcade directo, conjunto 0.139u1) — David Valdeita (Seleuco) y equipo MAME
+Licencia: doble GPL / licencia MAME antigua, a elegir; la parte MAME es NO COMERCIAL
+----------------------------------------------------------------
+ATENÇÃO / WARNING / ATENCIÓN: o motor arcade direto usa código MAME antigo
+(0.139u1), cuja licença proíbe vender redistribuições e usar o código em
+produto ou atividade comercial. Por isso esta edição da Arena é distribuída
+gratuitamente e sem uso comercial enquanto esse motor acompanhar o
+aplicativo. / The direct arcade engine uses old MAME code (0.139u1) whose
+license forbids selling redistributions and using the code in a commercial
+product or activity. This Arena edition is therefore distributed free of
+charge and for non-commercial use while this engine ships with the app. /
+El motor arcade directo usa código MAME antiguo (0.139u1), cuya licencia
+prohíbe vender redistribuciones y usar el código en un producto o actividad
+comercial. Por eso esta edición de Arena se distribuye gratis y sin uso
+comercial mientras este motor acompañe la aplicación.
+----------------------------------------------------------------
+Texto da licença, transcrito sem alterações de notices/mame4droid.htm
+(arquivo original que acompanha o aplicativo). / License text transcribed
+unmodified from notices/mame4droid.htm (original file shipped with the app).
+/ Texto de la licencia transcrito sin cambios de notices/mame4droid.htm.
+
+MAME4droid LICENSE
+
+MAME4droid is released under a dual-license (GPL / MAME license) of your
+choice. Under the GPL license in addition you have some extra rights granted
+by a special license exception which allow you to link the MAME4iOS &
+MAME4droid GPL source with the not GPL MAME source.
+
+The exception also gives you the rights to eliminate it if you don't like it
+or if you want to include the MAME4droid source in another GPL program. So,
+MAME4droid is 100% GPL.
+
+You can more easily think at it as a sort of double license. A GPL or a GPL +
+exception. You have all the rights of the GPL, and, if you want, some others.
+
+The only limitation is for MAME4droid. MAME4droid cannot include external GPL
+source without the explicit permission of the source copyright holder.
+
+MAME LICENSE
+
+Copyright (c) 1997-2010, Nicola Salmoria and the MAME team. All rights
+reserved.
+
+Redistribution and use of this code or any derivative works are permitted
+provided that the following conditions are met:
+
+* Redistributions may not be sold, nor may they be used in a commercial
+  product or activity.
+
+* Redistributions that are modified from the original source must include the
+  complete source code, including the source code for all components used by
+  a binary built from the modified sources. However, as a special exception,
+  the source code distributed need not include anything that is normally
+  distributed (in either source or binary form) with the major components
+  (compiler, kernel, and so on) of the operating system on which the
+  executable runs, unless that component itself accompanies the executable.
+
+* Redistributions must reproduce the above copyright notice, this list of
+  conditions and the following disclaimer in the documentation and/or other
+  materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.

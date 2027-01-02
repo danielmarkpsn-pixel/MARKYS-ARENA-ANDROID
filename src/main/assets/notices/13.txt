@@ -1,3 +1,12 @@
+Componente: melonDS (núcleo libretro de Nintendo DS; avisos BSD e MIT de partes no arquivo 16)
+Licença: GNU General Public License v3 (GPLv3)
+Component: melonDS (núcleo libretro de Nintendo DS; avisos BSD e MIT de partes no arquivo 16)
+License: GNU General Public License v3 (GPLv3)
+Componente: melonDS (núcleo libretro de Nintendo DS; avisos BSD e MIT de partes no arquivo 16)
+Licencia: GNU General Public License v3 (GPLv3)
+O texto da licença segue abaixo, sem alterações. / The license text follows below, unmodified. / El texto de la licencia sigue abajo, sin cambios.
+----------------------------------------------------------------
+
                     GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
 

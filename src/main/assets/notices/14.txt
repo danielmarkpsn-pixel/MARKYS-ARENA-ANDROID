@@ -1,3 +1,12 @@
+Componente: MAME 2010 (núcleo libretro de Arcade MAME, conjunto 0.139)
+Licença: Licença MAME antiga (anterior a 2016): redistribuição NÃO COMERCIAL — proibido vender ou usar em produto/atividade comercial
+Component: MAME 2010 (núcleo libretro de Arcade MAME, conjunto 0.139)
+License: Licença MAME antiga (anterior a 2016): redistribuição NÃO COMERCIAL — proibido vender ou usar em produto/atividade comercial
+Componente: MAME 2010 (núcleo libretro de Arcade MAME, conjunto 0.139)
+Licencia: Licença MAME antiga (anterior a 2016): redistribuição NÃO COMERCIAL — proibido vender ou usar em produto/atividade comercial
+O texto da licença segue abaixo, sem alterações. / The license text follows below, unmodified. / El texto de la licencia sigue abajo, sin cambios.
+----------------------------------------------------------------
+
 Unless otherwise explicitly stated, all code in MAME is released under the
 following license:
 

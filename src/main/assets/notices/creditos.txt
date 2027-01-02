@@ -1,91 +1,158 @@
 Créditos e licenças / Credits and licenses / Créditos y licencias
+MARKYS Arena — 16 consoles, 16 motores internos de código aberto
 
 [Português]
-Os núcleos de emulação internos são componentes de código aberto da
-comunidade libretro (https://www.libretro.com/), usados pela API libretro:
-bsnes-mercury (SNES), Nestopia (NES), ParaLLEl N64 (Nintendo 64),
-Dolphin (GameCube e Wii), PCSX ReARMed (PlayStation), PPSSPP (PSP),
-Play! (PlayStation 2), ClownMDEmu (Mega Drive), Gearsystem (Master System),
-Stella 2014 (Atari 2600) e Geolith (Neo Geo). A licença de cada núcleo está
-no arquivo numerado correspondente desta pasta, com o nome do componente no
-topo e o texto da licença sem alterações.
+A interface, as ilustrações, os ícones e os nomes de motor exibidos nas telas
+são da MARKYS Arena. Os motores de emulação internos são componentes de
+código aberto de terceiros, usados pela API libretro (https://www.libretro.com/)
+ou por ponte JNI própria. Renomear a tela não muda a autoria: cada motor é
+creditado abaixo, com a licença no arquivo indicado desta pasta, alcançável
+em Consoles > Créditos e licenças.
 
-As capas de jogos buscadas online vêm do catálogo libretro-thumbnails
-(Named_Boxarts), servido por thumbnails.libretro.com e pelo repositório
-libretro-thumbnails no GitHub. As capas pertencem aos respectivos titulares;
-a Arena apenas consulta a imagem pelo título e a guarda no aparelho. Capas
-locais da pasta do usuário têm prioridade e nenhuma capa comercial acompanha
-o aplicativo.
+Motor da Arena (tela) — componente de origem — licença — arquivo
+Arena Pixel 16 (Super Nintendo) — bsnes-mercury — GPLv3 — 0
+Arena Pixel 8 (NES) — Nestopia — GPLv2 — 1
+Arena Polígono 64 (Nintendo 64) — ParaLLEl N64 — GPLv2, partes MIT — 2 e 15
+Arena Cubo 3D (GameCube) — Dolphin — GPLv2 — 3
+Arena Branco 3D (Wii) — Dolphin — GPLv2 — 3
+Arena Disco 32 (PlayStation) — PCSX ReARMed — GPLv2 — 4
+Arena Portátil 16:9 (PSP) — PPSSPP — GPLv2, aviso BSD do PSPSDK — 5
+Arena Disco HLE (PlayStation 2) — Play! — BSD de 2 cláusulas — 6
+Arena Turbo 16 (Mega Drive) — ClownMDEmu — AGPLv3 — 7
+Arena 8-bit Plus (Master System) — Gearsystem — GPLv3 — 8
+Arena Cartucho 2600 (Atari 2600) — Stella 2014 — GPLv2 — 9
+Arena Neo Geo (Neo Geo) — Geolith — BSD de 3 cláusulas, partes MIT — 10 e 15
+Arena GD-ROM (Dreamcast) — Flycast — GPLv2 — 11
+Arena 3D Duplo (Nintendo 3DS) — Citra — GPLv2 — 12
+Arena Dupla Tela (Nintendo DS) — melonDS — GPLv3, partes BSD/MIT — 13 e 16
+Arena Arcade com salvar e carregar — MAME 2010 — licença MAME antiga — 14
+Arena Arcade direto — MAME4droid (David Valdeita/Seleuco, equipe MAME) —
+  dupla GPL / licença MAME antiga — mame4droid.txt e mame4droid.htm
+Dependências libretro-common, ParaLLEl-RDP/RSP e Geolith — MIT/BSD — 15
+Dados de capas e identificação — libretro-database CC BY-SA 4.0,
+  libretro-thumbnails e GameTDB (capas dos respectivos titulares) — 17
+Perfis de compatibilidade e índice de PS2 — dados Dolphin MMJR2 (GPLv2) e
+  GameIndex do PCSX2 (GPLv3), sem binários desses projetos — 18
+Fonte Oxanium — SIL Open Font License 1.1 — Oxanium-OFL.txt
 
-A fonte Oxanium é distribuída sob a SIL Open Font License 1.1; o texto está
-em Oxanium-OFL.txt, ao lado deste arquivo na pasta de recursos.
+NÃO COMERCIAL: os dois motores de arcade usam código MAME antigo (conjunto
+0.139), cuja licença proíbe vender redistribuições e usar o código em
+produto ou atividade comercial. Enquanto qualquer um deles acompanhar o
+aplicativo, esta edição da Arena é distribuída gratuitamente, sem venda,
+sem anúncios pagos e sem uso comercial.
 
-As ilustrações, ícones e a identidade visual da interface são da MARKYS
-Arena. Os clássicos em WebView foram adaptados da página
-arena-games.markysconvites.com para uso local e offline. Nenhum jogo
-comercial, BIOS ou aplicativo de terceiros acompanha o aplicativo; os
-arquivos de jogo são sempre do próprio usuário.
+Código-fonte (GPL/AGPL): quem receber este aplicativo pode pedir o
+código-fonte correspondente dos componentes GPL/AGPL e das adaptações da
+Arena ligadas a eles, sem custo além do meio de envio, pelo canal de
+distribuição desta edição. Os projetos de origem também publicam seus
+fontes: libretro.com e os repositórios de cada componente citados em
+THIRD-PARTY.md do código do projeto.
+
+Nenhum jogo comercial, BIOS, capa comercial ou aplicativo de terceiros
+acompanha o aplicativo; os arquivos de jogo são sempre do próprio usuário.
+Os clássicos em WebView foram adaptados da página
+arena-games.markysconvites.com para uso local e offline.
 
 [English]
-The built-in emulation cores are open source components from the libretro
-community (https://www.libretro.com/), used through the libretro API:
-bsnes-mercury (SNES), Nestopia (NES), ParaLLEl N64 (Nintendo 64),
-Dolphin (GameCube and Wii), PCSX ReARMed (PlayStation), PPSSPP (PSP),
-Play! (PlayStation 2), ClownMDEmu (Mega Drive), Gearsystem (Master System),
-Stella 2014 (Atari 2600) and Geolith (Neo Geo). Each core's license is in the
-matching numbered file in this folder, with the component name at the top and
-the license text unmodified.
+The interface, illustrations, icons and engine names shown on screen belong
+to MARKYS Arena. The built-in emulation engines are third-party open source
+components, used through the libretro API (https://www.libretro.com/) or a
+custom JNI bridge. Renaming the screen does not change authorship: every
+engine is credited below, with its license in the matching file in this
+folder, reachable under Consoles > Credits and licenses.
 
-Game covers fetched online come from the libretro-thumbnails catalog
-(Named_Boxarts), served by thumbnails.libretro.com and by the
-libretro-thumbnails repository on GitHub. Covers belong to their respective
-owners; the Arena only looks up the image by title and stores it on the
-device. Local covers in the user's folder take priority, and no commercial
-cover art ships with the app.
+Arena engine (screen) — upstream component — license — file
+Arena Pixel 16 (Super Nintendo) — bsnes-mercury — GPLv3 — 0
+Arena Pixel 8 (NES) — Nestopia — GPLv2 — 1
+Arena Polygon 64 (Nintendo 64) — ParaLLEl N64 — GPLv2, MIT parts — 2 and 15
+Arena Cube 3D (GameCube) — Dolphin — GPLv2 — 3
+Arena White 3D (Wii) — Dolphin — GPLv2 — 3
+Arena Disc 32 (PlayStation) — PCSX ReARMed — GPLv2 — 4
+Arena Portable 16:9 (PSP) — PPSSPP — GPLv2, PSPSDK BSD notice — 5
+Arena Disc HLE (PlayStation 2) — Play! — BSD 2-Clause — 6
+Arena Turbo 16 (Mega Drive) — ClownMDEmu — AGPLv3 — 7
+Arena 8-bit Plus (Master System) — Gearsystem — GPLv3 — 8
+Arena Cartridge 2600 (Atari 2600) — Stella 2014 — GPLv2 — 9
+Arena Neo Geo (Neo Geo) — Geolith — BSD 3-Clause, MIT parts — 10 and 15
+Arena GD-ROM (Dreamcast) — Flycast — GPLv2 — 11
+Arena Dual 3D (Nintendo 3DS) — Citra — GPLv2 — 12
+Arena Dual Screen (Nintendo DS) — melonDS — GPLv3, BSD/MIT parts — 13 and 16
+Arena Arcade with save and load — MAME 2010 — old MAME license — 14
+Arena Arcade direct — MAME4droid (David Valdeita/Seleuco, MAME team) —
+  dual GPL / old MAME license — mame4droid.txt and mame4droid.htm
+libretro-common, ParaLLEl-RDP/RSP and Geolith dependencies — MIT/BSD — 15
+Cover and identification data — libretro-database CC BY-SA 4.0,
+  libretro-thumbnails and GameTDB (covers belong to their owners) — 17
+Compatibility profiles and PS2 index — Dolphin MMJR2 data (GPLv2) and
+  PCSX2 GameIndex data (GPLv3), no binaries from those projects — 18
+Oxanium typeface — SIL Open Font License 1.1 — Oxanium-OFL.txt
 
-The Oxanium typeface is distributed under the SIL Open Font License 1.1; the
-text is in Oxanium-OFL.txt, next to this file in the assets folder.
+NON-COMMERCIAL: both arcade engines use old MAME code (0.139 set) whose
+license forbids selling redistributions and using the code in a commercial
+product or activity. While either of them ships with the app, this Arena
+edition is distributed free of charge, with no sale, no paid ads and no
+commercial use.
 
-The illustrations, icons and visual identity of the interface belong to
-MARKYS Arena. The WebView classics were adapted from
-arena-games.markysconvites.com for local, offline use. No commercial game,
-BIOS or third-party app ships with the app; game files always belong to the
-user.
+Source code (GPL/AGPL): anyone who receives this app may request the
+corresponding source code of the GPL/AGPL components and of Arena's
+adaptations linked to them, at no cost beyond the delivery medium, through
+this edition's distribution channel. Upstream projects also publish their
+sources: libretro.com and each component repository listed in the project's
+THIRD-PARTY.md.
+
+No commercial game, BIOS, commercial cover art or third-party app ships with
+the app; game files always belong to the user. The WebView classics were
+adapted from arena-games.markysconvites.com for local, offline use.
 
 [Español]
-Los núcleos de emulación internos son componentes de código abierto de la
-comunidad libretro (https://www.libretro.com/), usados mediante la API
-libretro: bsnes-mercury (SNES), Nestopia (NES), ParaLLEl N64 (Nintendo 64),
-Dolphin (GameCube y Wii), PCSX ReARMed (PlayStation), PPSSPP (PSP),
-Play! (PlayStation 2), ClownMDEmu (Mega Drive), Gearsystem (Master System),
-Stella 2014 (Atari 2600) y Geolith (Neo Geo). La licencia de cada núcleo está
-en el archivo numerado correspondiente de esta carpeta, con el nombre del
-componente arriba y el texto de la licencia sin cambios.
+La interfaz, las ilustraciones, los iconos y los nombres de motor mostrados
+en pantalla son de MARKYS Arena. Los motores de emulación internos son
+componentes de código abierto de terceros, usados mediante la API libretro
+(https://www.libretro.com/) o un puente JNI propio. Renombrar la pantalla no
+cambia la autoría: cada motor está acreditado abajo, con su licencia en el
+archivo indicado de esta carpeta, alcanzable en Consolas > Créditos y
+licencias.
 
-Las portadas de juegos buscadas en línea vienen del catálogo
-libretro-thumbnails (Named_Boxarts), servido por thumbnails.libretro.com y
-por el repositorio libretro-thumbnails en GitHub. Las portadas pertenecen a
-sus respectivos titulares; la Arena solo consulta la imagen por título y la
-guarda en el dispositivo. Las portadas locales de la carpeta del usuario
-tienen prioridad y ninguna portada comercial acompaña la aplicación.
+Motor de Arena (pantalla) — componente de origen — licencia — archivo
+Arena Pixel 16 (Super Nintendo) — bsnes-mercury — GPLv3 — 0
+Arena Pixel 8 (NES) — Nestopia — GPLv2 — 1
+Arena Polígono 64 (Nintendo 64) — ParaLLEl N64 — GPLv2, partes MIT — 2 y 15
+Arena Cubo 3D (GameCube) — Dolphin — GPLv2 — 3
+Arena Blanco 3D (Wii) — Dolphin — GPLv2 — 3
+Arena Disco 32 (PlayStation) — PCSX ReARMed — GPLv2 — 4
+Arena Portátil 16:9 (PSP) — PPSSPP — GPLv2, aviso BSD de PSPSDK — 5
+Arena Disco HLE (PlayStation 2) — Play! — BSD de 2 cláusulas — 6
+Arena Turbo 16 (Mega Drive) — ClownMDEmu — AGPLv3 — 7
+Arena 8-bit Plus (Master System) — Gearsystem — GPLv3 — 8
+Arena Cartucho 2600 (Atari 2600) — Stella 2014 — GPLv2 — 9
+Arena Neo Geo (Neo Geo) — Geolith — BSD de 3 cláusulas, partes MIT — 10 y 15
+Arena GD-ROM (Dreamcast) — Flycast — GPLv2 — 11
+Arena 3D Doble (Nintendo 3DS) — Citra — GPLv2 — 12
+Arena Doble Pantalla (Nintendo DS) — melonDS — GPLv3, partes BSD/MIT — 13 y 16
+Arena Arcade con guardar y cargar — MAME 2010 — licencia MAME antigua — 14
+Arena Arcade directo — MAME4droid (David Valdeita/Seleuco, equipo MAME) —
+  doble GPL / licencia MAME antigua — mame4droid.txt y mame4droid.htm
+Dependencias libretro-common, ParaLLEl-RDP/RSP y Geolith — MIT/BSD — 15
+Datos de portadas e identificación — libretro-database CC BY-SA 4.0,
+  libretro-thumbnails y GameTDB (portadas de sus titulares) — 17
+Perfiles de compatibilidad e índice de PS2 — datos Dolphin MMJR2 (GPLv2) y
+  GameIndex de PCSX2 (GPLv3), sin binarios de esos proyectos — 18
+Fuente Oxanium — SIL Open Font License 1.1 — Oxanium-OFL.txt
 
-La fuente Oxanium se distribuye bajo la SIL Open Font License 1.1; el texto
-está en Oxanium-OFL.txt, junto a este archivo en la carpeta de recursos.
+NO COMERCIAL: los dos motores de arcade usan código MAME antiguo (conjunto
+0.139), cuya licencia prohíbe vender redistribuciones y usar el código en un
+producto o actividad comercial. Mientras cualquiera de ellos acompañe la
+aplicación, esta edición de Arena se distribuye gratis, sin venta, sin
+anuncios pagos y sin uso comercial.
 
-Las ilustraciones, los iconos y la identidad visual de la interfaz son de
-MARKYS Arena. Los clásicos en WebView fueron adaptados de
-arena-games.markysconvites.com para uso local y sin conexión. Ningún juego
-comercial, BIOS o aplicación de terceros acompaña la aplicación; los
-archivos de juego son siempre del propio usuario.
+Código fuente (GPL/AGPL): quien reciba esta aplicación puede pedir el código
+fuente correspondiente de los componentes GPL/AGPL y de las adaptaciones de
+Arena vinculadas a ellos, sin costo más allá del medio de envío, por el
+canal de distribución de esta edición. Los proyectos de origen también
+publican sus fuentes: libretro.com y los repositorios de cada componente
+citados en THIRD-PARTY.md del código del proyecto.
 
-1.0.8 • Núcleos ARM64 / ARM64 cores
-Flycast https://github.com/libretro/flycast
-Citra https://github.com/libretro/citra
-melonDS https://github.com/libretro/melonDS
-MAME 2010 https://github.com/libretro/mame2010-libretro
-Builds https://buildbot.libretro.com/nightly/android/latest/arm64-v8a/
-Metadados e capas / Metadata and art
-https://github.com/libretro/libretro-database
-https://github.com/libretro-thumbnails
-https://www.gametdb.com/
-MAME4droid • David Valdeita (Seleuco), MAME team. ARM64 • libMAME4droid.so + libmame4droid-jni.so. Licença completa em notices/mame4droid.htm. Uso não comercial.
+Ningún juego comercial, BIOS, portada comercial o aplicación de terceros
+acompaña la aplicación; los archivos de juego son siempre del propio
+usuario. Los clásicos en WebView fueron adaptados de la página
+arena-games.markysconvites.com para uso local y sin conexión.

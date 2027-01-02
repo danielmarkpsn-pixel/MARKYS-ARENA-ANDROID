@@ -1,0 +1,52 @@
+Componente: dependências MIT e BSD dos núcleos (libretro-common, ParaLLEl-RDP/RSP, Geolith)
+Licença: MIT e BSD de 3 cláusulas, conforme cada parte abaixo
+Component: MIT and BSD core dependencies (libretro-common, ParaLLEl-RDP/RSP, Geolith)
+License: MIT and BSD 3-Clause, per part below
+Componente: dependencias MIT y BSD de los núcleos (libretro-common, ParaLLEl-RDP/RSP, Geolith)
+Licencia: MIT y BSD de 3 cláusulas, según cada parte abajo
+----------------------------------------------------------------
+
+Os núcleos internos usam bibliotecas de apoio de código aberto. As licenças
+principais de cada núcleo estão nos arquivos numerados 0 a 14; este arquivo
+reúne os avisos MIT/BSD das dependências que acompanham esses núcleos, para
+nenhuma parte ficar sem crédito alcançável na interface.
+
+1) libretro-common (API e utilitários libretro) — MIT
+Os arquivos-fonte do libretro-common trazem os avisos dos respectivos
+autores; o texto padrão da licença MIT que os cobre é o da seção 4 abaixo.
+
+2) ParaLLEl-RDP (renderizador do núcleo de Nintendo 64) — MIT
+Copyright (c) 2020 Themaister
+Texto completo na seção 4 abaixo.
+
+3) ParaLLEl-RSP (processador de sinal do núcleo de Nintendo 64) — MIT
+Copyright (c) 2020 Hans-Kristian Arntzen
+Texto completo na seção 4 abaixo.
+
+4) Texto da licença MIT (seções 1 a 3 e 5)
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
+OR OTHER DEALINGS IN THE SOFTWARE.
+
+5) Geolith (núcleo de Neo Geo) — BSD de 3 cláusulas, com partes MIT
+A licença principal do Geolith (BSD-3-Clause, Copyright (c) 2022-2024
+Rupert Carmichael) está no arquivo 10 desta pasta. Partes que acompanham o
+núcleo: emulador Z80 sob MIT (Copyright (c) 2019 Nicolas Allemand,
+Copyright (c) 2020-2022 Rupert Carmichael, Copyright (c) 2022 rofl0r) e
+miniz sob MIT (Copyright 2013-2014 RAD Game Tools and Valve Software;
+Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC), ambos
+cobertos pelo texto MIT da seção 4 acima, mantidos os avisos de cada autor.
