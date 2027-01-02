@@ -97,11 +97,11 @@ public class Nes extends Activity {
             c.translate((getWidth()-ww*scale)/2,(getHeight()-hh*scale)/2);c.scale(scale,scale);
             float unit=Math.min(ww,hh)/40f;
             paint.setColor(0xff040810);c.drawRoundRect(0,0,ww,hh,unit,unit,paint);
-            float ratio=id==6?16f/9:4f/3;
+            float ratio=id==6?16f/9:id==16?3f/2:id>=17?10f/9:4f/3;
             float w=Math.min(p.w,p.h*ratio),h=w/ratio,cx=p.x+p.w*.5f,cy=p.h*.5f;
             paint.setColor(Identity.tint(id,38));c.drawRoundRect(cx-w/2,cy-h/2,cx+w/2,cy+h/2,unit,unit,paint);
             paint.setColor(Main.WHITE);paint.setTextSize(Math.min(w/6,h/4));paint.setTextAlign(Paint.Align.CENTER);
-            c.drawText(id==6?"16∶9":"4∶3",cx,cy-(paint.ascent()+paint.descent())/2,paint);
+            c.drawText(id==6?"16∶9":id==16?"3∶2":id>=17?"10∶9":"4∶3",cx,cy-(paint.ascent()+paint.descent())/2,paint);
             for(int j=0;j<2;j++){
                 float x=j==0?p.left:p.right;
                 float y=p.top,r=p.arm*.12f;
@@ -174,7 +174,7 @@ public class Nes extends Activity {
         header.addView(title);panel.addView(header);
         TextView game=caption(getIntent().getStringExtra("name"),14,Main.SOFT);
         game.setMaxLines(2);game.setEllipsize(android.text.TextUtils.TruncateAt.END);panel.addView(game);
-        panel.addView(caption((id==6?"16∶9":"4∶3")+"    •    "+(vulkan?"Vulkan":Identity.gpu(id)?"OpenGL ES":"Imagem original")+"    •    Estéreo",13,ink));
+        panel.addView(caption((id==6?"16∶9":id==16?"3∶2":id>=17?"10∶9":"4∶3")+"    •    "+(vulkan?"Vulkan":Identity.gpu(id)?"OpenGL ES":"Imagem original")+"    •    Estéreo",13,ink));
         TextView level=caption("Volume   "+volume+"%",15,Main.WHITE);panel.addView(level);
         SeekBar slider=new SeekBar(this);slider.setMax(100);slider.setProgress(volume);
         android.content.res.ColorStateList accent=android.content.res.ColorStateList.valueOf(ink);
@@ -603,7 +603,7 @@ public class Nes extends Activity {
             if(in==null)throw new IOException();
             byte[] buffer=new byte[32768];int n;
             while((n=in.read(buffer))!=-1){
-                if(out.size()+n>8388608||done)throw new IOException();
+                if(out.size()+n>(id==16?67108864:id>=17?16777216:8388608)||done)throw new IOException();
                 out.write(buffer,0,n);
             }
             byte[] bytes=Multi.cartridge(id,out.toByteArray());
@@ -625,7 +625,7 @@ public class Nes extends Activity {
     }
     boolean process(int command){
         try{
-            if(id>=12||id==6||Identity.gpu(id)){
+            if((id>=12&&id<=15)||id==6||Identity.gpu(id)){
                 boolean ok=Multi.state(state.getBaseFile().getAbsolutePath(),command==1);
                 if(ok&&command==1){backup();return true;}
                 note(ok?(command==1?"Partida salva":"Partida restaurada"):(command==1?"Falha ao salvar. Confira o espaço livre.":"Sem estado compatível."));return ok;
@@ -661,7 +661,7 @@ public class Nes extends Activity {
             if(multi)Multi.configure(Performance.flags(prefs,id)|(vulkan?4096:0)|(id==4?(nc?128:64):0));
             boolean direct=vulkan||gameProfile==1||(gameProfile==0&&Performance.direct(prefs,id)),meter=prefs.getBoolean("meter."+id,Performance.gc(id));
             int bound=-1,frames=0,shown=0;long start=0;
-            int timing=(Identity.gpu(id)||id==2||id==5||id==6||id>=11)?mount():multi?Multi.open(id,read(),cartDir.getAbsolutePath()):open(read(),cartDir.getAbsolutePath());
+            int timing=(Identity.gpu(id)||id==2||id==5||id==6||(id>=11&&id<=15))?mount():multi?Multi.open(id,read(),cartDir.getAbsolutePath()):open(read(),cartDir.getAbsolutePath());
             if(vulkan){bound=vkGeneration;if(timing==0){if(!done)fallback();return;}}
             if(timing==0&&Identity.gpu(id)){note("Motor experimental indisponível. Confira o disco e o suporte OpenGL ES.");runOnUiThread(this::finish);return;}
             if(timing==0)throw new IOException();
@@ -735,7 +735,7 @@ public class Nes extends Activity {
                     image.recycle();image=grown;
                 }
                 if(vulkan&&!registered&&size[2]==0&&++emptyFrames>900){fallback();return;}
-                if(!vulkan&&(Identity.gpu(id)||id>=12)&&(w==0||h==0)&&++emptyFrames>900){note("Sem imagem. Tente outro formato de disco.");runOnUiThread(this::finish);return;}
+                if(!vulkan&&(Identity.gpu(id)||(id>=12&&id<=15))&&(w==0||h==0)&&++emptyFrames>900){note("Sem imagem. Tente outro formato de disco.");runOnUiThread(this::finish);return;}
                 if(n>0&&useAA&&!paused){
                     if(!live)live=Multi.startAudio(rate,latency());
                     if(!live||(drops=Multi.writeAudio(pcm,n,volume))<0){

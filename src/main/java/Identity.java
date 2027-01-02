@@ -4,8 +4,8 @@ package com.markys.arena;
 // (ArtIndex/Covers) depende deles; não renomear. A paleta ink é harmonizada na
 // família Electric Blue (azul/ciano/violeta/verde-água) para não competir com a marca.
 final class Identity {
- static final String[] title={"Super Nintendo","NES","Nintendo 64","GameCube","Wii","PlayStation","PSP","PlayStation 2","Mega Drive","Master System","Atari 2600","Neo Geo","Dreamcast","Nintendo 3DS","Nintendo DS","Arcade"};
- static final int[] ink={0xff9d8cff,0xff6fb7ff,0xff3fd9a4,0xff7c9dff,0xff54dfff,0xff8fb8ff,0xff3fe0c5,0xff5aa2ff,0xff4cc3ff,0xff38b6ff,0xff7dd3fc,0xff64a8ff,0xff80a6ff,0xff25dece,0xffaccaff,0xff8d94ff};
+ static final String[] title={"Super Nintendo","NES","Nintendo 64","GameCube","Wii","PlayStation","PSP","PlayStation 2","Mega Drive","Master System","Atari 2600","Neo Geo","Dreamcast","Nintendo 3DS","Nintendo DS","Arcade","Game Boy Advance","Game Boy","Game Boy Color"};
+ static final int[] ink={0xff9d8cff,0xff6fb7ff,0xff3fd9a4,0xff7c9dff,0xff54dfff,0xff8fb8ff,0xff3fe0c5,0xff5aa2ff,0xff4cc3ff,0xff38b6ff,0xff7dd3fc,0xff64a8ff,0xff80a6ff,0xff25dece,0xffaccaff,0xff8d94ff,0xff7c6cff,0xff9fd8c9,0xffb45cff};
  static int tint(int i,int percent){
   int c=ink[i],b=0xff071325,result=0xff000000;
   for(int k=0;k<24;k+=8)result|=((((c>>k)&255)*percent+((b>>k)&255)*(100-percent))/100)<<k;

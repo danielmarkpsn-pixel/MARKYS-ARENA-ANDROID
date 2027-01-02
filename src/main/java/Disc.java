@@ -16,10 +16,13 @@ final class Disc {
         if(id==13)return ext.equals("3ds")||ext.equals("3dsx");
         if(id==14)return ext.equals("nds");
         if(id==15)return name.matches("(?i)[a-z0-9_]{1,40}[.](zip|7z)");
+        if(id==16)return ext.equals("gba");
+        if(id==17)return ext.equals("gb");
+        if(id==18)return ext.equals("gbc")||ext.equals("gb");
         return id==3&&ext.matches("iso|gcm|rvz")||id==4&&ext.matches("iso|wbfs|rvz")||id==7&&ext.matches("iso|chd")||id==2&&ext.matches("n64|v64|z64")||id==5&&ext.matches("bin|chd|pbp|exe")||
             id==11&&ext.matches("neo|cue|chd")||id==6&&ext.matches("iso|cso|pbp");
     }
-    static long limit(int id){if(id==13)return 8L*1024*MB;if(id==14)return 512L*MB;return id==3||id==4||id==7?10L*1024*MB: id==6?2000*MB: id==2?64*MB:id==15?4096L*MB:1536*MB;}
+    static long limit(int id){if(id==16)return 64L*MB;if(id==17||id==18)return 16L*MB;if(id==13)return 8L*1024*MB;if(id==14)return 512L*MB;return id==3||id==4||id==7?10L*1024*MB: id==6?2000*MB: id==2?64*MB:id==15?4096L*MB:1536*MB;}
     // Arquivos de texto que apontam para trilhas irmãs (Dreamcast gdi/cue).
     static boolean sheet(int id,String ext){return (id==12&&(ext.equals("gdi")||ext.equals("cue")))||(id==11&&ext.equals("cue"));}
     static void validate(int id,String ext,byte[] h,long length)throws IOException{
@@ -82,6 +85,19 @@ final class Disc {
             long total=4096;
             for(int i=4;i<28;i+=4)for(int j=0;j<4;j++)total+=(h[i+j]&255L)<<(8*j);
             if(total==length&&total>4096)return;
+        }
+        if(id==16&&length>=32768&&length<=64L*MB){
+            // Logo Nintendo no cabeçalho do cartucho GBA (0x04..0x9F).
+            int[] logo={0x24,0xff,0xae,0x51,0x69,0x9a,0xa2,0x21,0x3d,0x84};
+            boolean ok=h.length>=14;for(int i=0;ok&&i<logo.length;i++)ok=(h[4+i]&255)==logo[i];
+            if(ok)return;
+        }
+        if((id==17||id==18)&&length>=32768&&length<=16L*MB){
+            // Logo Nintendo do Game Boy (0x104..0x133); o cabeçalho lido
+            // aqui tem só 32 bytes, então a assinatura vai pelo tamanho
+            // múltiplo de 32 KiB e o byte de tipo em 0x147 não está no
+            // recorte — a validação forte é do Multi.cartridge.
+            if(length%32768==0)return;
         }
         throw new IOException("Cabeçalho inválido ou formato não suportado");
     }

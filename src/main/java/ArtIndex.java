@@ -5,7 +5,7 @@ import java.net.*;
 import java.io.*;
 
 final class ArtIndex {
- static final String[] systems={"Nintendo - Super Nintendo Entertainment System","Nintendo - Nintendo Entertainment System","Nintendo - Nintendo 64","Nintendo - GameCube","Nintendo - Wii","Sony - PlayStation","Sony - PlayStation Portable","Sony - PlayStation 2","Sega - Mega Drive - Genesis","Sega - Master System - Mark III","Atari - 2600","SNK - Neo Geo","Sega - Dreamcast","Nintendo - Nintendo 3DS","Nintendo - Nintendo DS","MAME"};
+ static final String[] systems={"Nintendo - Super Nintendo Entertainment System","Nintendo - Nintendo Entertainment System","Nintendo - Nintendo 64","Nintendo - GameCube","Nintendo - Wii","Sony - PlayStation","Sony - PlayStation Portable","Sony - PlayStation 2","Sega - Mega Drive - Genesis","Sega - Master System - Mark III","Atari - 2600","SNK - Neo Geo","Sega - Dreamcast","Nintendo - Nintendo 3DS","Nintendo - Nintendo DS","MAME","Nintendo - Game Boy Advance","Nintendo - Game Boy","Nintendo - Game Boy Color"};
  static String base(int id){return "https://thumbnails.libretro.com/"+systems[id].replace(" ","%20")+"/Named_Boxarts/";}
  static String norm(String s){
   return java.text.Normalizer.normalize(s,java.text.Normalizer.Form.NFD).toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]","");

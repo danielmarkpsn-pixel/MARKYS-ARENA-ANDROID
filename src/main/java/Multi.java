@@ -25,6 +25,18 @@ final class Multi {
         if(id==8&&n>=1024&&n%2==0&&data[256]=='S'&&data[257]=='E'&&data[258]=='G'&&data[259]=='A')return data;
         if(id==9&&n>=8192&&n<=4194304&&n%1024==0)return data;
         if(id==10&&n>=2048&&n<=524288&&n%1024==0)return data;
+        if(id==16&&n>=32768&&n<=67108864){
+            int[] logo={0x24,0xff,0xae,0x51,0x69,0x9a,0xa2,0x21,0x3d,0x84,0x82,0x0a};
+            boolean ok=true;for(int i=0;i<logo.length;i++)ok&=(data[4+i]&255)==logo[i];
+            if(ok)return data;
+        }
+        if((id==17||id==18)&&n>=32768&&n<=16777216&&n%32768==0){
+            int[] logo={0xce,0xed,0x66,0x66,0xcc,0x0d,0x00,0x0b,0x03,0x73,0x00,0x83};
+            boolean ok=true;for(int i=0;i<logo.length;i++)ok&=(data[260+i]&255)==logo[i];
+            // 0x143: bit7 = Color; GB aceita qualquer, GBC pede Color ou
+            // compatível (0x80/0xC0) — cartucho só-GB abre na prateleira GB.
+            if(ok&&(id==17||(data[323]&128)!=0))return data;
+        }
         throw new java.io.IOException("Cartucho incompatível");
     }
     static final class Key {
@@ -71,6 +83,10 @@ final class Multi {
             k.add(new Key(470,330,1,"1",BLUE));
             k.add(new Key(598,300,256,"2",0xffae6800));
             k.add(new Key(718,330,2,"3",GREY));
+        }else if(id>=16){
+            k.add(new Key(525,290,1,"B",GREY));
+            k.add(new Key(679,207,256,"A",BLUE));
+            if(id==16){k.add(new Key(129,55,1024,"L",GREY));k.add(new Key(671,55,2048,"R",GREY));}
         }else if(id==0||id>=12){
             k.add(new Key(598,158,512,"X",0xff176be2));
             k.add(new Key(496,257,2,"Y",0xff008c77));

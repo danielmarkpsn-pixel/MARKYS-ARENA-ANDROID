@@ -22,6 +22,9 @@ final class Engines {
   "Arena GD-ROM",          // Dreamcast
   "Arena 3D Duplo",        // Nintendo 3DS
   "Arena Dupla Tela",      // Nintendo DS
-  "Arena Fliperama"};      // Arcade (conjunto atual, salvar/carregar)
+  "Arena Fliperama",       // Arcade (conjunto atual, salvar/carregar)
+  "Arena Portátil Advance",// Game Boy Advance
+  "Arena Portátil Clássico",// Game Boy
+  "Arena Portátil Cor"};   // Game Boy Color
  static String label(Main m,int i){return Lang.t(names[i]);}
 }
