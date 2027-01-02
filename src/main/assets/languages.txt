@@ -313,3 +313,12 @@ Use cartucho GBC ou GB compatível com cor. Save do jogo e relógio guardados no
 Arena Portátil Advance|Arena Portable Advance|Arena Portátil Advance
 Arena Portátil Clássico|Arena Portable Classic|Arena Portátil Clásico
 Arena Portátil Cor|Arena Portable Color|Arena Portátil Color
+Arena Atari Completo|Arena Complete Atari|Arena Atari Completo
+Arena Super System 5200|Arena Super System 5200|Arena Super System 5200
+Arena Pro System 7800|Arena Pro System 7800|Arena Pro System 7800
+Arena Computador 8-bit|Arena 8-bit Computer|Arena Computadora 8-bit
+Arena Portátil Lynx|Arena Portable Lynx|Arena Portátil Lynx
+Arena 64-bit Jaguar|Arena 64-bit Jaguar|Arena 64-bit Jaguar
+Arena Computador ST|Arena ST Computer|Arena Computadora ST
+Teclado|Keyboard|Teclado
+Um Atari só: 2600, 5200, 7800, 800/XL/XE, Lynx, Jaguar e ST. O app reconhece a máquina pelo arquivo. Lynx pede lynxboot.img; as outras rodam com sistema livre embutido.|One Atari only: 2600, 5200, 7800, 800/XL/XE, Lynx, Jaguar and ST. The app detects the machine from the file. Lynx needs lynxboot.img; the others run with a built-in free system.|Un solo Atari: 2600, 5200, 7800, 800/XL/XE, Lynx, Jaguar y ST. La app reconoce la máquina por el archivo. Lynx pide lynxboot.img; las demás funcionan con sistema libre incorporado.
