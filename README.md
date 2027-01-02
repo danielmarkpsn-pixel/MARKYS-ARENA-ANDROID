@@ -11,7 +11,7 @@ arquivos de jogo são sempre do próprio usuário.
 
 A interface é 100% MARKYS Arena (Electric Blue, fonte Oxanium, fundo escuro)
 e cada console mostra um nome de motor da Arena — Arena Pixel 16, Arena
-Polígono 64, Arena Cubo 3D, Arena Disco HLE, Arena Neo Geo etc.
+Polígono 64, Arena Cubo 3D, Arena Disco 64, Arena Neo Geo etc.
 (`Engines.java`). Os motores são componentes de código aberto de terceiros;
 renomear a tela não muda a autoria. O crédito completo, trilíngue, fica em
 Consoles > Créditos e licenças e em `src/main/assets/notices/creditos.txt`,
@@ -67,17 +67,45 @@ github.com/mgba-emu/mgba, commit `0756cfb071bf1031b60777cfa02efa360a015c32`
 Consoles > Créditos e licenças. Cartuchos: `.gba`, `.gb` e `.gbc` do
 próprio usuário; nenhuma BIOS é exigida nem acompanha o pacote.
 
+## PlayStation 2: motor aberto completo, BIOS obrigatória
+
+O motor HLE anterior foi removido por decisão do dan (2027-01-01): travava e
+não rodava como o padrão que ele enviou. No lugar entra o **ARMSX2**
+(libretro, GPL-3.0, fork do PCSX2 com JIT ARM64 nativo) rodando interno como
+**Arena Disco 64** — motor completo, sem enxugar por tamanho: a visão é
+desempenho e compatibilidade. Fonte: github.com/ARMSX2/ARMSX2
+(`pcsx2-libretro`); binário ARM64 do buildbot libretro de 2027-01-01,
+sha256 em `native/prebuilt/internal.sha256`, licença em
+Consoles > Créditos e licenças.
+
+Do padrão enviado pelo dan (NetherSX2) copiamos o **funcionamento aberto**:
+BIOS obrigatória do próprio usuário (Consoles > PlayStation 2 > Selecionar
+BIOS, arquivo `SCPH*.BIN` de 4 MiB, guardado em `pcsx2/bios`; sem BIOS a
+ficha avisa e o jogo não abre), renderer **Vulkan como padrão** com
+OpenGL ES selecionável em Gráficos (falha de Vulkan volta pra OpenGL ES),
+resolução interna 1×–4× (padrão 1×), boot rápido, ajustes por jogo da base
+de compatibilidade (GameIndex) do próprio motor, memory cards persistentes
+no aparelho, controles completos (dois analógicos proporcionais, L3/R3,
+L1/L2/R1/R2) e salvar/carregar estado. Discos ISO, CHD e CSO do usuário.
+
+O que **não** entrou: o binário do NetherSX2/AetherSX2. O patch e as
+configurações do NetherSX2 são abertos (Unlicense), mas o motor dentro dele
+é o binário fechado do AetherSX2 — embutir esse binário não é permitido nem
+vendável, então o motor é o ARMSX2 aberto. O EtherealSX2 (GPL-3.0, do mesmo
+autor do patch) foi avaliado e descartado: parado desde setembro de 2024,
+sem motor utilizável; o ARMSX2 é o motor aberto ativo.
+
 ## Consoles e ajustes
 
 GameCube e Wii têm **Perfis de compatibilidade** opcionais (correções por
 código de jogo: filtros, cópias de imagem, sincronização e CPU; desligar
 restaura os arquivos originais na próxima abertura, sem garantia de ganho de
-velocidade). PlayStation 2 usa HLE e dispensa BIOS. Dreamcast aceita CDI e
+velocidade). PlayStation 2 exige a BIOS do usuário (ver seção própria). Dreamcast aceita CDI e
 CHD; Nintendo 3DS aceita 3DS/3DSX compatíveis e requer OpenGL ES 3.2;
 Nintendo DS tem caneta na tela inferior. Em GameCube, Wii ou PSP, Gráficos
 oferece OpenGL ES ou Vulkan experimental por console, valendo na próxima
-abertura; em caso de falha, reabra com o padrão. A saída direta por GPU
-também está habilitada no PlayStation 2, com opção de cópia pela CPU. O menu
+abertura; em caso de falha, reabra com o padrão. No PlayStation 2, Vulkan é
+o padrão e OpenGL ES é a alternativa, com resolução interna 1×–4×. O menu
 de pausa interno abre à direita, na identidade da Arena.
 
 O seletor PT/EN/ES fica no cabeçalho e cobre navegação, ajustes, mensagens
@@ -267,7 +295,7 @@ O Mega Drive usa uma cópia temporária no cache privado e reduz a taxa de áudi
 O arquivo native/multi.cpp adapta a API libretro. O diretório native/cores reúne os fontes usados para compilação. Rode bash native/multi-build.sh no Linux x86_64 com ANDROID_NDK_HOME apontando para r27c. O comando não gera APK. Para os testes sintéticos no computador use bash native/test-cores.sh com gcc, g++, make, unzip e bibliotecas de desenvolvimento. Para regras, perfis e controles execute bash test.sh. Os testes de computador verificam inicialização, entrega de quadros e amostras, gravação e leitura de estado. Não aferem fidelidade audiovisual nem desempenho em aparelho Android. Ainda é necessário testar no celular, inclusive troca de plataforma, rotação, toque simultâneo e latência.
  
 ### Origens dos novos motores
-- https://github.com/libretro/bsnes-mercury/tree/79d7f9de218b6ffa65a80bbdc5828532bc239232 (perfil performance, GPLv3, arquivos .rom de perfis excluídos).
+- https://github.com/libretro/bsnes-mercury/tree/79d7f9de218b6ffa65a80bbdc5828532bc239232 (perfis performance/balanced/accuracy compilados da mesma fonte, GPLv3, arquivos .rom de perfis excluídos).
 - https://github.com/drhelius/Gearsystem/tree/46bb2be331105f0d27bbc854866a672034063a5b (GPLv3).
 - https://github.com/libretro/stella2014-libretro/tree/7d1361e407e63f29e52892655069e5fb4096e691 (Stella 2014, GPLv2).
 - https://github.com/Clownacy/clownmdemu-libretro/tree/a4e557c73258e890fd94542d88c6249d8d98ed75 (AGPLv3). Snapshot com dependências obtidas separadamente das branches dos projetos referenciados, incluindo cabeçalhos libretro-common da árvore Stella. Sem interface SDL nem exemplos e testes do resampler.
@@ -334,3 +362,52 @@ Em Consoles, PlayStation aceita SCPH1001.BIN de 512 KiB com CRC32 37157331 ou ZI
 Neo Geo usa o ZIP interno neogeo.zip, extraído previamente do RAR pelo usuário. O perfil MVS usa sp-u2.sp1 dos EUA, também reconhecido como usa_2slt.bin com CRC32 e72943de. Sem essas entradas, usa sp-s2.sp1 da Europa. Ambos exigem 000-lo.lo, sfix.sfix e sm1.sm1 na raiz, com 128 KiB cada. A Arena adapta o nome antigo apenas na cópia local. Os estados da Europa são separados dos EUA. Os dois perfis produziram vídeo, áudio e restauração de estado em diagnóstico sintético no Linux. O teste sem BIOS da versão anterior continua disponível.
 
 Nenhuma BIOS ou aplicativo enviado integra o projeto. GameCube, Wii e PS2 dependem de aplicativos externos. O teste de integridade dos arquivos não verifica a procedência dos aplicativos. Desempenho em Android e compatibilidade com jogos reais ainda não foram aferidos.
+
+
+## Melhor plataforma pra emular: os dez padrões (2027-01-02, local)
+
+Ordem do dan: desempenho primeiro, tamanho não é critério — motor completo,
+assets completos, melhor renderer, nada enxugado que custe desempenho.
+
+- **PSP**: PPSSPP atualizado (buildbot 2027-01-02), Vulkan padrão → OpenGL ES →
+  software só como último recurso, resolução interna 2× (960×544, opção 1×/3×),
+  JIT, assets completos oficiais (170 arquivos, empacotados em
+  `native/prebuilt/ppsspp-assets.zip` e extraídos pelo `build.sh` pra
+  `assets/PPSSPP/` do APK).
+- **DS**: melonDS legado 0.9.3 substituído pelo **melonDS DS** atual (GPLv3):
+  JIT, renderer threaded, OpenGL 2× com retorno pra software, DSi automático,
+  microfone (botão segura = sopro), BIOS/firmware opcionais do usuário.
+  Savestate antigo preservado com tag velha (formato mudou).
+- **3DS**: Citra congelado substituído pelo **Azahar 2126.1** (GPLv2): Vulkan
+  padrão, 2×, cache de shader em disco, SD virtual, 3ds/cci/cxi/3dsx/zcci/zcxi/app.
+  CIA não abre direto no núcleo libretro — a tela avisa e pede CCI.
+  Sysdata opcional (aes_keys.txt/seeddb.bin/shared_font.bin).
+- **GameCube/Wii**: Dolphin atualizado e pinado, Vulkan padrão com retorno
+  OpenGL ES, ubershader assíncrono padrão, resolução 1×–3×, perfis por jogo
+  opcionais; Wii com mira IR no toque (Remote) e agitar no botão.
+- **Mega Drive**: Mega CD ligado (cue/chd/iso, trilhas irmãs, BIOS do usuário
+  bios_CD_U/E/J.bin, BRAM no save). **32X**: sem motor aberto vendável —
+  a falta é nomeada na tela, sem fingir suporte.
+- **Neo Geo**: ZIP de romset reconhecido e a ficha manda pro Arcade (conjunto
+  atual); .neo/CD seguem com BIOS do usuário, UniBIOS dentro do neogeo.zip.
+- **SNES**: no padrão SuperRetro16 que o dan enviou, com motor aberto
+  vendável — três perfis do bsnes-mercury (GPLv3) embutidos e escolhíveis
+  (desempenho padrão, equilibrado, precisão máxima); Snes9x é não comercial
+  e o SuperRetro16 é fechado, nenhum dos dois entra. Chips especiais HLE
+  padrão com opção LLE (corrigido: sem `bsnes_violate_accuracy` o núcleo
+  ignorava a escolha), Super FX 100–300%, região NTSC/PAL, gama do console,
+  cortar overscan, filtros Nítido/CRT/LCD/Suave/HQ, TURBO segurando na barra
+  (3×), voltar no tempo segurando VOLTAR (~16 s), códigos por jogo no menu
+  de pausa (Game Genie/Pro Action Replay/endereço:valor), 4 espaços de save,
+  mouse do SNES no toque, formatos sfc/smc/fig/swc/bs e ZIP. Ainda não tem:
+  2 jogadores, rede, Chromecast, nuvem e guia — nomeado na tela.
+- **Master System**: Game Gear (.gg) e SG-1000 (.sg) expostos, sistema pela
+  extensão, bootrom opcional do usuário (bios.sms/bios.gg).
+- **N64**: GLideN64 + RSP paralelo + OpenGL ES (antes angrylion+cxd4, o caminho
+  lento). O preset de CPU com espaço cai no dynarec rápido — mantido de propósito.
+- **PS1**: BIOS de qualquer região (SCPH*.BIN 512 KiB) e .cue com trilhas.
+- **Dreamcast**: seletor de BIOS real opcional (dc_boot.bin desliga o HLE),
+  resolução 1280×960.
+
+Nenhum padrão fechado/não comercial foi copiado (NetherSX2/AetherSX2, DraStic,
+Genesis Plus GX, PicoDrive, Snes9x): copia-se o funcionamento com motor aberto.
