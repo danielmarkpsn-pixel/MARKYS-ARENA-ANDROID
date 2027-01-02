@@ -376,3 +376,21 @@ Códigos (cheats) deste jogo|Cheat codes for this game|Códigos (cheats) de este
 Um código por linha: Game Genie (XXXX-XXXX), Pro Action Replay (8 dígitos) ou endereço:valor. Apague tudo pra desligar.|One code per line: Game Genie (XXXX-XXXX), Pro Action Replay (8 digits) or address:value. Clear all to turn off.|Un código por línea: Game Genie (XXXX-XXXX), Pro Action Replay (8 dígitos) o dirección:valor. Borra todo para desactivar.
 Códigos indisponíveis neste motor|Cheats unavailable in this engine|Códigos no disponibles en este motor
 Códigos desligados|Cheats off|Códigos desactivados
+Favoritos|Favorites|Favoritos
+Favoritar|Favorite|Marcar favorito
+Desfavoritar|Unfavorite|Quitar favorito
+★  Favoritado|★  Favorited|★  Favorito
+Removido dos favoritos|Removed from favorites|Quitado de favoritos
+☆  Favoritar este jogo|☆  Favorite this game|☆  Marcar este juego favorito
+★  Favorito — toque pra desfavoritar|★  Favorite — tap to unfavorite|★  Favorito — toca para quitar
+★  Favoritos|★  Favorites|★  Favoritos
+Toque na estrela de um jogo pra ele ficar aqui|Tap a game's star to keep it here|Toca la estrella de un juego para guardarlo aquí
+Partida|Game|Partida
+Vídeo e áudio|Video and audio|Vídeo y audio
+▶   Retomar partida|▶   Resume|▶   Continuar
+Filtro, renderer e latência valem ao reabrir o jogo. O volume vale na hora.|Filter, renderer and latency apply when reopening the game. Volume applies right away.|Filtro, renderizador y latencia valen al reabrir el juego. El volumen vale al instante.
+Busca em subpastas|Search subfolders|Buscar en subcarpetas
+Processamento do console|Console processing|Procesamiento de la consola
+Indicadores da partida|In-game indicators|Indicadores de la partida
+Quadros e profundidade|Frames and depth|Cuadros y profundidad
+Diretório de jogos, BIOS e Pastas da Arena ficam no menu do console e na Biblioteca — aqui só a busca em subpastas.|Games folder, BIOS and Arena folders live in the console menu and Library — here only subfolder search.|Carpeta de juegos, BIOS y carpetas de Arena están en el menú de consola y Biblioteca — aquí solo buscar en subcarpetas.
