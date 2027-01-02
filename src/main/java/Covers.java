@@ -181,7 +181,7 @@ final class Covers {
    int identified=0,saved=0,unmatched=0,errors=0,skipped=0,consecutive=0,seen=0;
    String reason=null;boolean paused=false;
    try{
-    FileArt index=null;ArtIndex catalog=null;folder(m,id).mkdirs();
+    FileArt index=null;ArtIndex catalog=null;ArtIndex[] atariCatalogs=null;folder(m,id).mkdirs();
     int region=Math.max(0,Math.min(4,m.prefs.getInt("regionArt."+id,0)));
     for(String key:m.files()){
      if(m.isDestroyed()||(!manual&&!m.prefs.getBoolean("autoArt."+id,true)))break;
@@ -194,12 +194,21 @@ final class Covers {
      if(!manual&&(fresh(new File(dest.getPath()+".miss"),MISS_TTL)||
                   fresh(new File(dest.getPath()+".fail"),FAIL_TTL))){skipped++;continue;}
      String base=ArtIndex.base(id);
-     if(catalog==null){
+     if(catalog==null&&id!=10){
       try(InputStream stream=new java.util.zip.GZIPInputStream(m.getAssets().open("box/"+id+".gz"));ByteArrayOutputStream bytes=new ByteArrayOutputStream()){
        byte[] buf=new byte[16384];int len;while((len=stream.read(buf))!=-1)bytes.write(buf,0,len);
        catalog=new ArtIndex(bytes.toString("UTF-8"));
       }catch(IOException bad){catalog=new ArtIndex(new String(get(base,12582912),"UTF-8"));}
       if(id==7||id==3||id==4)catalog.loadCodes(m.getAssets().open("box/serials.gz"));
+     }
+     if(id==10&&atariCatalogs==null){
+      atariCatalogs=new ArtIndex[Atari.machine.length];
+      for(int machine=0;machine<atariCatalogs.length;machine++){
+       try(InputStream stream=new java.util.zip.GZIPInputStream(m.getAssets().open(ArtIndex.atariBox(machine)));ByteArrayOutputStream bytes=new ByteArrayOutputStream()){
+        byte[] buf=new byte[16384];int len;while((len=stream.read(buf))!=-1)bytes.write(buf,0,len);
+        atariCatalogs[machine]=new ArtIndex(bytes.toString("UTF-8"));
+       }catch(IOException bad){atariCatalogs[machine]=new ArtIndex(new String(get(ArtIndex.atariBase(machine),12582912),"UTF-8"));}
+      }
      }
      String match=null;
      {
@@ -209,22 +218,32 @@ final class Covers {
        if(rom!=null)match=index.identify(id,rom);
       }catch(IOException|SecurityException ignored){}
       if(index.disc!=null){
-       if(match==null)match=catalog.resolve(id,index.disc,region);
+       if(match==null&&catalog!=null)match=catalog.resolve(id,index.disc,region);
        if(match==null)try{
         cache(dest,get(index.gameTdb(),5242880));saved++;identified++;consecutive=0;unmark(dest);
         Thread.sleep(200);continue;
        }catch(IOException ignored){}
       }
      }
+     int atariMachine=id==10?Math.max(0,Atari.byName(name)):0;
      if(match!=null)identified++;
-     else if(m.prefs.getBoolean("nameFallback."+id,true))match=catalog.resolve(id,Folders.stem(name),region);
+     else if(m.prefs.getBoolean("nameFallback."+id,true)){
+      if(id==10){
+       // Máquina do arquivo primeiro; depois as outras, sem trocar capa
+       // de jogo homônimo de outra máquina quando a certa já casou.
+       match=atariCatalogs[atariMachine].resolve(id,Folders.stem(name),region);
+       for(int machine=0;match==null&&machine<atariCatalogs.length;machine++)
+        if(machine!=atariMachine){match=atariCatalogs[machine].resolve(id,Folders.stem(name),region);if(match!=null)atariMachine=machine;}
+      }else match=catalog.resolve(id,Folders.stem(name),region);
+     }
      if(match==null){unmatched++;mark(dest,".miss");continue;}
-     try{cache(dest,get(base+match,5242880));saved++;consecutive=0;unmark(dest);}
+     String matchBase=id==10?ArtIndex.atariBase(atariMachine):base;
+     try{cache(dest,get(matchBase+match,5242880));saved++;consecutive=0;unmark(dest);}
      catch(IOException ex){
       boolean done=false;
       // Sem DNS o espelho também falha: não dobra a espera.
       if(!(ex instanceof UnknownHostException)){
-       String repo=ArtIndex.systems[id].replace(" ","_");
+       String repo=(id==10?ArtIndex.atariSystems[atariMachine]:ArtIndex.systems[id]).replace(" ","_");
        try{cache(dest,get("https://raw.githubusercontent.com/libretro-thumbnails/"+repo+"/master/Named_Boxarts/"+match,5242880));saved++;consecutive=0;unmark(dest);done=true;}
        catch(IOException failed){ex=failed;}
       }

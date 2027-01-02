@@ -14,6 +14,7 @@ final class Multi {
     static native byte[] save();
     static native boolean load(byte[] data);
     static native void close();
+    static native void key(int code,boolean down);
 
     static byte[] cartridge(int id,byte[] data) throws java.io.IOException {
         if(data==null||data.length==0)throw new java.io.IOException("Arquivo vazio ou ilegível");
@@ -103,6 +104,33 @@ final class Multi {
         }
         if(id!=8&&id!=9&&id!=2)k.add(new Key(289,486,4,id==11||id==15?"FICHA":"SELECT",GREY));
         k.add(new Key(id==8||id==9||id==2?400:511,486,8,id==10?"RESET":id==9?"PAUSE":"START",GREY));
+        return k.toArray(new Key[0]);
+    }
+    // Controles por máquina Atari (máscaras = ids joypad libretro).
+    static Key[] layoutAtari(int machine){
+        java.util.List<Key> k=new java.util.ArrayList<>();
+        switch(machine){
+         case Atari.M7800:
+            k.add(new Key(525,290,1,"1",GREY));k.add(new Key(679,207,256,"2",BLUE));break;
+         case Atari.LYNX:
+            k.add(new Key(525,290,1,"B",GREY));k.add(new Key(679,207,256,"A",BLUE));
+            k.add(new Key(129,55,1024,"OPT 1",GREY));k.add(new Key(671,55,2048,"OPT 2",GREY));break;
+         case Atari.JAGUAR:
+            k.add(new Key(470,330,1,"A",BLUE));k.add(new Key(598,300,256,"B",0xffae6800));
+            k.add(new Key(718,330,2,"C",GREY));
+            k.add(new Key(470,170,512,"4",0xff176be2));k.add(new Key(598,140,1024,"5",0xff008c77));
+            k.add(new Key(718,170,2048,"6",0xffce3450));
+            k.add(new Key(470,470,4096,"7",GREY));k.add(new Key(598,445,8192,"8",GREY));
+            k.add(new Key(718,470,16384,"9",GREY));break;
+         case Atari.M5200:
+            k.add(new Key(525,290,1,"●",0xffd52a43));k.add(new Key(679,207,256,"●",GREY));break;
+         case Atari.M800:case Atari.ST:
+            k.add(new Key(609,253,1,"●",0xffd52a43));break;
+         default:
+            k.add(new Key(609,253,1,"●",0xffd52a43));break;
+        }
+        k.add(new Key(289,486,4,machine==Atari.M2600?"SELECT":machine==Atari.JAGUAR?"OPTION":"SELECT",GREY));
+        k.add(new Key(511,486,8,machine==Atari.M2600?"RESET":machine==Atari.LYNX||machine==Atari.JAGUAR?"PAUSE":"START",GREY));
         return k.toArray(new Key[0]);
     }
     static int mask(Key[] keys,float x,float y){

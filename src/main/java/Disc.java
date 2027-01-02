@@ -16,15 +16,16 @@ final class Disc {
         if(id==13)return ext.equals("3ds")||ext.equals("3dsx");
         if(id==14)return ext.equals("nds");
         if(id==15)return name.matches("(?i)[a-z0-9_]{1,40}[.](zip|7z)");
+        if(id==10)return Atari.formats.contains(ext)&&(" "+Atari.formats+" ").contains(" "+ext+" ");
         if(id==16)return ext.equals("gba");
         if(id==17)return ext.equals("gb");
         if(id==18)return ext.equals("gbc")||ext.equals("gb");
         return id==3&&ext.matches("iso|gcm|rvz")||id==4&&ext.matches("iso|wbfs|rvz")||id==7&&ext.matches("iso|chd")||id==2&&ext.matches("n64|v64|z64")||id==5&&ext.matches("bin|chd|pbp|exe")||
             id==11&&ext.matches("neo|cue|chd")||id==6&&ext.matches("iso|cso|pbp");
     }
-    static long limit(int id){if(id==16)return 64L*MB;if(id==17||id==18)return 16L*MB;if(id==13)return 8L*1024*MB;if(id==14)return 512L*MB;return id==3||id==4||id==7?10L*1024*MB: id==6?2000*MB: id==2?64*MB:id==15?4096L*MB:1536*MB;}
+    static long limit(int id){if(id==10)return 1536L*MB;if(id==16)return 64L*MB;if(id==17||id==18)return 16L*MB;if(id==13)return 8L*1024*MB;if(id==14)return 512L*MB;return id==3||id==4||id==7?10L*1024*MB: id==6?2000*MB: id==2?64*MB:id==15?4096L*MB:1536*MB;}
     // Arquivos de texto que apontam para trilhas irmãs (Dreamcast gdi/cue).
-    static boolean sheet(int id,String ext){return (id==12&&(ext.equals("gdi")||ext.equals("cue")))||(id==11&&ext.equals("cue"));}
+    static boolean sheet(int id,String ext){return (id==12&&(ext.equals("gdi")||ext.equals("cue")))||(id==11&&ext.equals("cue"))||(id==10&&ext.equals("cue"));}
     static void validate(int id,String ext,byte[] h,long length)throws IOException{
         if(length>limit(id)||length<(sheet(id,ext)?16:2048))throw new IOException("Tamanho incompatível");
         if(h==null||h.length<32||ext==null)throw new IOException("Arquivo ilegível ou incompleto");
@@ -99,6 +100,17 @@ final class Disc {
             // recorte — a validação forte é do Multi.cartridge.
             if(length%32768==0)return;
         }
+        if(id==10){
+            // Prateleira Atari: a máquina é detectada pelo arquivo; aqui só
+            // barra vazio/gigante e ZIP/CHD/CUE com assinatura errada.
+            if(ext.equals("zip")&&!magic.startsWith("PK\003\004"))throw new IOException("ZIP inválido");
+            if(ext.equals("chd")&&!magic.equals("MComprHD"))throw new IOException("CHD inválido");
+            if(ext.equals("cue")&&length<=MB){
+                String text=new String(h,0,(int)Math.min(h.length,length),java.nio.charset.StandardCharsets.ISO_8859_1);
+                if(!text.toUpperCase(Locale.ROOT).contains("FILE"))throw new IOException("CUE inválido");
+            }
+            if(length>=1024)return;
+        }
         throw new IOException("Cabeçalho inválido ou formato não suportado");
     }
     // --- Citra: .3ds criptografado é recusado antes de copiar GBs. ---
@@ -140,7 +152,7 @@ final class Disc {
             while(common<Math.min(stem.length(),other.length())&&stem.charAt(common)==other.charAt(common))common++;
             return common>=3?3:4;
         }
-        if(id==12||id==11){
+        if(id==12||id==11||id==10){
             if(dir)return -1;
             String e=ext(low);
             if(e.matches("bin|raw|iso|wav|mp3|ogg"))return stem(low).startsWith(stem)||low.contains("track")?1:3;

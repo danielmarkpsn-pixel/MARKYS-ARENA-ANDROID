@@ -17,7 +17,7 @@ final class Engines {
   "Arena Disco HLE",       // PlayStation 2 (HLE, sem BIOS)
   "Arena Turbo 16",        // Mega Drive
   "Arena 8-bit Plus",      // Master System
-  "Arena Cartucho 2600",   // Atari 2600
+  "Arena Atari Completo",  // Atari (2600/5200/7800/800/Lynx/Jaguar/ST)
   "Arena Neo Geo",         // Neo Geo (MVS/AES/CD)
   "Arena GD-ROM",          // Dreamcast
   "Arena 3D Duplo",        // Nintendo 3DS

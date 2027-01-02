@@ -23,7 +23,7 @@ public class Nes extends Activity {
     volatile boolean done,background=true,paused,ready;
     volatile int touches,buttons,physical,axesMask;
     final ConcurrentLinkedQueue<Integer> requests=new ConcurrentLinkedQueue<>();
-    int id;boolean multi;
+    int id;boolean multi;int machine; // máquina Atari detectada (plataforma 10)
     boolean vulkan;
     int vkGeneration;
     void fallback(){
@@ -210,7 +210,7 @@ public class Nes extends Activity {
         for(Switch setting:new Switch[]{flip,feedback,analog}){
             setting.setTextColor(Main.WHITE);setting.setMinHeight(dp(48));settings.addView(setting);
         }
-        boolean canStick=id==2||id==6||id==12||id==13||id==15||Identity.gpu(id);
+        boolean canStick=id==2||id==6||id==10||id==12||id==13||id==15||Identity.gpu(id);
         analog.setVisibility(canStick?View.VISIBLE:View.GONE);
         SeekBar sizing=adjustment(settings,"Tamanho",80,120,deckSize);
         SeekBar vertical=adjustment(settings,"Posição vertical",0,100,reach);
@@ -251,7 +251,7 @@ public class Nes extends Activity {
         dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
     }
     public void onCreate(Bundle bundle){
-        super.onCreate(bundle);Lang.init(this);id=getIntent().getIntExtra("system",1);multi=id!=1;
+        super.onCreate(bundle);Lang.init(this);id=getIntent().getIntExtra("system",1);multi=id!=1;machine=id==10?Math.max(0,Atari.byName(getIntent().getStringExtra("name"))):0;
         prefs=getSharedPreferences("arena",0);smooth=false;nc=id==4&&prefs.getBoolean("wii."+getIntent().getDataString(),false);
         swap=prefs.getBoolean("swap."+id,false);haptics=prefs.getBoolean("haptic."+id,false);
         deckSize=prefs.getInt("size."+id,100);reach=prefs.getInt("reach."+id,60);dead=prefs.getInt("dead."+id,24);
@@ -266,7 +266,8 @@ public class Nes extends Activity {
         pause=key("Menu",this::toggle);pause.setTextColor(Identity.ink[id]);
         java.util.List<TextView> strip=new java.util.ArrayList<>();
         strip.add(key("‹ Sair",this::askExit));strip.add(pause);
-        for(Multi.Key k:Multi.layout(id))if(k.mask==4||k.mask==8)strip.add(hold(id==4?(nc?(k.mask==4?"2":"1"):(k.mask==4?"−":"+")):k.label,k.mask));
+        for(Multi.Key k:(id==10?Multi.layoutAtari(machine):Multi.layout(id)))if(k.mask==4||k.mask==8)strip.add(hold(id==4?(nc?(k.mask==4?"2":"1"):(k.mask==4?"−":"+")):k.label,k.mask));
+        if(id==10&&Atari.keyboard(machine))strip.add(key("Teclado",this::keyboard));
         for(TextView v:strip)
             bar.addView(v,new LinearLayout.LayoutParams(0,dp(48),1));
         root.addView(bar,-1,-2);
@@ -542,7 +543,7 @@ public class Nes extends Activity {
         if(id==13&&ext.equals("3ds"))checkCitra();
         staged=File.createTempFile("arena-", "."+ext,getCacheDir());
         MessageDigest hash=MessageDigest.getInstance("SHA-256");
-        byte[] header=new byte[id==7?34816:id>=12?8192:32],buffer=new byte[128*1024];
+        byte[] header=new byte[id==7?34816:id>=12||id==10?8192:32],buffer=new byte[128*1024];
         long length=0;
         try(InputStream in=getContentResolver().openInputStream(getIntent().getData());
             OutputStream out=new BufferedOutputStream(new FileOutputStream(staged))){
@@ -555,7 +556,7 @@ public class Nes extends Activity {
                 if(length>=(1L<<24)&&length%(1L<<24)<n)progress("Preparando  •  "+(length/Disc.MB)+" MB");
             }
         }
-        Disc.validate(id,ext,header,length);
+        Disc.validate(id,ext,header,length);if(id==10)machine=Atari.detect(name,header,length);
         StringBuilder tag=new StringBuilder("disc-"+id+"-");
         boolean europe=id==11&&new File(folder,"neogeo.zip").exists()&&Bios.europe(new File(folder,"neogeo.zip"));if(europe)tag.append("eu-");
         // Estado por modo: save MVS antigo mantém a tag; AES/CD ganham a sua,
@@ -563,7 +564,7 @@ public class Nes extends Activity {
         if(id==11&&(ext.equals("cue")||ext.equals("chd")))tag.append("cd-");
         else if(id==11&&!new File(folder,"neogeo.zip").exists())tag.append("aes-");
         for(byte b:hash.digest())tag.append(String.format("%02x",b&255));
-        if(id>=12||id==2||id==5||id==11){
+        if(id>=12||id==2||id==5||id==10||id==11){
             File dir=new File(getCacheDir(),"disc-"+id);
             if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException();
             // Arcade: o motor identifica o jogo pelo nome curto do arquivo.
@@ -573,7 +574,7 @@ public class Nes extends Activity {
             if(id==12)new File(folder,"dc").mkdirs();
             if(id==15)for(String sub:new String[]{"mame/cfg","mame/nvram","mame/states","mame/samples","mame/bios","mame/roms"})
                 new File(folder,sub).mkdirs();
-            if(id==12||id==15||id==11)stageSiblings(dir,folder,name,ext);
+            if(id==12||id==15||id==11||id==10)stageSiblings(dir,folder,name,ext);
             if(id==12){migrateVmu(folder,tag.toString());syncVmu(folder,dir,true);}
             if(id==14)syncSram(folder,dir,tag.toString(),true);
         }
@@ -587,6 +588,7 @@ public class Nes extends Activity {
             prefs.edit().putBoolean("vk.pending."+id,true).commit();
         }
         int timing=launchDisc(folder,europe);
+        if(id==10&&timing==0)throw new IOException(machine==Atari.LYNX?"Não abriu. Confira o cartucho Lynx e a lynxboot.img vinculada em Consoles > Atari > Selecionar BIOS.":"Não abriu este arquivo Atari. Confira se é da máquina certa (2600/5200/7800/800/Lynx/Jaguar/ST) e se a BIOS opcional vinculada está íntegra — nada foi apagado.");
         if(id==15&&timing==0)throw new IOException("Não abriu este conjunto. O Arena Fliperama usa conjuntos atuais (0.289): confira o nome curto original do ZIP/7Z e se pai, BIOS, samples e CHD estão na mesma pasta. Conjunto antigo (0.139) não abre aqui — nada foi apagado.");
         return timing;
     }
@@ -625,7 +627,7 @@ public class Nes extends Activity {
     }
     boolean process(int command){
         try{
-            if((id>=12&&id<=15)||id==6||Identity.gpu(id)){
+            if((id>=12&&id<=15)||id==6||id==10||Identity.gpu(id)){
                 boolean ok=Multi.state(state.getBaseFile().getAbsolutePath(),command==1);
                 if(ok&&command==1){backup();return true;}
                 note(ok?(command==1?"Partida salva":"Partida restaurada"):(command==1?"Falha ao salvar. Confira o espaço livre.":"Sem estado compatível."));return ok;
@@ -661,7 +663,7 @@ public class Nes extends Activity {
             if(multi)Multi.configure(Performance.flags(prefs,id)|(vulkan?4096:0)|(id==4?(nc?128:64):0));
             boolean direct=vulkan||gameProfile==1||(gameProfile==0&&Performance.direct(prefs,id)),meter=prefs.getBoolean("meter."+id,Performance.gc(id));
             int bound=-1,frames=0,shown=0;long start=0;
-            int timing=(Identity.gpu(id)||id==2||id==5||id==6||(id>=11&&id<=15))?mount():multi?Multi.open(id,read(),cartDir.getAbsolutePath()):open(read(),cartDir.getAbsolutePath());
+            int timing=(Identity.gpu(id)||id==2||id==5||id==6||id==10||(id>=11&&id<=15))?mount():multi?Multi.open(id,read(),cartDir.getAbsolutePath()):open(read(),cartDir.getAbsolutePath());
             if(vulkan){bound=vkGeneration;if(timing==0){if(!done)fallback();return;}}
             if(timing==0&&Identity.gpu(id)){note("Motor experimental indisponível. Confira o disco e o suporte OpenGL ES.");runOnUiThread(this::finish);return;}
             if(timing==0)throw new IOException();
@@ -766,7 +768,7 @@ public class Nes extends Activity {
                     if(c!=null)try{
                         c.drawColor(Color.BLACK);
                         int x=c.getWidth()/2,y=c.getHeight()/2,u=Math.min(x/4,y/3);
-                        if(id>=12){
+                        if(id>=12||(id==10&&machine>=Atari.LYNX)){
                             float k=Math.min((2f*x)/w,(2f*y)/h);
                             int dx=Math.round(w*k/2),dy=Math.round(h*k/2);
                             dst.set(x-dx,y-dy,x+dx,y+dy);
@@ -822,7 +824,77 @@ public class Nes extends Activity {
         }
         return super.onGenericMotionEvent(event);
     }
+    static int retroKey(int android){
+        if(android>=KeyEvent.KEYCODE_A&&android<=KeyEvent.KEYCODE_Z)return 97+android-KeyEvent.KEYCODE_A;
+        if(android>=KeyEvent.KEYCODE_0&&android<=KeyEvent.KEYCODE_9)return 48+android-KeyEvent.KEYCODE_0;
+        switch(android){
+            case KeyEvent.KEYCODE_SPACE:return 32;
+            case KeyEvent.KEYCODE_ENTER:return 13;
+            case KeyEvent.KEYCODE_DEL:return 8;
+            case KeyEvent.KEYCODE_ESCAPE:return 27;
+            case KeyEvent.KEYCODE_TAB:return 9;
+            case KeyEvent.KEYCODE_SHIFT_LEFT:case KeyEvent.KEYCODE_SHIFT_RIGHT:return 304;
+            case KeyEvent.KEYCODE_CTRL_LEFT:case KeyEvent.KEYCODE_CTRL_RIGHT:return 306;
+            case KeyEvent.KEYCODE_ALT_LEFT:case KeyEvent.KEYCODE_ALT_RIGHT:return 308;
+            case KeyEvent.KEYCODE_F1:return 282;case KeyEvent.KEYCODE_F2:return 283;
+            case KeyEvent.KEYCODE_F3:return 284;case KeyEvent.KEYCODE_F4:return 285;
+            case KeyEvent.KEYCODE_F5:return 286;case KeyEvent.KEYCODE_F6:return 287;
+            case KeyEvent.KEYCODE_F7:return 288;case KeyEvent.KEYCODE_F8:return 289;
+            case KeyEvent.KEYCODE_F9:return 290;case KeyEvent.KEYCODE_F10:return 291;
+            case KeyEvent.KEYCODE_PERIOD:return 46;case KeyEvent.KEYCODE_COMMA:return 44;
+            case KeyEvent.KEYCODE_MINUS:return 45;case KeyEvent.KEYCODE_EQUALS:return 61;
+            case KeyEvent.KEYCODE_SLASH:return 47;case KeyEvent.KEYCODE_SEMICOLON:return 59;
+            case KeyEvent.KEYCODE_APOSTROPHE:return 39;case KeyEvent.KEYCODE_LEFT_BRACKET:return 91;
+            case KeyEvent.KEYCODE_RIGHT_BRACKET:return 93;case KeyEvent.KEYCODE_BACKSLASH:return 92;
+            default:return 0;
+        }
+    }
+    // Teclado touch honesto pros computadores Atari e keypad do 5200:
+    // cada tecla manda down/up de verdade pro motor (callback libretro).
+    void keyboard(){
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(1);
+        panel.setBackgroundColor(0xff0a1626);panel.setPadding(dp(10),dp(10),dp(10),dp(10));
+        String[] rows=machine==Atari.M5200
+            ?new String[]{"123","456","789","*0#"}
+            :new String[]{"1234567890","QWERTYUIOP","ASDFGHJKL","ZXCVBNM"};
+        for(String row:rows){
+            LinearLayout line=new LinearLayout(this);
+            for(char c:row.toCharArray()){
+                TextView key=key(String.valueOf(c),()->{});
+                key.setTextSize(16);key.setGravity(17);key.setMinHeight(dp(52));
+                final int code=Character.toLowerCase(c);
+                key.setOnTouchListener((v,e)->{
+                    int a=e.getActionMasked();
+                    if(a==MotionEvent.ACTION_DOWN){if(ready)Multi.key(code,true);v.setBackgroundColor(Identity.tint(id,45));}
+                    if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL){if(ready)Multi.key(code,false);v.setBackgroundColor(Color.TRANSPARENT);}
+                    return true;
+                });
+                line.addView(key,new LinearLayout.LayoutParams(0,dp(52),1));
+            }
+            panel.addView(line);
+        }
+        LinearLayout special=new LinearLayout(this);
+        String[][] keys={{"ESC","27"},{"TAB","9"},{"ESPAÇO","32"},{"ENTER","13"},{"⌫","8"},{"F1","282"},{"F2","283"},{"F3","284"},{"F4","285"}};
+        for(String[] entry:keys){
+            TextView key=key(entry[0],()->{});key.setTextSize(13);key.setGravity(17);
+            final int code=Integer.parseInt(entry[1]);
+            key.setOnTouchListener((v,e)->{
+                int a=e.getActionMasked();
+                if(a==MotionEvent.ACTION_DOWN&&ready)Multi.key(code,true);
+                if((a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL)&&ready)Multi.key(code,false);
+                return true;
+            });
+            special.addView(key,new LinearLayout.LayoutParams(0,dp(52),1));
+        }
+        panel.addView(special);
+        new android.app.AlertDialog.Builder(this).setTitle(Atari.machine[machine]+"   /   "+Lang.t("Teclado"))
+            .setView(panel).setNegativeButton(Lang.t("Fechar"),null).show();
+    }
     public boolean dispatchKeyEvent(KeyEvent event){
+        if(id==10&&Atari.keyboard(machine)){
+            int code=retroKey(event.getKeyCode());
+            if(code>0){if(ready)Multi.key(code,event.getAction()==0);return true;}
+        }
         int mask=0;
         switch(event.getKeyCode()){
             case KeyEvent.KEYCODE_BUTTON_MODE:if(event.getAction()==0)toggle();return true;
@@ -852,10 +924,10 @@ public class Nes extends Activity {
         final PadGeometry geo=new PadGeometry();
         int owner=-1;
         float dx,dy;
-        boolean joystick(){return !action&&(id==2||id==6||id==12||id==13||id==15||Identity.gpu(id))&&stick;}
+        boolean joystick(){return !action&&(id==2||id==6||id==10||id==12||id==13||id==15||Identity.gpu(id))&&stick;}
         void release(){owner=-1;if(!action)thumb=0;dx=dy=0;if(action)buttons=0;else touches=0;invalidate();}
         protected void onSizeChanged(int w,int h,int oldW,int oldH){geo.scale=Math.min(w/400f,h/568f);geo.left=w/2f-(action?600:200)*geo.scale;geo.top=h/2f-284*geo.scale;release();}
-        Pad(boolean side){super(Nes.this);action=side;keys=DeckPlan.keys(id,side,nc);pen.setTextAlign(Paint.Align.CENTER);pen.setTypeface(Typeface.DEFAULT_BOLD);}
+        Pad(boolean side){super(Nes.this);action=side;keys=DeckPlan.keys(id,side,nc,machine);pen.setTextAlign(Paint.Align.CENTER);pen.setTypeface(Typeface.DEFAULT_BOLD);}
         final Path dpad=new Path();
         final Paint rubber=new Paint(Paint.ANTI_ALIAS_FLAG);
         final CornerPathEffect bevel=new CornerPathEffect(10);

@@ -15,7 +15,7 @@ public class Main extends Activity {
  static final int BG=0xff05080d, PANEL=0xff101a28, WHITE=0xfff3f8ff, BLUE=0xff009dff, SOFT=0xffacc1d7;
  String[] games={"Snake Attack","Xadrez","Damas","Dominó","Sinuca","Puzzle Block","Sweet Blast","Space Attack"};
  String[] consoles=Identity.title;
- String[] formats={"sfc smc","nes","z64 n64 v64","iso gcm rvz","iso wbfs rvz","chd bin pbp exe","iso cso pbp","iso chd","md gen bin","sms","a26 bin","neo cue chd","cdi chd gdi cue","3ds 3dsx","nds","zip 7z","gba","gb","gbc gb"};
+ String[] formats={"sfc smc","nes","z64 n64 v64","iso gcm rvz","iso wbfs rvz","chd bin pbp exe","iso cso pbp","iso chd","md gen bin","sms",Atari.formats,"neo cue chd","cdi chd gdi cue","3ds 3dsx","nds","zip 7z","gba","gb","gbc gb"};
  String[] tabs={"Início","Clássicos","Consoles","Biblioteca"};
  SharedPreferences prefs;
  LinearLayout root,list;
@@ -120,7 +120,8 @@ public class Main extends Activity {
   results.setOnItemClickListener((p,v,i,l)->{if(i<actions.size()){dialog.dismiss();actions.get(i).run();}});
   filter.run();dialog.show();
  }
- String[] aliases={"SNES","NES","N64","GC","Wii","PS1","PSP","PS2","Genesis","SMS","Atari","NeoGeo","DC","3DS","NDS","Arcade"};
+ String[] aliases={"SNES","NES","N64","GC","Wii","PS1","PSP","PS2","Genesis","SMS","Atari 2600 5200 7800 800 Lynx Jaguar ST","NeoGeo","DC","3DS","NDS","Arcade","GBA","GB","GBC"};
+ String formatLabel(int id){return id==10?"2600 · 5200 · 7800 · 800 · LYNX · JAGUAR · ST":formats[id].toUpperCase(Locale.ROOT).replace(" ","  ·  ");}
  LinearLayout signature(int id){
   LinearLayout line=box(true);line.setGravity(Gravity.CENTER_VERTICAL);line.setPadding(dp(12),dp(12),dp(12),dp(12));
   ImageView symbol=new ImageView(this);
@@ -128,7 +129,7 @@ public class Main extends Activity {
   symbol.setContentDescription(consoles[id]);line.addView(symbol,dp(90),dp(90));
   LinearLayout lines=box(false);
   TextView name=label(consoles[id],24,WHITE);name.setLetterSpacing(.09f);name.setSingleLine();name.setAutoSizeTextTypeUniformWithConfiguration(14,24,1,android.util.TypedValue.COMPLEX_UNIT_SP);name.setTypeface(ArenaUI.font(this));name.setPadding(dp(12),0,0,0);
-  TextView platform=label(formats[id].toUpperCase(Locale.ROOT).replace(" ","  ·  "),12,Identity.ink[id]);platform.setPadding(dp(12),dp(4),0,0);platform.setLetterSpacing(.08f);
+  TextView platform=label(formatLabel(id),12,Identity.ink[id]);platform.setPadding(dp(12),dp(4),0,0);platform.setLetterSpacing(.08f);
   lines.addView(name);lines.addView(platform);line.addView(lines,new LinearLayout.LayoutParams(0,-2,1));
   return line;
  }
@@ -144,7 +145,7 @@ public class Main extends Activity {
   line.addView(new Picture(sheet,new Rect(x+4,y+4,x+size-4,y+size-4),consoles[id]),dp(92),dp(92));
   LinearLayout info=box(false);
   info.addView(label(consoles[id],18,WHITE));
-  info.addView(label(formats[id].toUpperCase(Locale.ROOT).replace(" ","  ·  "),12,0xff54dfff));
+  info.addView(label(formatLabel(id),12,0xff54dfff));
   if(Identity.gpu(id))info.addView(label("Experimental",12,SOFT));
   info.addView(label(count==0?"Importar jogo":count==1?"1 jogo vinculado":count+" jogos vinculados",13,SOFT));
   line.addView(info,new LinearLayout.LayoutParams(0,-2,1));
@@ -175,7 +176,7 @@ public class Main extends Activity {
   }).show();
  }
  void refresh(int code){
-  String key=code==60?Folders.ROOT:code==61?Identity.biosKey(5):code==62?Identity.biosKey(11):Folders.game(code-70);
+  String key=code==60?Folders.ROOT:code==61?Identity.biosKey(5):code==62?Identity.biosKey(11):code==63?Identity.biosKey(10):Folders.game(code-70);
   if(code>=70&&prefs.contains(Folders.ROOT))index(60,Uri.parse(prefs.getString(Folders.ROOT,"")),true);
   String stored=prefs.getString(key,null);if(stored!=null)index(code,Uri.parse(stored));
  }
@@ -184,8 +185,8 @@ public class Main extends Activity {
   if(code>=70)for(int j=0;j<consoles.length;j++)if(j!=code-70&&uri.toString().equals(prefs.getString(Folders.game(j),""))){
    if(!silent)msg("Esta pasta já pertence a "+consoles[j]+". Selecione uma pasta exclusiva.");return;
   }
-  int console=code-70;int biosId=code==61?5:code==62?11:-1;
-  String key=code==60?Folders.ROOT:code==61?Identity.biosKey(5):code==62?Identity.biosKey(11):Folders.game(console);
+  int console=code-70;int biosId=code==61?5:code==62?11:code==63?10:-1;
+  String key=code==60?Folders.ROOT:code==61?Identity.biosKey(5):code==62?Identity.biosKey(11):code==63?Identity.biosKey(10):Folders.game(console);
   io.execute(()->{
    try{
     ContentResolver cr=getContentResolver();
@@ -221,10 +222,10 @@ public class Main extends Activity {
      if(silent){if(page==3&&(selected==console||code==60)&&board==null&&arcade==null&&table==null)show(3);return;}
      if(code>=70){selected=console;browsing=true;}
      if(biosId>=0){
-      if(found.isEmpty())msg(biosId==5?"Selecione uma pasta com SCPH1001.BIN ou SCPH1001.ZIP.":"Selecione uma pasta com neogeo.zip, aes.zip, neocd.zip ou neocdz.zip.");
+      if(found.isEmpty())msg(biosId==5?"Selecione uma pasta com SCPH1001.BIN ou SCPH1001.ZIP.":biosId==10?"Selecione uma pasta com a BIOS Atari (lynxboot.img, 5200.rom, ATARIXL.ROM, tos.img…).":"Selecione uma pasta com neogeo.zip, aes.zip, neocd.zip ou neocdz.zip.");
       else{
        String[] names=found.keySet().toArray(new String[0]);
-       new AlertDialog.Builder(this).setTitle(consoles[biosId]+"   /   BIOS").setItems(names,(d,i)->installBios(Uri.parse(found.get(names[i])),biosId==5)).show();
+       new AlertDialog.Builder(this).setTitle(consoles[biosId]+"   /   BIOS").setItems(names,(d,i)->installBios(Uri.parse(found.get(names[i])),biosId)).show();
       }
      }else{
       msg(code==60?"Pastas prontas • save, snaps e capas. Capas encontradas: "+found.size():consoles[console]+" • Jogos encontrados: "+found.size());show(3);
@@ -297,6 +298,7 @@ public class Main extends Activity {
    consolePair(i,"Abrir arquivo",formats[i],()->choose(i),"Atualizar pasta",folder==null?"Vincular pasta":"Procurar novos jogos",()->{if(folder==null)directory(70+i);else{msg("Lendo pasta…");refresh(70+i);}});
    TextView adj=label("AJUSTES",12,Identity.ink[i]);adj.setLetterSpacing(.14f);add(adj);
    add(label(Lang.t("Motor da Arena")+"   /   "+Engines.label(this,i),14,SOFT));
+   if(i==10)add(label(Lang.t("Um Atari só: 2600, 5200, 7800, 800/XL/XE, Lynx, Jaguar e ST. O app reconhece a máquina pelo arquivo. Lynx pede lynxboot.img; as outras rodam com sistema livre embutido."),13,SOFT));
    if(i==15)add(label(Lang.t("Conjunto atual 0.289 em ZIP/7Z com o nome curto original. Pai, BIOS, samples e CHD na mesma pasta entram juntos. Conjunto antigo (0.139) não abre."),13,SOFT));
    if(Identity.hasBios(i))card("Selecionar BIOS",biosDetail(i),v->biosMenu(i));
    {
@@ -433,7 +435,13 @@ public class Main extends Activity {
   return bios().exists()||biosNamed("aes.zip").exists();
  }
  java.io.File psBios(){return new java.io.File(getFilesDir(),"platform-5/SCPH1001.BIN");}
+ java.io.File atariBios(String name){return new java.io.File(getFilesDir(),"platform-10/"+name);}
  String biosDetail(int id){
+  if(id==10){
+   java.util.List<String> linked=new ArrayList<>();
+   for(String n:Atari.biosFiles)if(atariBios(n).exists())linked.add(n);
+   return linked.isEmpty()?"lynxboot.img (Lynx) · outras opcionais   •   Necessária só no Lynx":String.join(", ",linked)+"   •   Vinculada";
+  }
   if(id==11){
    java.util.List<String> linked=new ArrayList<>();
    for(String n:new String[]{"neogeo.zip","aes.zip","neocd.zip","neocdz.zip"})if(biosNamed(n).exists())linked.add(n);
@@ -444,27 +452,28 @@ public class Main extends Activity {
  }
  void biosMenu(int id){
   if(!Identity.hasBios(id))return;
-  int request=id==5?61:62;
+  int request=id==5?61:id==10?63:62;
   String key=Identity.biosKey(id);
   ArrayList<String> actions=new ArrayList<>();
   actions.add("Escolher arquivo");actions.add("Escolher pasta de BIOS");
   if(prefs.contains(key))actions.add("Pesquisar em "+folderName(key));
   new AlertDialog.Builder(this).setTitle(consoles[id]+"   /   BIOS")
    .setItems(actions.toArray(new String[0]),(d,choice)->{
-    if(choice==0)startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),id==5?12:11);
+    if(choice==0)startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),id==5?12:id==10?13:11);
     else if(choice==1)directory(request);else refresh(request);
    }).setNegativeButton(Lang.t("Voltar"),null).show();
  }
- void installBios(Uri uri,boolean ps){
+ void installBios(Uri uri,int biosId){boolean ps=biosId==5;
   Nes.worker.execute(()->{
    String picked=null;
    if(!ps)try(Cursor c=getContentResolver().query(uri,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)){
     if(c!=null&&c.moveToFirst())picked=c.getString(0);
    }catch(RuntimeException ignored){}
-   String biosName=picked!=null&&Identity.accepts(11,picked)?picked.toLowerCase(Locale.ROOT):"neogeo.zip";
-   android.util.AtomicFile dest=new android.util.AtomicFile(ps?psBios():biosNamed(biosName));
+   String biosName=picked!=null&&Identity.accepts(biosId,picked)?(biosId==10?Atari.canonicalBios(picked):picked.toLowerCase(Locale.ROOT)):"neogeo.zip";
+   android.util.AtomicFile dest=new android.util.AtomicFile(ps?psBios():biosId==10?atariBios(biosName):biosNamed(biosName));
 
    try(java.io.InputStream in=getContentResolver().openInputStream(uri)){
+    if(biosId==10&&!Atari.biosName(biosName))throw new java.io.IOException("BIOS Atari não reconhecida");
     if(in==null)throw new java.io.IOException();
     java.io.ByteArrayOutputStream raw=new java.io.ByteArrayOutputStream();byte[] block=new byte[16384];int count,total=0;
     while((count=in.read(block))!=-1){
@@ -476,11 +485,11 @@ public class Main extends Activity {
      try{out.write(data);dest.finishWrite(out);}
      catch(java.io.IOException|RuntimeException err){dest.failWrite(out);throw err;}
     };
-    if(ps)save.save(Bios.ps1(raw.toByteArray()));else Bios.installNamed(biosName,raw.toByteArray(),save);
-    runOnUiThread(()->{if(isDestroyed())return;int id=ps?5:11;msg("BIOS vinculada ao "+consoles[id]);if(selected==id&&page==3&&arcade==null&&table==null&&board==null)systemMenu(id);});
+    if(ps)save.save(Bios.ps1(raw.toByteArray()));else if(biosId==10)save.save(raw.toByteArray());else Bios.installNamed(biosName,raw.toByteArray(),save);
+    runOnUiThread(()->{if(isDestroyed())return;int id=biosId;msg("BIOS vinculada ao "+consoles[id]);if(selected==id&&page==3&&arcade==null&&table==null&&board==null)systemMenu(id);});
    }catch(Exception ex){
 
-    runOnUiThread(()->msg(ps?"Verifique SCPH1001.BIN ou seu ZIP.":"Verifique a BIOS do Neo Geo (até 16 MB): neogeo.zip (MVS), aes.zip (AES), neocd.zip/neocdz.zip (CD), com as ROMs na raiz do ZIP."));
+    runOnUiThread(()->msg(ps?"Verifique SCPH1001.BIN ou seu ZIP.":biosId==10?"Verifique a BIOS Atari: lynxboot.img, 5200.rom, ATARIXL.ROM, 7800 BIOS (U).rom, jagboot.rom ou tos.img.":"Verifique a BIOS do Neo Geo (até 16 MB): neogeo.zip (MVS), aes.zip (AES), neocd.zip/neocdz.zip (CD), com as ROMs na raiz do ZIP."));
    }
   });
  }
@@ -495,15 +504,15 @@ public class Main extends Activity {
   "Experimental · OpenGL ES 3.2 · Suporte a discos ISO e CHD.",
   "Região e frequência pelo cabeçalho · Filtro de áudio ativo · Sem expansão lateral.",
   "Região, frequência e mapper automáticos · Som FM automático · Limites originais de sprites.",
-  "Cor de 24 bits · Filtro de áudio a 60% · Sem mistura entre quadros.",
+  "2600/5200/7800/800/Lynx/Jaguar/ST num Atari só · máquina detectada pelo arquivo · Lynx pede lynxboot.img.",
   "MVS, AES e CD · Região automática · Imagem 4∶3 · Requer BIOS própria (neogeo/aes/neocd/neocdz.zip)."
  };
  // Créditos alcançáveis pela interface: os motores internos (Dolphin cobre
  // GameCube e Wii), os avisos de dependências e de dados. Arquivos em
  // assets/notices.
  void credits(){
-  String[] titles={Lang.t("Créditos gerais"),"bsnes-mercury","Nestopia","ParaLLEl N64","Dolphin","PCSX ReARMed","PPSSPP","Play!","ClownMDEmu","Gearsystem","Stella 2014","Geolith","Flycast","Citra","melonDS","MAME 0.289 (GPL)","mGBA (MPL)",Lang.t("Dependências MIT e BSD"),Lang.t("melonDS   •   avisos BSD e MIT"),Lang.t("Dados de capas e identificação"),Lang.t("Perfis e índices de jogos")};
-  String[] files={"creditos.txt","0.txt","1.txt","2.txt","3.txt","4.txt","5.txt","6.txt","7.txt","8.txt","9.txt","10.txt","11.txt","12.txt","13.txt","14.txt","15.txt","16.txt","17.txt","18.txt","19.txt"};
+  String[] titles={Lang.t("Créditos gerais"),"bsnes-mercury","Nestopia","ParaLLEl N64","Dolphin","PCSX ReARMed","PPSSPP","Play!","ClownMDEmu","Gearsystem","Stella 2014","Geolith","Flycast","Citra","melonDS","MAME 0.289 (GPL)","mGBA (MPL)","Atari800 (GPLv2)","ProSystem (GPLv2)","Handy (zlib)","Virtual Jaguar (GPLv3)","hatariB (GPLv2)",Lang.t("Dependências MIT e BSD"),Lang.t("melonDS   •   avisos BSD e MIT"),Lang.t("Dados de capas e identificação"),Lang.t("Perfis e índices de jogos")};
+  String[] files={"creditos.txt","0.txt","1.txt","2.txt","3.txt","4.txt","5.txt","6.txt","7.txt","8.txt","9.txt","10.txt","11.txt","12.txt","13.txt","14.txt","15.txt","16.txt","17.txt","18.txt","19.txt","20.txt","21.txt","22.txt","23.txt","24.txt"};
   AlertDialog list=new AlertDialog.Builder(this).setTitle(Lang.t("Créditos e licenças")).setItems(titles,(d,i)->{
    try(java.io.InputStream in=getAssets().open("notices/"+files[i]);java.util.Scanner scan=new java.util.Scanner(in,"UTF-8")){
     String text=scan.useDelimiter("\\A").next();
@@ -526,6 +535,11 @@ public class Main extends Activity {
   startActivity(new Intent(this,Nes.class).putExtra("name",name).putExtra("system",system).setData(Uri.parse(key)));
  }
  boolean canPlay(int id,String name){
+  if(id==10){
+   int machine=Atari.byName(name);
+   if(machine==Atari.LYNX&&!atariBios("lynxboot.img").exists())return false;
+   return Disc.supported(id,name);
+  }
   if(id>=12)return Disc.supported(id,name);
   if(id==6||Identity.gpu(id))return Disc.supported(id,name);
   if(id==11)return Disc.supported(id,name)&&neoBios(name);
@@ -537,6 +551,11 @@ public class Main extends Activity {
   int system=Integer.parseInt(data[0]);boolean playable=canPlay(system,data[1]);
   String detail=playable?(Identity.gpu(system)?tuning[system]+" Reserve espaço para a cópia temporária do disco.":"Use Salvar durante a partida e Carregar para retomar."):system==11?"Vincule a BIOS do modo certo: neogeo.zip/aes.zip pro cartucho .neo, neocdz.zip pro CD (.cue/.chd).":"Confira os formatos aceitos  •  "+formats[system];
   if(system>=12&&system<=15)detail=Engines.label(this,system)+"   •   "+Lang.t(new String[]{"Use CHD, CDI, GDI ou CUE.","Use 3DS ou 3DSX compatível. Requer OpenGL ES 3.1.","Toque na tela inferior para usar a caneta.","Use ZIP/7Z do conjunto atual (0.289) com o nome curto original. Pai, BIOS, samples e CHD na mesma pasta."}[system-12]);
+  if(system==10){
+   int machine=Atari.byName(data[1]);
+   detail=machine>=0?Atari.machine[machine]+"   •   "+Atari.engine[machine]:"Atari   •   máquina detectada pelo arquivo";
+   if(machine==Atari.LYNX&&!atariBios("lynxboot.img").exists())detail+="\n\nVincule a lynxboot.img em Consoles > Atari > Selecionar BIOS.";
+  }
   if(system>=16)detail=Engines.label(this,system)+"   •   "+Lang.t(new String[]{"Use cartucho GBA. Save do jogo e relógio guardados no aparelho.","Use cartucho GB. Save do jogo guardado no aparelho.","Use cartucho GBC ou GB compatível com cor. Save do jogo e relógio guardados no aparelho."}[system-16]);
   AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(consoles[system])
    .setMessage(data[1]+"\n\n"+detail)
@@ -579,7 +598,7 @@ public class Main extends Activity {
    if(code==RESULT_FIRST_USER){msg("Modo de compatibilidade");nativeLaunch(games[r-300]);}
    return;
   }
-  if(r==60||r==61||r==62||(r>=70&&r<70+consoles.length)){
+  if(r==60||r==61||r==62||r==63||(r>=70&&r<70+consoles.length)){
    if(code==RESULT_OK&&data!=null&&data.getData()!=null){
     Uri uri=data.getData();
     try{getContentResolver().takePersistableUriPermission(uri,r==60?3:1);msg("Preparando pasta…");index(r,uri);}
@@ -587,7 +606,7 @@ public class Main extends Activity {
    }
    return;
   }
-  if((r==11||r==12)&&code==RESULT_OK&&data!=null&&data.getData()!=null){installBios(data.getData(),r==12);return;}if(r!=10||code!=RESULT_OK||data==null||data.getData()==null)return;
+  if((r==11||r==12||r==13)&&code==RESULT_OK&&data!=null&&data.getData()!=null){installBios(data.getData(),r==12?5:r==13?10:11);return;}if(r!=10||code!=RESULT_OK||data==null||data.getData()==null)return;
   Uri u=data.getData();String key=u.toString();
   if(prefs.contains(key)){msg("Já está na biblioteca.");return;}
   try(Cursor c=getContentResolver().query(u,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)){

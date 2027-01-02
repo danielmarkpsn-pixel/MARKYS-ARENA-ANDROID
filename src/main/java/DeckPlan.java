@@ -41,7 +41,16 @@ final class DeckPlan {
   return v;
  }
  static Multi.Key[] keys(int id,boolean action){return keys(id,action,false);}
- static Multi.Key[] keys(int id,boolean action,boolean nc){
+ static Multi.Key[] keys(int id,boolean action,boolean nc){return keys(id,action,nc,0);}
+ static Multi.Key[] keys(int id,boolean action,boolean nc,int machine){
+  if(id==10){
+   java.util.ArrayList<Multi.Key> out=new java.util.ArrayList<>();
+   for(Multi.Key k:Multi.layoutAtari(machine)){
+    if(k.mask==4||k.mask==8)continue;
+    if((k.x>=400)==action)out.add(k);
+   }
+   return out.toArray(new Multi.Key[0]);
+  }
   if(id==4){
    int b=Multi.BLUE,g=Multi.GREY;
    if(nc)return action?new Multi.Key[]{
