@@ -30,7 +30,9 @@ static bool neoCd=false;
 static bool neoAes=false;
 static bool neoCdZ=true;
 static Territory mdRegion={"elsewhere","ntsc"};
+static int gbModel=0; // 1=GB 2=GBC 3=GBA (prateleira Game Boy)
 static const char* preset(const char* key){
+    if(!strcmp(key,"mgba_gb_model"))return gbModel==1?"Game Boy":gbModel==2?"Game Boy Color":gbModel==3?"Game Boy Advance":"Autodetect";
     if(!strcmp(key,"geolith_region"))return europeanMvs?"eu":"us";
     if(!strcmp(key,"geolith_system_type"))return neoAes?"aes":"mvs";
     if(!strcmp(key,"geolith_cd_system_type"))return neoCdZ?"cdz":"cd_top";
@@ -116,6 +118,11 @@ static const char* preset(const char* key){
         {"pcsx_rearmed_show_overscan","disabled"},
         {"pcsx_rearmed_memcard1","libretro"},
         {"pcsx_rearmed_memcard2","libretro"},
+        {"mgba_use_bios","OFF"},
+        {"mgba_skip_bios","ON"},
+        {"mgba_frameskip","disabled"},
+        {"mgba_audio_low_pass_filter","disabled"},
+        {"mgba_allow_opposing_directions","no"},
         {"geolith_region","us"},
         {"geolith_aspect","4:3"},
         {"geolith_overscan_t","0"},

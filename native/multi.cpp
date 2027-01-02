@@ -605,6 +605,9 @@ API(jint,open)(JNIEnv* e,jclass,jint id,jbyteArray rom,jstring dir){
         case 8:lib="libmarkys_md.so";ext="md";break;
         case 9:lib="libmarkys_sms.so";ext="sms";break;
         case 10:lib="libmarkys_a26.so";ext="a26";break;
+        case 16:lib="libmarkys_gba.so";ext="gba";gbModel=3;break;
+        case 17:lib="libmarkys_gba.so";ext="gb";gbModel=1;break;
+        case 18:lib="libmarkys_gba.so";ext="gbc";gbModel=2;break;
         default:return 0;
     }
     auto folder=e->GetStringUTFChars(dir,nullptr);if(!folder)return 0;
