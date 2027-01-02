@@ -26,6 +26,7 @@ Arena GD-ROM (Dreamcast) — Flycast — GPLv2 — 11
 Arena 3D Duplo (Nintendo 3DS) — Citra — GPLv2 — 12
 Arena Dupla Tela (Nintendo DS) — melonDS — GPLv3, partes BSD/MIT — 13 e 16
 Arena Fliperama (Arcade) — MAME 0.289 — GPL-2.0+, maioria BSD de 3 cláusulas — 14
+Arena Portátil Advance/Clássico/Cor (Game Boy Advance/Game Boy/Game Boy Color) — mGBA 0.11-199 — MPL-2.0 — 19
 Dependências libretro-common, ParaLLEl-RDP/RSP e Geolith — MIT/BSD — 15
 Dados de capas e identificação — libretro-database CC BY-SA 4.0,
   libretro-thumbnails e GameTDB (capas dos respectivos titulares) — 17
@@ -70,6 +71,7 @@ Arena GD-ROM (Dreamcast) — Flycast — GPLv2 — 11
 Arena Dual 3D (Nintendo 3DS) — Citra — GPLv2 — 12
 Arena Dual Screen (Nintendo DS) — melonDS — GPLv3, BSD/MIT parts — 13 and 16
 Arena Arcade (Arcade) — MAME 0.289 — GPL-2.0+, mostly BSD 3-Clause — 14
+Arena Portable Advance/Classic/Color (Game Boy Advance/Game Boy/Game Boy Color) — mGBA 0.11-199 — MPL-2.0 — 19
 libretro-common, ParaLLEl-RDP/RSP and Geolith dependencies — MIT/BSD — 15
 Cover and identification data — libretro-database CC BY-SA 4.0,
   libretro-thumbnails and GameTDB (covers belong to their owners) — 17
@@ -114,6 +116,7 @@ Arena GD-ROM (Dreamcast) — Flycast — GPLv2 — 11
 Arena 3D Doble (Nintendo 3DS) — Citra — GPLv2 — 12
 Arena Doble Pantalla (Nintendo DS) — melonDS — GPLv3, partes BSD/MIT — 13 y 16
 Arena Arcade (Arcade) — MAME 0.289 — GPL-2.0+, mayoría BSD de 3 cláusulas — 14
+Arena Portátil Advance/Clásico/Color (Game Boy Advance/Game Boy/Game Boy Color) — mGBA 0.11-199 — MPL-2.0 — 19
 Dependencias libretro-common, ParaLLEl-RDP/RSP y Geolith — MIT/BSD — 15
 Datos de portadas e identificación — libretro-database CC BY-SA 4.0,
   libretro-thumbnails y GameTDB (portadas de sus titulares) — 17
