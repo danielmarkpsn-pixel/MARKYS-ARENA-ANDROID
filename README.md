@@ -1,6 +1,6 @@
 # MARKYS Arena Lab 1.0.9
 
-Aplicativo Android ARM64 da MARKYS Arena: 8 clássicos próprios e 16 consoles
+Aplicativo Android ARM64 da MARKYS Arena: 8 clássicos próprios e 19 consoles
 com motores **internos** — nenhum emulador externo é aberto ou exigido.
 Build experimental labci109, instalação separada. Não há migração automática
 de pastas, partidas ou configurações de outra instalação; mantenha a versão
@@ -53,6 +53,19 @@ no console Neo Geo segue o Geolith com cartucho `.neo`/CD.
 Quem receber o APK pode pedir o código-fonte correspondente dos componentes
 GPL/AGPL e das adaptações da Arena ligadas a eles, sem custo além do meio de
 envio, pelo canal de distribuição da edição.
+
+## Game Boy: família completa interna (comercial permitido)
+
+Game Boy Advance, Game Boy e Game Boy Color entram na prateleira com um
+motor só, o **mGBA** 0.11-199 (libretro, MPL-2.0) rodando interno como
+**Arena Portátil Advance/Clássico/Cor** — coleção, capas e save separados
+por plataforma, save do jogo e relógio (RTC) persistentes no aparelho,
+controles da Arena com L/R no Advance. Fonte correspondente exata:
+github.com/mgba-emu/mgba, commit `0756cfb071bf1031b60777cfa02efa360a015c32`
+(versão embutida no binário); binário ARM64 do buildbot libretro de
+2027-01-01, sha256 em `native/prebuilt/internal.sha256`, licença em
+Consoles > Créditos e licenças. Cartuchos: `.gba`, `.gb` e `.gbc` do
+próprio usuário; nenhuma BIOS é exigida nem acompanha o pacote.
 
 ## Consoles e ajustes
 

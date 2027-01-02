@@ -1,6 +1,6 @@
 # Componentes de terceiros — MARKYS Arena Android
 
-Os 16 consoles usam motores internos de código aberto. A interface mostra só
+Os 19 consoles usam motores internos de código aberto. A interface mostra só
 nomes de motor da Arena (ver `Engines.java`); este arquivo e
 Consoles > Créditos e licenças (`src/main/assets/notices/`) creditam cada
 componente de origem. Renomear a tela não muda autoria nem licença.
@@ -33,6 +33,7 @@ comercial.
 | Dreamcast | Arena GD-ROM | `libmarkys_flycast.so` (`native/prebuilt/*.gz`) | Flycast (libretro) | GPLv2 | Sim, com fonte GPL | **Pendente:** registrar commit/data exatos do binário pré-compilado e guardar a fonte correspondente |
 | Nintendo 3DS | Arena 3D Duplo | `libmarkys_citra.so` (`native/prebuilt/*.gz`) | Citra (libretro) | GPLv2 | Sim, com fonte GPL | **Pendente:** idem Dreamcast |
 | Arcade | Arena Fliperama | `libmarkys_arcade.so` (`native/prebuilt/libmarkys_arcade.so.gz.part*`) | MAME 0.289 (libretro) | GPL-2.0+; maioria dos arquivos BSD-3-Clause | Sim, com fonte GPL e avisos | **Fonte exata amarrada:** github.com/libretro/mame commit `cc989eb6a2682f4f49ed968cfe24176714c933bf` (versão embutida no binário: `0.289 (cc989eb6)`); binário ARM64 do buildbot libretro (nightly/android/latest/arm64-v8a/mame_libretro_android.so.zip, 2027-01-01), sha256 do `.so` `0c9b53b622618bf6acb934a62098fe5c8e0bb2e476e179f31ef63a4aced429bc`, registrado em `native/prebuilt/internal.sha256`; licença em `notices/14.txt`. Nome/marca do projeto de origem não são usados na interface (marca registrada do titular) |
+| Game Boy Advance / Game Boy / Game Boy Color | Arena Portátil Advance/Clássico/Cor | `libmarkys_gba.so` | mGBA 0.11-199 (libretro) | MPL-2.0 | Sim, com fonte MPL e aviso | **Fonte exata amarrada:** github.com/mgba-emu/mgba commit `0756cfb071bf1031b60777cfa02efa360a015c32` (versão embutida no binário: `0.11-199-0756cfb`); binário ARM64 do buildbot libretro (nightly/android/latest/arm64-v8a/mgba_libretro_android.so.zip, 2027-01-01), sha256 do `.so` `a1ff030b245016dea59a8cb56d56d7810491af07bc11a1b20ac4dce2908194be`, registrado em `native/prebuilt/internal.sha256`; licença em `notices/19.txt` |
 | Nintendo DS | Arena Dupla Tela | `libmarkys_melonds.so` (`native/prebuilt/*.gz`) | melonDS (libretro) | GPLv3; partes BSD/MIT | Sim, com fonte GPL e avisos | **Pendente:** idem Dreamcast; conferir titulares BSD/MIT arquivo a arquivo na fonte correspondente |
 
 ## Dados, fonte e perfis (sem binário de terceiro)
