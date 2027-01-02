@@ -15,7 +15,7 @@ public class Main extends Activity {
  static final int BG=0xff05080d, PANEL=0xff101a28, WHITE=0xfff3f8ff, BLUE=0xff009dff, SOFT=0xffacc1d7;
  String[] games={"Snake Attack","Xadrez","Damas","Dominó","Sinuca","Puzzle Block","Sweet Blast","Space Attack"};
  String[] consoles=Identity.title;
- String[] formats={"sfc smc","nes","z64 n64 v64","iso gcm rvz","iso wbfs rvz","chd bin pbp exe","iso cso pbp","iso chd","md gen bin","sms","a26 bin","neo cue chd","cdi chd gdi cue","3ds 3dsx","nds","zip"};
+ String[] formats={"sfc smc","nes","z64 n64 v64","iso gcm rvz","iso wbfs rvz","chd bin pbp exe","iso cso pbp","iso chd","md gen bin","sms","a26 bin","neo cue chd","cdi chd gdi cue","3ds 3dsx","nds","zip 7z"};
  String[] tabs={"Início","Clássicos","Consoles","Biblioteca"};
  SharedPreferences prefs;
  LinearLayout root,list;
@@ -120,7 +120,7 @@ public class Main extends Activity {
   results.setOnItemClickListener((p,v,i,l)->{if(i<actions.size()){dialog.dismiss();actions.get(i).run();}});
   filter.run();dialog.show();
  }
- String[] aliases={"SNES","NES","N64","GC","Wii","PS1","PSP","PS2","Genesis","SMS","Atari","NeoGeo","DC","3DS","NDS","MAME"};
+ String[] aliases={"SNES","NES","N64","GC","Wii","PS1","PSP","PS2","Genesis","SMS","Atari","NeoGeo","DC","3DS","NDS","Arcade"};
  LinearLayout signature(int id){
   LinearLayout line=box(true);line.setGravity(Gravity.CENTER_VERTICAL);line.setPadding(dp(12),dp(12),dp(12),dp(12));
   ImageView symbol=new ImageView(this);
@@ -296,13 +296,8 @@ public class Main extends Activity {
    consolePair(i,"Carregar jogo",games.size()+" na coleção",()->browse(i),"Diretório de jogos",folderName(Folders.game(i)),()->directory(70+i));
    consolePair(i,"Abrir arquivo",formats[i],()->choose(i),"Atualizar pasta",folder==null?"Vincular pasta":"Procurar novos jogos",()->{if(folder==null)directory(70+i);else{msg("Lendo pasta…");refresh(70+i);}});
    TextView adj=label("AJUSTES",12,Identity.ink[i]);adj.setLetterSpacing(.14f);add(adj);
-   if(i==15)card(Lang.t("Motor da Arena")+"   /   "+Engines.label(this,i),"Escolher como jogar o arcade",v->{
-    AlertDialog pick=new AlertDialog.Builder(this).setTitle(Lang.t("Arcade MAME   /   Motor da Arena"))
-     .setSingleChoiceItems(new String[]{Lang.t("Direto   •   conjunto 0.139, sem salvar estado"),Lang.t("Com salvar e carregar   •   conjunto 0.139")},Engines.direct(this,i)?0:1,(d,k)->{prefs.edit().putBoolean("mame.direct",k==0).apply();d.dismiss();systemMenu(i);})
-     .setNegativeButton(Lang.t("Voltar"),null).create();
-    pick.show();brandDialog(pick);
-   });
-   else add(label(Lang.t("Motor da Arena")+"   /   "+Engines.label(this,i),14,SOFT));
+   add(label(Lang.t("Motor da Arena")+"   /   "+Engines.label(this,i),14,SOFT));
+   if(i==15)add(label(Lang.t("Conjunto atual 0.289 em ZIP/7Z com o nome curto original. Pai, BIOS, samples e CHD na mesma pasta entram juntos. Conjunto antigo (0.139) não abre."),13,SOFT));
    if(Identity.hasBios(i))card("Selecionar BIOS",biosDetail(i),v->biosMenu(i));
    {
    if(Performance.gc(i))card("Perfis de compatibilidade",prefs.getBoolean("mmjr."+i,false)?"Ativos   •   Correções por jogo":"Desativados   •   Vídeo e CPU por jogo",v->openModule(i,"Perfis de compatibilidade"));
@@ -503,12 +498,12 @@ public class Main extends Activity {
   "Cor de 24 bits · Filtro de áudio a 60% · Sem mistura entre quadros.",
   "MVS, AES e CD · Região automática · Imagem 4∶3 · Requer BIOS própria (neogeo/aes/neocd/neocdz.zip)."
  };
- // Créditos alcançáveis pela interface: os 16 motores internos (Dolphin cobre
- // GameCube e Wii; o arcade tem dois motores), os avisos de dependências e de
- // dados, e a licença do motor arcade direto. Arquivos em assets/notices.
+ // Créditos alcançáveis pela interface: os motores internos (Dolphin cobre
+ // GameCube e Wii), os avisos de dependências e de dados. Arquivos em
+ // assets/notices.
  void credits(){
-  String[] titles={Lang.t("Créditos gerais"),"bsnes-mercury","Nestopia","ParaLLEl N64","Dolphin","PCSX ReARMed","PPSSPP","Play!","ClownMDEmu","Gearsystem","Stella 2014","Geolith","Flycast","Citra","melonDS","MAME 2010","MAME4droid",Lang.t("Dependências MIT e BSD"),Lang.t("melonDS   •   avisos BSD e MIT"),Lang.t("Dados de capas e identificação"),Lang.t("Perfis e índices de jogos")};
-  String[] files={"creditos.txt","0.txt","1.txt","2.txt","3.txt","4.txt","5.txt","6.txt","7.txt","8.txt","9.txt","10.txt","11.txt","12.txt","13.txt","14.txt","mame4droid.txt","15.txt","16.txt","17.txt","18.txt"};
+  String[] titles={Lang.t("Créditos gerais"),"bsnes-mercury","Nestopia","ParaLLEl N64","Dolphin","PCSX ReARMed","PPSSPP","Play!","ClownMDEmu","Gearsystem","Stella 2014","Geolith","Flycast","Citra","melonDS","MAME 0.289 (GPL)",Lang.t("Dependências MIT e BSD"),Lang.t("melonDS   •   avisos BSD e MIT"),Lang.t("Dados de capas e identificação"),Lang.t("Perfis e índices de jogos")};
+  String[] files={"creditos.txt","0.txt","1.txt","2.txt","3.txt","4.txt","5.txt","6.txt","7.txt","8.txt","9.txt","10.txt","11.txt","12.txt","13.txt","14.txt","15.txt","16.txt","17.txt","18.txt"};
   AlertDialog list=new AlertDialog.Builder(this).setTitle(Lang.t("Créditos e licenças")).setItems(titles,(d,i)->{
    try(java.io.InputStream in=getAssets().open("notices/"+files[i]);java.util.Scanner scan=new java.util.Scanner(in,"UTF-8")){
     String text=scan.useDelimiter("\\A").next();
@@ -528,9 +523,7 @@ public class Main extends Activity {
  }
  void profile(int i){new Performance(this,i);}
  void internal(int system,String key,String name){
-  boolean direct=Engines.direct(this,system);
-  Intent launch=new Intent(this,direct?ArenaMame.class:Nes.class).putExtra("name",name).putExtra("system",system).setData(Uri.parse(key));
-  if(direct)startActivityForResult(launch,415);else startActivity(launch);
+  startActivity(new Intent(this,Nes.class).putExtra("name",name).putExtra("system",system).setData(Uri.parse(key)));
  }
  boolean canPlay(int id,String name){
   if(id>=12)return Disc.supported(id,name);
@@ -543,7 +536,7 @@ public class Main extends Activity {
   String[] data=prefs.getString(key,"").split(":",2);
   int system=Integer.parseInt(data[0]);boolean playable=canPlay(system,data[1]);
   String detail=playable?(Identity.gpu(system)?tuning[system]+" Reserve espaço para a cópia temporária do disco.":"Use Salvar durante a partida e Carregar para retomar."):system==11?"Vincule a BIOS do modo certo: neogeo.zip/aes.zip pro cartucho .neo, neocdz.zip pro CD (.cue/.chd).":"Confira os formatos aceitos  •  "+formats[system];
-  if(system>=12)detail=Engines.label(this,system)+"   •   "+Lang.t(new String[]{"Use CHD, CDI, GDI ou CUE.","Use 3DS ou 3DSX compatível. Requer OpenGL ES 3.1.","Toque na tela inferior para usar a caneta.","Use ZIP do conjunto 0.139 com o nome curto original. Prefira conjuntos completos."}[system-12]);
+  if(system>=12)detail=Engines.label(this,system)+"   •   "+Lang.t(new String[]{"Use CHD, CDI, GDI ou CUE.","Use 3DS ou 3DSX compatível. Requer OpenGL ES 3.1.","Toque na tela inferior para usar a caneta.","Use ZIP/7Z do conjunto atual (0.289) com o nome curto original. Pai, BIOS, samples e CHD na mesma pasta."}[system-12]);
   AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(consoles[system])
    .setMessage(data[1]+"\n\n"+detail)
    .setNegativeButton(Lang.t("Voltar"),null)
@@ -581,7 +574,6 @@ public class Main extends Activity {
  void msg(String s){Toast.makeText(this,Lang.t(s),Toast.LENGTH_LONG).show();}
  protected void onActivityResult(int r,int code,Intent data){
   super.onActivityResult(r,code,data);
-  if(r==415){if(code==RESULT_OK&&data!=null)prefs.edit().putString("recent.15",data.getDataString()).apply();return;}
   if(r>=300&&r<305){
    if(code==RESULT_FIRST_USER){msg("Modo de compatibilidade");nativeLaunch(games[r-300]);}
    return;

@@ -22,14 +22,6 @@ final class Engines {
   "Arena GD-ROM",          // Dreamcast
   "Arena 3D Duplo",        // Nintendo 3DS
   "Arena Dupla Tela",      // Nintendo DS
-  "Arena Arcade"};         // Arcade MAME (duas opções abaixo)
- // Arcade tem dois motores internos para o mesmo conjunto 0.139: o direto
- // (padrão, sem salvar/carregar estado) e o com salvar/carregar.
- static final String ARCADE_DIRECT="Arena Arcade direto";
- static final String ARCADE_SAVE="Arena Arcade com salvar e carregar";
- static boolean direct(Main m,int i){return i==15&&m.prefs.getBoolean("mame.direct",true);}
- static String label(Main m,int i){
-  if(i==15)return Lang.t(direct(m,i)?ARCADE_DIRECT:ARCADE_SAVE);
-  return Lang.t(names[i]);
- }
+  "Arena Fliperama"};      // Arcade (conjunto atual, salvar/carregar)
+ static String label(Main m,int i){return Lang.t(names[i]);}
 }

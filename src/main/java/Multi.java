@@ -32,7 +32,7 @@ final class Multi {
         final String label;
         Key(int x,int y,int mask,String label,int color){
             this.x=x;this.y=y;this.mask=mask;this.label=label;this.color=color;
-            rx=mask>=65536?39:mask==4||mask==8?90:mask>=1024?72:59;
+            rx=mask>=65536?39:mask==4||mask==8?90:label.length()==1&&Character.isDigit(label.charAt(0))?59:mask>=1024?72:59;
             ry=rx>60?42:rx;
         }
         boolean hit(float a,float b){
@@ -64,6 +64,13 @@ final class Multi {
             k.add(new Key(482,310,2,"B",0xff008868));k.add(new Key(604,374,1,"A",BLUE));
             k.add(new Key(635,145,1<<22,"▲",0xffb58205));k.add(new Key(635,273,1<<23,"▼",0xffb58205));
             k.add(new Key(561,209,1<<20,"◀",0xffb58205));k.add(new Key(709,209,1<<21,"▶",0xffb58205));
+        }else if(id==15){
+            k.add(new Key(470,170,512,"4",0xff176be2));
+            k.add(new Key(598,140,1024,"5",0xff008c77));
+            k.add(new Key(718,170,2048,"6",0xffce3450));
+            k.add(new Key(470,330,1,"1",BLUE));
+            k.add(new Key(598,300,256,"2",0xffae6800));
+            k.add(new Key(718,330,2,"3",GREY));
         }else if(id==0||id>=12){
             k.add(new Key(598,158,512,"X",0xff176be2));
             k.add(new Key(496,257,2,"Y",0xff008c77));
@@ -78,7 +85,7 @@ final class Multi {
             k.add(new Key(525,290,1,id==9?"1":"B",GREY));
             k.add(new Key(679,207,256,id==9?"2":"A",BLUE));
         }
-        if(id!=8&&id!=9&&id!=2)k.add(new Key(289,486,4,id==11||id==15?"COIN":"SELECT",GREY));
+        if(id!=8&&id!=9&&id!=2)k.add(new Key(289,486,4,id==11||id==15?"FICHA":"SELECT",GREY));
         k.add(new Key(id==8||id==9||id==2?400:511,486,8,id==10?"RESET":id==9?"PAUSE":"START",GREY));
         return k.toArray(new Key[0]);
     }

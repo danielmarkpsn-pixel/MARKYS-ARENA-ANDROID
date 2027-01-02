@@ -210,7 +210,7 @@ public class Nes extends Activity {
         for(Switch setting:new Switch[]{flip,feedback,analog}){
             setting.setTextColor(Main.WHITE);setting.setMinHeight(dp(48));settings.addView(setting);
         }
-        boolean canStick=id==2||id==6||id==12||id==13||Identity.gpu(id);
+        boolean canStick=id==2||id==6||id==12||id==13||id==15||Identity.gpu(id);
         analog.setVisibility(canStick?View.VISIBLE:View.GONE);
         SeekBar sizing=adjustment(settings,"Tamanho",80,120,deckSize);
         SeekBar vertical=adjustment(settings,"Posição vertical",0,100,reach);
@@ -350,9 +350,10 @@ public class Nes extends Activity {
             count-=skipped;
         }
     }
-    // Irmãos da pasta do usuário: pai/clone, BIOS de sistema, samples e CHD
-    // do MAME (os dois motores leem a pasta do staged) e trilhas do
-    // Dreamcast citadas no .gdi/.cue. Só cópia para o cache, com teto.
+    // Irmãos da pasta do usuário: pai/clone, BIOS de sistema, samples e
+    // CHD do Arcade (o motor lê a pasta do conjunto encenado e a pasta
+    // persistente platform-15/mame) e trilhas do Dreamcast/Neo Geo CD
+    // citadas no .gdi/.cue. Só cópia para o cache, com teto.
     static final class Sibling{
         android.net.Uri uri;String name;boolean dir;long size=-1;
     }
@@ -430,7 +431,7 @@ public class Nes extends Activity {
                 if(Disc.sheet(id,ext))note("Trilhas do disco não encontradas na pasta do jogo.");
                 return;
             }
-            long cap=id==15?2048L*Disc.MB:1536L*Disc.MB,used=0;
+            long cap=id==15?4096L*Disc.MB:1536L*Disc.MB,used=0;
             if(Disc.sheet(id,ext)){
                 String text=new String(java.nio.file.Files.readAllBytes(staged.toPath()),
                     java.nio.charset.StandardCharsets.ISO_8859_1);
@@ -443,6 +444,7 @@ public class Nes extends Activity {
                 }
                 return;
             }
+            if(id!=15)return;
             siblings.sort((a,b)->{
                 int ra=Disc.siblingRank(id,game,a.name,a.dir),rb=Disc.siblingRank(id,game,b.name,b.dir);
                 return ra!=rb?ra-rb:a.name.compareToIgnoreCase(b.name);
@@ -453,7 +455,6 @@ public class Nes extends Activity {
                 if(rank<0||used>=cap)continue;
                 String low=s.name.toLowerCase(java.util.Locale.ROOT);
                 if(s.dir){
-                    // <jogo>/*.chd e samples/<jogo>.zip
                     for(Sibling child:listSiblings(s.uri)){
                         if(child.dir)continue;
                         String childLow=child.name.toLowerCase(java.util.Locale.ROOT);
@@ -461,24 +462,20 @@ public class Nes extends Activity {
                             progress("Preparando  •  "+child.name);
                             used+=copySibling(child,new File(new File(dir,stem),childLow),cap-used);
                         }else if(low.equals("samples")&&childLow.equals(stem+".zip")){
-                            stageSamples(child,folder,dir,stem,cap-used);
+                            stageSamples(child,folder,stem,cap-used);
                         }
                     }
                     continue;
                 }
                 progress("Preparando  •  "+low);
-                long copied=copySibling(s,new File(dir,low),cap-used);
-                used+=copied;
-                // BIOS de sistema também na pasta do sistema (MAME 2010).
-                if(rank==0)copySibling(s,new File(folder,low),cap);
-                if(low.equals(stem+".zip"))stageSamples(s,folder,dir,stem,cap);
+                used+=copySibling(s,new File(dir,low),cap-used);
+                if(rank==0)copySibling(s,new File(new File(folder,"mame/bios"),low),cap);
+                if(low.equals(stem+".zip"))stageSamples(s,folder,stem,cap);
             }
         }catch(Exception ignored){}
     }
-    void stageSamples(Sibling s,File folder,File dir,String stem,long cap){
-        copySibling(s,new File(new File(dir,"samples"),stem+".zip"),cap);
-        copySibling(s,new File(new File(folder,"samples"),stem+".zip"),cap);
-        copySibling(s,new File(new File(folder,"mame4droid/samples"),stem+".zip"),cap);
+    void stageSamples(Sibling s,File folder,String stem,long cap){
+        copySibling(s,new File(new File(folder,"mame/samples"),stem+".zip"),cap);
     }
     // VMU/SRAM: o núcleo pode gravar na pasta de saves (persistente) ou ao
     // lado do disco no cache (volátil). Sincroniza os dois lados: antes de
@@ -569,10 +566,13 @@ public class Nes extends Activity {
         if(id>=12||id==2||id==5||id==11){
             File dir=new File(getCacheDir(),"disc-"+id);
             if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException();
+            // Arcade: o motor identifica o jogo pelo nome curto do arquivo.
             File stable=new File(dir,id==15?name.toLowerCase(java.util.Locale.ROOT):tag+"."+ext);
             if(!staged.renameTo(stable))throw new IOException();
             staged=stable;
             if(id==12)new File(folder,"dc").mkdirs();
+            if(id==15)for(String sub:new String[]{"mame/cfg","mame/nvram","mame/states","mame/samples","mame/bios","mame/roms"})
+                new File(folder,sub).mkdirs();
             if(id==12||id==15||id==11)stageSiblings(dir,folder,name,ext);
             if(id==12){migrateVmu(folder,tag.toString());syncVmu(folder,dir,true);}
             if(id==14)syncSram(folder,dir,tag.toString(),true);
@@ -586,7 +586,9 @@ public class Nes extends Activity {
             vkGeneration=generation;
             prefs.edit().putBoolean("vk.pending."+id,true).commit();
         }
-        return launchDisc(folder,europe);
+        int timing=launchDisc(folder,europe);
+        if(id==15&&timing==0)throw new IOException("Não abriu este conjunto. O Arena Fliperama usa conjuntos atuais (0.289): confira o nome curto original do ZIP/7Z e se pai, BIOS, samples e CHD estão na mesma pasta. Conjunto antigo (0.139) não abre aqui — nada foi apagado.");
+        return timing;
     }
     int launchDisc(File folder,boolean europe)throws Exception{
         return Multi.disc(id,staged.getAbsolutePath(),folder.getAbsolutePath(),europe,vulkan?screen.getHolder().getSurface():null);
@@ -807,11 +809,11 @@ public class Nes extends Activity {
     public boolean onGenericMotionEvent(MotionEvent event){
         if(event.isFromSource(InputDevice.SOURCE_JOYSTICK)){
             float x=event.getAxisValue(MotionEvent.AXIS_X),y=event.getAxisValue(MotionEvent.AXIS_Y);
-            external=(Identity.gpu(id)||id==12||id==13||id==2||id==6)?PadGeometry.analog(x*86,y*86,dead):0;
+            external=(Identity.gpu(id)||id==12||id==13||id==15||id==2||id==6)?PadGeometry.analog(x*86,y*86,dead):0;
             axesMask=DeckPlan.axes(event.getAxisValue(MotionEvent.AXIS_X),event.getAxisValue(MotionEvent.AXIS_Y),
                 event.getAxisValue(MotionEvent.AXIS_Z),event.getAxisValue(MotionEvent.AXIS_RZ),
                 event.getAxisValue(MotionEvent.AXIS_HAT_X),event.getAxisValue(MotionEvent.AXIS_HAT_Y),
-                dead,Identity.gpu(id)||id==12||id==13||id==2||id==6);
+                dead,Identity.gpu(id)||id==12||id==13||id==15||id==2||id==6);
             int lt=Math.round(Math.max(0,Math.min(1,event.getAxisValue(MotionEvent.AXIS_LTRIGGER)))*15);
             int rt=Math.round(Math.max(0,Math.min(1,event.getAxisValue(MotionEvent.AXIS_RTRIGGER)))*15);
             triggerMask=(lt<<24)|(rt<<28);
@@ -850,7 +852,7 @@ public class Nes extends Activity {
         final PadGeometry geo=new PadGeometry();
         int owner=-1;
         float dx,dy;
-        boolean joystick(){return !action&&(id==2||id==6||id==12||id==13||Identity.gpu(id))&&stick;}
+        boolean joystick(){return !action&&(id==2||id==6||id==12||id==13||id==15||Identity.gpu(id))&&stick;}
         void release(){owner=-1;if(!action)thumb=0;dx=dy=0;if(action)buttons=0;else touches=0;invalidate();}
         protected void onSizeChanged(int w,int h,int oldW,int oldH){geo.scale=Math.min(w/400f,h/568f);geo.left=w/2f-(action?600:200)*geo.scale;geo.top=h/2f-284*geo.scale;release();}
         Pad(boolean side){super(Nes.this);action=side;keys=DeckPlan.keys(id,side,nc);pen.setTextAlign(Paint.Align.CENTER);pen.setTypeface(Typeface.DEFAULT_BOLD);}

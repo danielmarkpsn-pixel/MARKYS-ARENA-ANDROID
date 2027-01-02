@@ -15,11 +15,11 @@ final class Disc {
         if(id==12)return ext.equals("chd")||ext.equals("cdi")||ext.equals("gdi")||ext.equals("cue");
         if(id==13)return ext.equals("3ds")||ext.equals("3dsx");
         if(id==14)return ext.equals("nds");
-        if(id==15)return name.matches("(?i)[a-z0-9_]{1,40}[.]zip");
+        if(id==15)return name.matches("(?i)[a-z0-9_]{1,40}[.](zip|7z)");
         return id==3&&ext.matches("iso|gcm|rvz")||id==4&&ext.matches("iso|wbfs|rvz")||id==7&&ext.matches("iso|chd")||id==2&&ext.matches("n64|v64|z64")||id==5&&ext.matches("bin|chd|pbp|exe")||
             id==11&&ext.matches("neo|cue|chd")||id==6&&ext.matches("iso|cso|pbp");
     }
-    static long limit(int id){if(id==13)return 8L*1024*MB;if(id==14)return 512L*MB;return id==3||id==4||id==7?10L*1024*MB: id==6?2000*MB: id==2?64*MB:id==11?1536*MB:1536*MB;}
+    static long limit(int id){if(id==13)return 8L*1024*MB;if(id==14)return 512L*MB;return id==3||id==4||id==7?10L*1024*MB: id==6?2000*MB: id==2?64*MB:id==15?4096L*MB:1536*MB;}
     // Arquivos de texto que apontam para trilhas irmãs (Dreamcast gdi/cue).
     static boolean sheet(int id,String ext){return (id==12&&(ext.equals("gdi")||ext.equals("cue")))||(id==11&&ext.equals("cue"));}
     static void validate(int id,String ext,byte[] h,long length)throws IOException{
@@ -44,6 +44,7 @@ final class Disc {
             return;
         }
         if(id==15&&ext.equals("zip")&&magic.startsWith("PK\003\004"))return;
+        if(id==15&&ext.equals("7z")&&h.length>=6&&(h[0]&255)==0x37&&(h[1]&255)==0x7a&&(h[2]&255)==0xbc&&(h[3]&255)==0xaf&&(h[4]&255)==0x27&&(h[5]&255)==0x1c)return;
         if((id==3||id==4)&&h.length>=32){
             if(ext.equals("rvz")&&magic.startsWith("RVZ\1"))return;
             if(id==4&&ext.equals("wbfs")&&magic.startsWith("WBFS"))return;
@@ -99,14 +100,16 @@ final class Disc {
         if(!new String(ncch,256,4,java.nio.charset.StandardCharsets.US_ASCII).equals("NCCH"))return false;
         return (ncch[0x18f]&0x05)==0;
     }
-    // --- Irmãos para staging (MAME pai/clone/BIOS/samples/CHD, trilhas DC).
-    // Conjuntos de sistema/dispositivo mais comuns do MAME 0.139.
-    static final Set<String> MAME_SYSTEM=new HashSet<>(Arrays.asList(
+    // --- Irmãos para staging (Arcade pai/clone/BIOS/samples/CHD e trilhas
+    // DC/Neo Geo CD). Conjuntos de sistema/dispositivo mais comuns.
+    static final Set<String> ARCADE_SYSTEM=new HashSet<>(Arrays.asList(
         "neogeo.zip","qsound.zip","midssio.zip","namcoc69.zip","namcoc70.zip",
         "namcoc74.zip","namcoc75.zip","namcoc76.zip","cchip.zip","decocass.zip",
         "playch10.zip","megaplay.zip","megatech.zip","stvbios.zip","skns.zip",
         "naomi.zip","naomigd.zip","awbios.zip","taitofx1.zip","konamigx.zip",
-        "pgm.zip","cpzn1.zip","cpzn2.zip","sys573.zip","hng64.zip","zn1.zip","zn2.zip"));
+        "pgm.zip","cpzn1.zip","cpzn2.zip","sys573.zip","hng64.zip","zn1.zip","zn2.zip",
+        "f355bios.zip","hikaru.zip","galgbios.zip","sys256.zip","chihiro.zip",
+        "triforce.zip","taitotz.zip","konamigv.zip","konamigq.zip","coh3002c.zip"));
     // Prioridade de cópia do irmão: menor copia primeiro. -1 = não copiar.
     static int siblingRank(int id,String game,String sibling,boolean dir){
         if(sibling==null||game==null||sibling.equalsIgnoreCase(game))return -1;
@@ -114,9 +117,8 @@ final class Disc {
         if(id==15){
             if(dir)return low.equals(stem)||low.equals("samples")?2:-1;
             if(low.equals(stem+".chd"))return 1;
-            if(!low.matches("[a-z0-9_]{1,40}[.]zip"))return -1;
-            if(MAME_SYSTEM.contains(low))return 0;
-            // Pai/clone costuma compartilhar prefixo do nome curto.
+            if(!low.matches("[a-z0-9_]{1,40}[.](zip|7z)"))return -1;
+            if(ARCADE_SYSTEM.contains(low))return 0;
             String other=stem(low);
             int common=0;
             while(common<Math.min(stem.length(),other.length())&&stem.charAt(common)==other.charAt(common))common++;
