@@ -5,13 +5,16 @@ nomes de motor da Arena (ver `Engines.java`); este arquivo e
 Consoles > Créditos e licenças (`src/main/assets/notices/`) creditam cada
 componente de origem. Renomear a tela não muda autoria nem licença.
 
-**Não comercial enquanto houver MAME antigo:** os dois motores de arcade usam
-código MAME do conjunto 0.139, cuja licença (anterior a 2016) proíbe vender
-redistribuições e usar o código em produto ou atividade comercial. Com
-qualquer um deles no APK, a distribuição é gratuita e não comercial. Os
-demais componentes permitiriam uso comercial cumpridas as obrigações de cada
+**Sem código não comercial:** os dois motores de fliperama de licença antiga
+não comercial foram removidos em 2027-01-01 por decisão do dan e substituídos
+pelo MAME moderno 0.289 (GPL-2.0+), com fonte correspondente exata amarrada
+na tabela. Todos os
+componentes restantes permitem uso comercial cumpridas as obrigações de cada
 licença (fonte correspondente e avisos nas GPL/AGPL; avisos nas BSD/MIT;
-atribuição e compartilhamento igual nos dados CC BY-SA).
+atribuição e compartilhamento igual nos dados CC BY-SA). A fonte
+correspondente exata de alguns pré-compilados segue pendente na tabela —
+obrigação GPL a amarrar antes de distribuição pública, não proibição
+comercial.
 
 | Console | Motor na tela | Arquivo no APK / repo | Upstream | Licença | Comercial? | Fonte / pendente |
 |---|---|---|---|---|---|---|
@@ -29,9 +32,8 @@ atribuição e compartilhamento igual nos dados CC BY-SA).
 | Neo Geo | Arena Neo Geo | `libmarkys_neo.so` | Geolith (libretro) | BSD-3-Clause; partes MIT (Z80, miniz, libretro-common) | Sim, com avisos BSD/MIT | Fonte em `native/cores/geo.zip`; commit registrado no histórico do README |
 | Dreamcast | Arena GD-ROM | `libmarkys_flycast.so` (`native/prebuilt/*.gz`) | Flycast (libretro) | GPLv2 | Sim, com fonte GPL | **Pendente:** registrar commit/data exatos do binário pré-compilado e guardar a fonte correspondente |
 | Nintendo 3DS | Arena 3D Duplo | `libmarkys_citra.so` (`native/prebuilt/*.gz`) | Citra (libretro) | GPLv2 | Sim, com fonte GPL | **Pendente:** idem Dreamcast |
+| Arcade | Arena Fliperama | `libmarkys_arcade.so` (`native/prebuilt/libmarkys_arcade.so.gz.part*`) | MAME 0.289 (libretro) | GPL-2.0+; maioria dos arquivos BSD-3-Clause | Sim, com fonte GPL e avisos | **Fonte exata amarrada:** github.com/libretro/mame commit `cc989eb6a2682f4f49ed968cfe24176714c933bf` (versão embutida no binário: `0.289 (cc989eb6)`); binário ARM64 do buildbot libretro (nightly/android/latest/arm64-v8a/mame_libretro_android.so.zip, 2027-01-01), sha256 do `.so` `0c9b53b622618bf6acb934a62098fe5c8e0bb2e476e179f31ef63a4aced429bc`, registrado em `native/prebuilt/internal.sha256`; licença em `notices/14.txt`. Nome/marca do projeto de origem não são usados na interface (marca registrada do titular) |
 | Nintendo DS | Arena Dupla Tela | `libmarkys_melonds.so` (`native/prebuilt/*.gz`) | melonDS (libretro) | GPLv3; partes BSD/MIT | Sim, com fonte GPL e avisos | **Pendente:** idem Dreamcast; conferir titulares BSD/MIT arquivo a arquivo na fonte correspondente |
-| Arcade MAME (salvar/carregar) | Arena Arcade com salvar e carregar | `libmarkys_mame2010.so` (`native/prebuilt/*.gz.part*`) | MAME 2010 (libretro), conjunto 0.139 | Licença MAME antiga | **Não** — proibido vender/uso comercial | **Pendente:** registrar fonte correspondente exata; redistribuição modificada exige fonte completa pela própria licença |
-| Arcade MAME (direto) | Arena Arcade direto | `libMAME4droid.so` (`native/prebuilt/*.gz.part*`) + `libmame4droid-jni.so` | MAME4droid — David Valdeita (Seleuco), equipe MAME, 0.139u1 | Dupla GPL / licença MAME antiga | **Não** na parte MAME — proibido vender/uso comercial | **Pendente:** fonte correspondente exata do binário; ver nota JNI abaixo |
 
 ## Dados, fonte e perfis (sem binário de terceiro)
 
@@ -43,21 +45,3 @@ atribuição e compartilhamento igual nos dados CC BY-SA).
 | Índice de seriais PS2 | `assets/box/serials.gz` | GameIndex do PCSX2 (cópia via NetherSX2 v2.2n-4248; SonyIndex, SerialStation, PSX DataCenter, Redump, equipe PCSX2) | GPLv3 (dados) | Sim, com fonte/aviso GPL | Registrar versão exata dos dados |
 | Fonte da interface | `assets/arena.ttf` (Oxanium) | Oxanium | SIL OFL 1.1 | Sim, com a licença | Texto em `assets/Oxanium-OFL.txt` |
 | Ponte e interface da Arena | `libarena_multi.so`, código Java/C++ próprio | MARKYS Arena | A definir pelo dan | — | Decisão de licença do código próprio pendente; nada neste arquivo a define |
-
-## Nota JNI — pacote `com.seleuco.mame4droid`
-
-O motor arcade direto é uma biblioteca nativa pré-compilada cujos símbolos
-JNI foram compilados para o pacote Java `com.seleuco.mame4droid` e para os
-nomes `libMAME4droid.so`/`libmame4droid-jni.so`. Renomear pacote ou
-biblioteca sem recompilar o motor quebra a ligação JNI; por isso esses nomes
-internos de código permanecem, documentados aqui e em `ArenaMame.java`, e
-nunca aparecem na interface. O crédito visível ao usuário fica em
-Consoles > Créditos e licenças > MAME4droid.
-
-## Oferta de fonte
-
-Quem receber o APK pode pedir o código-fonte correspondente dos componentes
-GPL/AGPL e das adaptações da Arena ligadas a eles, sem custo além do meio de
-envio, pelo canal de distribuição da edição. Antes de qualquer distribuição
-pública, fechar os itens "Pendente" da tabela (fonte correspondente exata de
-cada binário pré-compilado) — sem inventar commit ou procedência.

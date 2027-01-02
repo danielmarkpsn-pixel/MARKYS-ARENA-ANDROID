@@ -11,15 +11,14 @@ arquivos de jogo são sempre do próprio usuário.
 
 A interface é 100% MARKYS Arena (Electric Blue, fonte Oxanium, fundo escuro)
 e cada console mostra um nome de motor da Arena — Arena Pixel 16, Arena
-Polígono 64, Arena Cubo 3D, Arena Disco HLE, Arena Arcade direto etc.
+Polígono 64, Arena Cubo 3D, Arena Disco HLE, Arena Neo Geo etc.
 (`Engines.java`). Os motores são componentes de código aberto de terceiros;
 renomear a tela não muda a autoria. O crédito completo, trilíngue, fica em
 Consoles > Créditos e licenças e em `src/main/assets/notices/creditos.txt`,
-com a licença de cada um dos 16 motores, das dependências MIT/BSD, dos dados
+com a licença de cada um dos motores, das dependências MIT/BSD, dos dados
 de capas/identificação (CC BY-SA 4.0) e dos perfis/índices. A tabela
 motor → arquivo → upstream → licença → fonte/pendente está em
-`THIRD-PARTY.md`. Nomes internos inevitáveis (pacote JNI do arcade direto)
-estão documentados lá e nunca aparecem na interface.
+`THIRD-PARTY.md`.
 
 ## Neo Geo: Geolith (comercial permitido)
 
@@ -31,44 +30,29 @@ AES (`aes.zip` — vale quando só ele está vinculado; com os dois, MVS manda)
 e Neo Geo CD em `.cue` (com as trilhas na pasta do jogo) ou `.chd`
 (`neocdz.zip`, ou `neocd.zip`). BIOS é sempre do usuário, vinculada em
 Consoles > Neo Geo > Selecionar BIOS; nenhuma BIOS ou jogo acompanha o
-pacote. ZIP de jogo (conjunto MAME) não abre no Geolith — converta pra
-`.neo` ou jogue pelo Arcade. Estados salvos são separados por modo
+pacote. ZIP de jogo em conjunto de fliperama atual abre no console Arcade
+(Arena Fliperama); no Geolith, converta pra `.neo`. Estados salvos são separados por modo
 (MVS/AES/CD) e os estados MVS antigos continuam abrindo.
 
-## Não comercial enquanto houver MAME antigo
+## Arcade: motor moderno interno (comercial permitido)
 
-Os dois motores de arcade usam código MAME do conjunto 0.139, cuja licença
-antiga proíbe vender redistribuições e usar o código em produto ou atividade
-comercial. Enquanto qualquer um deles acompanhar o aplicativo, esta edição é
-distribuída **gratuitamente e sem uso comercial** (sem venda e sem anúncios
-pagos). Quem receber o APK pode pedir o código-fonte correspondente dos
-componentes GPL/AGPL e das adaptações da Arena ligadas a eles, sem custo além
-do meio de envio, pelo canal de distribuição da edição.
-
-## Arcade: dois motores, decisão do dan
-
-Em Arcade MAME, toque em **Motor da Arena** para escolher como jogar, sempre
-com ZIP completo do conjunto 0.139 e nome curto original:
-
-- **Direto** (padrão): partida direta, sem salvar/carregar estado. Roda em
-  processo privado `:mame` do mesmo APK, com vídeo, áudio PCM, controles e
-  pausa na identidade da Arena. Dados em `arena-arcade/` (a pasta antiga
-  `mame4droid/` é migrada sem apagar save: renomeia ou move o que falta).
-- **Com salvar e carregar**: mesmo conjunto 0.139, com Salvar/Carregar
-  durante a partida.
-
-O APK fica em torno de **95–99 MB**; os dois motores de arcade juntos ocupam
-cerca de **34,7 MB** desse total. Opções para o dan decidir (nenhum motor foi
-removido nesta rodada):
-
-1. **Manter os dois** (recomendado nesta edição gratuita): compatibilidade do
-   direto + salvar/carregar, ao custo do tamanho atual.
-2. **Só o direto**: APK ~17 MB menor, perde salvar/carregar no arcade.
-3. **Só o com salvar e carregar**: APK ~17 MB menor, perde o modo direto e a
-   compatibilidade que só ele tiver nos testes em aparelho.
-
-Valide em Android ARM64: som, COIN, START, pausa, retorno e reabertura nos
-dois modos antes de decidir.
+Os dois motores de fliperama antigos (licença não comercial) foram removidos
+por decisão do dan em 2027-01-01 e substituídos pelo **MAME moderno 0.289**
+(libretro, GPL-2.0+, maioria BSD-3-Clause) rodando interno como
+**Arena Fliperama** — nenhum código não comercial acompanha o aplicativo.
+Fonte correspondente exata: github.com/libretro/mame, commit
+`cc989eb6a2682f4f49ed968cfe24176714c933bf` (versão embutida no binário);
+binário ARM64 do buildbot libretro de 2027-01-01, sha256 em
+`native/prebuilt/internal.sha256`, licença em Consoles > Créditos e licenças.
+Conjuntos: ZIP/7Z **atual (0.289)** com o nome curto original; pai/clone,
+BIOS de sistema, samples e CHD na mesma pasta do jogo entram juntos no
+staging. Conjunto antigo (0.139) não abre — a tela avisa, sem apagar nada.
+Salvar/carregar estado, pausa, 6 botões + ficha/start e analógico pelos
+controles da Arena. ZIP de Neo Geo em conjunto atual abre aqui pelo Arcade;
+no console Neo Geo segue o Geolith com cartucho `.neo`/CD.
+Quem receber o APK pode pedir o código-fonte correspondente dos componentes
+GPL/AGPL e das adaptações da Arena ligadas a eles, sem custo além do meio de
+envio, pelo canal de distribuição da edição.
 
 ## Consoles e ajustes
 
@@ -108,8 +92,7 @@ Após gerar os índices de capas, rode `python3 tools/header_index.py
 PASTA_DOS_ZIPS` para acrescentar códigos de cabeçalho e pares CRC; a
 correspondência exata do arquivo tem prioridade. Para reconstruir os índices,
 execute `tools/index_art.py` com Python e msgpack, passando a pasta `rdb` de
-libretro/libretro-database e o arquivo `metadata/mame2010.xml` de
-libretro/mame2010-libretro. O teste `native/nds-test.cpp` usa um binário
+libretro/libretro-database. O teste `native/nds-test.cpp` usa um binário
 mínimo gerado em diretório temporário com o núcleo Linux. Testes Vulkan
 headless: `bash native/test-vulkan.sh CAMINHO_PPSSPP` e
 `bash native/test-dolphin-vulkan.sh CAMINHO_DOLPHIN` (NDK r27c em
