@@ -55,7 +55,7 @@ final class Opening extends View {
    c.drawText("ARENA",w/2f,h*.42f+dp(52),text);
   }
   long elapsed=start==0?0:SystemClock.uptimeMillis()-start;
-  float progress=Math.min(1f,elapsed/2100f);
+  float progress=Math.min(1f,elapsed/1100f);
   float pulse=.72f+.28f*(float)Math.sin(elapsed/280.0);
   text.setTypeface(ArenaUI.font(getContext()));text.setTextAlign(Paint.Align.CENTER);
   text.setLetterSpacing(.14f);text.setTextSize(dp(14));
@@ -79,15 +79,15 @@ final class Opening extends View {
  protected void onAttachedToWindow(){
   super.onAttachedToWindow();
   start=SystemClock.uptimeMillis();
-  animate().alpha(1f).setDuration(320).start();
-  postDelayed(finish,2100);postDelayed(tick,32);
+  animate().alpha(1f).setDuration(220).start();
+  postDelayed(finish,1100);postDelayed(tick,32);
  }
  protected void onDetachedFromWindow(){
   removeCallbacks(finish);removeCallbacks(tick);super.onDetachedFromWindow();
  }
  void dismiss(){
   if(closing)return;closing=true;removeCallbacks(finish);removeCallbacks(tick);
-  animate().alpha(0).setDuration(260).withEndAction(()->{
+  animate().alpha(0).setDuration(200).withEndAction(()->{
    if(getParent() instanceof ViewGroup)((ViewGroup)getParent()).removeView(this);
    poster=null;
   }).start();

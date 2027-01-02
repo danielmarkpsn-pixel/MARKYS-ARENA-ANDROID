@@ -18,6 +18,7 @@ final class Performance {
  static int flags(SharedPreferences p,int i){return p.getInt("gpu.flags."+i,21);}
  static boolean direct(SharedPreferences p,int i){return Identity.gpu(i)&&p.getBoolean("direct."+i,true);}
  final Activity a;final int id,ink;final SharedPreferences prefs;LinearLayout rows;
+ String only=""; // módulo único: atalho abre só ele, sem repetir o índice geral
  int dp(int px){return Math.round(px*a.getResources().getDisplayMetrics().density);}
  TextView label(String s,int size,int color){
   TextView v=new TextView(a);v.setText(Lang.t(s));v.setTextColor(color);v.setTextSize(size);v.setPadding(0,dp(6),0,dp(6));rows.addView(v);return v;
@@ -65,8 +66,8 @@ final class Performance {
   rows=home;
   LinearLayout sheet=new LinearLayout(a);sheets.put(name,sheet);sheet.setOrientation(1);
   sheet.setPadding(dp(18),dp(12),dp(18),dp(16));sheet.setBackgroundColor(Main.BG);
-  link(name,detail,()->open(sheet));rows=sheet;
-  TextView back=label("‹   Módulos     /     "+Identity.title[id],14,ink);back.setMinHeight(dp(44));back.setOnClickListener(v->open(home));
+  if(only.isEmpty())link(name,detail,()->open(sheet));rows=sheet;
+  TextView back=label(only.isEmpty()?"‹   Módulos     /     "+Identity.title[id]:"ARENA     /     "+Identity.title[id],14,ink);back.setMinHeight(dp(44));if(only.isEmpty())back.setOnClickListener(v->open(home));
   label(name,24,Main.WHITE).setTypeface(Typeface.DEFAULT_BOLD);
  }
  void tools(Main m,int i){
@@ -74,9 +75,7 @@ final class Performance {
   label("Alterações de pastas e buscas são imediatas.",13,Main.SOFT);
   Switch deep=toggle("Pesquisar subpastas",prefs.getBoolean("deep."+i,true));
   deep.setOnCheckedChangeListener((v,on)->{prefs.edit().putBoolean("deep."+i,on).apply();m.refresh(70+i);});
-  link("Diretório de jogos",m.folderName(Folders.game(i)),()->{dialog.dismiss();m.directory(70+i);});
-  if(Identity.hasBios(i))link("Selecionar BIOS",m.biosDetail(i),()->{dialog.dismiss();m.biosMenu(i);});
-  link("Dados da Arena",m.folderName(Folders.ROOT)+"   •   save, snaps e capas",()->{dialog.dismiss();m.directory(60);});
+  label("Diretório de jogos, BIOS e Pastas da Arena ficam no menu do console e na Biblioteca — aqui só a busca em subpastas.",13,Main.SOFT);
   module("Capas dos jogos","Busca online e imagens armazenadas");
   label("Catálogo de capas",18,ink);
   label("A Arena busca as imagens por título no catálogo de capas da comunidade e no GitHub. Seus arquivos de jogo ficam no celular. Capas locais têm prioridade. As buscas usam internet e podem consumir dados móveis. Fontes e licenças em Consoles, Créditos e licenças.",14,Main.SOFT);
@@ -104,15 +103,11 @@ final class Performance {
     });
    }).show();
   });
-  module("Ferramentas","Atualizar coleção e importar arquivos");
-  link("Pastas e arquivos","Diretórios e subpastas",()->open(sheets.get("Pastas e arquivos")));
-  link("Atualizar biblioteca",m.folderName(Folders.game(i)),()->{dialog.dismiss();if(prefs.contains(Folders.game(i)))m.refresh(70+i);else m.directory(70+i);});
-  link("Importar um jogo",m.formats[i],()->{dialog.dismiss();m.choose(i);});
  }
  Performance(Activity host,int i){this(host,i,null);}
  Performance(Activity host,int i,Switch sync){this(host,i,sync,"");}
  Performance(Activity host,int i,Switch sync,String start){
-  a=host;id=i;ink=Identity.ink[i];prefs=a.getSharedPreferences("arena",0);
+  a=host;id=i;ink=Identity.ink[i];only=start==null?"":start;prefs=a.getSharedPreferences("arena",0);
   rows=new LinearLayout(a);rows.setOrientation(1);rows.setPadding(dp(18),dp(16),dp(18),dp(16));
   GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Identity.tint(i,20),Main.BG});
   rows.setBackground(bg);
@@ -249,7 +244,7 @@ final class Performance {
    if(sync!=null)sync.setChecked(option(input)==0);edit.apply();
   }).setNeutralButton(Lang.t("Padrão"),(d,w)->prefs.edit().remove("mmjr."+i).remove("vk."+i).remove("mark."+i).remove("aa."+i).remove("fx."+i).remove("pad."+i).remove("direct."+i).remove("gpu.flags."+i).remove("latency."+i).remove("meter."+i).remove("volume."+i).remove("ps2.upscale").remove("scale."+i).remove("snes.lle").remove("snes.motor").remove("snes.superfx").remove("snes.region").remove("snes.gamma").remove("snes.crop").remove("snes.mouse").remove("snes.rewind").remove("psp.software").apply()).setNegativeButton(Lang.t("Cancelar"),null).create();
   dialog.setOnKeyListener((d,key,event)->{
-   if(key!=KeyEvent.KEYCODE_BACK||body==home)return false;
+   if(key!=KeyEvent.KEYCODE_BACK||body==home||!only.isEmpty())return false;
    if(event.getAction()==KeyEvent.ACTION_UP)open(home);
    return true;
   });

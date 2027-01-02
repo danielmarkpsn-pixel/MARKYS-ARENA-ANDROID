@@ -108,7 +108,7 @@ public class Main extends Activity {
    String q=query.getText().toString().toLowerCase(Locale.ROOT).trim();names.clear();actions.clear();
    for(String game:games)if(Lang.t(game).toLowerCase(Locale.ROOT).contains(q)){
     names.add(Lang.t(game)+"  •  "+Lang.t("Jogar"));actions.add(()->launch(game));}
-   for(int i=0;i<consoles.length;i++){final int j=i;if((consoles[i]+" "+aliases[i]).toLowerCase(Locale.ROOT).contains(q)){names.add(consoles[i]+"  •  Importar");actions.add(()->choose(j));}}
+   for(int i=0;i<consoles.length;i++){final int j=i;if((consoles[i]+" "+aliases[i]).toLowerCase(Locale.ROOT).contains(q)){names.add(consoles[i]+"  •  Abrir console");actions.add(()->systemMenu(j));}}
    for(String key:files()){String file=prefs.getString(key,"").split(":",2)[1];if(file.toLowerCase(Locale.ROOT).contains(q)){names.add(file);actions.add(()->entry(key));}}
    if(names.isEmpty())names.add("Nenhum resultado");items.notifyDataSetChanged();
   };
@@ -237,6 +237,29 @@ public class Main extends Activity {
   });
  }
  static final java.util.concurrent.ExecutorService io=java.util.concurrent.Executors.newSingleThreadExecutor();
+ boolean isFav(String key){return prefs.getBoolean("fav."+key,false);}
+ void toggleFav(String key){
+  boolean on=!isFav(key);prefs.edit().putBoolean("fav."+key,on).apply();
+  msg(on?"★  Favoritado":"Removido dos favoritos");show(page);
+ }
+ TextView star(String key){
+  boolean on=isFav(key);
+  TextView star=label(on?"★":"☆",24,on?0xffffc94d:SOFT);star.setGravity(17);
+  star.setMinWidth(dp(48));star.setMinHeight(dp(48));
+  star.setContentDescription(Lang.t(on?"Desfavoritar":"Favoritar"));
+  star.setOnClickListener(v->toggleFav(key));ArenaUI.pressable(star);return star;
+ }
+ java.util.List<String> favorites(){
+  java.util.List<String> out=new ArrayList<>();
+  for(String key:files())if(isFav(key))out.add(key);
+  out.sort((a,b)->prefs.getString(a,"").split(":",2)[1].compareToIgnoreCase(prefs.getString(b,"").split(":",2)[1]));
+  return out;
+ }
+ void favoritesSection(int limit){
+  java.util.List<String> favs=favorites();if(favs.isEmpty())return;
+  add(label("★  FAVORITOS    /    "+favs.size(),13,0xffffc94d));
+  for(String key:favs.subList(0,Math.min(limit,favs.size()))){String[] d=prefs.getString(key,"").split(":",2);libraryItem(key,d[1],Integer.parseInt(d[0]),canPlay(Integer.parseInt(d[0]),d[1]));}
+ }
  void libraryItem(String key,String name,int id,boolean playable){
   String art=Covers.local(this,id,name);
   String hint=consoles[id]+(playable?"  •  ▶  Jogar":"  •  Ver requisitos");
@@ -247,6 +270,7 @@ public class Main extends Activity {
   LinearLayout info=box(false);TextView title=label(name,16,WHITE);title.setMaxLines(2);
   title.setEllipsize(android.text.TextUtils.TruncateAt.END);info.addView(title);info.addView(label(hint,13,SOFT));
   row.addView(info,new LinearLayout.LayoutParams(0,-2,1));
+  row.addView(star(key));
   row.setOnClickListener(v->entry(key));ArenaUI.pressable(row);row.setContentDescription(name);
   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(8);list.addView(row,lp);
   if(art==null)cover.setImageResource(getResources().getIdentifier("console_"+id,"drawable",getPackageName()));else loadCover(cover,art);
@@ -275,13 +299,25 @@ public class Main extends Activity {
   if(page==3&&selected>=0&&!browsing&&board==null&&table==null&&arcade==null)show(3);
  }
  void systemMenu(int id){browsing=false;selected=id;show(3);}
+ void recents(){
+  java.util.List<String> seen=new ArrayList<>();
+  for(int j=0;j<consoles.length;j++){String r=prefs.getString("recent."+j,"");if(!r.isEmpty()&&files().contains(r)&&!seen.contains(r))seen.add(r);}
+  if(seen.isEmpty())return;
+  add(label("CONTINUAR JOGANDO",13,BLUE));
+  for(String key:seen.subList(0,Math.min(3,seen.size()))){String[] d=prefs.getString(key,"").split(":",2);libraryItem(key,d[1],Integer.parseInt(d[0]),canPlay(Integer.parseInt(d[0]),d[1]));}
+ }
  void collection(int i){
   if(i<0){
-   add(label("Minhas coleções",28,WHITE));
-   card("Pastas da Arena","Saves, capturas e capas",v->manage());
-   int[] total=new int[consoles.length];
-   for(String key:files())total[Integer.parseInt(prefs.getString(key,"").split(":",2)[0])]++;
-   for(int j=0;j<consoles.length;j++){final int k=j;card(consoles[k],total[k]+" jogos   •   Abrir console   ›",v->systemMenu(k));}
+   add(label("Biblioteca",28,WHITE));
+   favoritesSection(Integer.MAX_VALUE);
+   if(favorites().isEmpty())card("★  Favoritos","Toque na estrela de um jogo pra ele ficar aqui",v->{});
+   recents();
+   card("Pastas da Arena","Jogos, saves, capturas e capas",v->manage());
+   java.util.List<String> all=new ArrayList<>(files());
+   all.sort((a,b)->prefs.getString(a,"").split(":",2)[1].compareToIgnoreCase(prefs.getString(b,"").split(":",2)[1]));
+   add(label("TODOS OS JOGOS    /    "+all.size(),13,BLUE));
+   if(all.isEmpty())card("Nenhum jogo ainda","Vincule uma pasta em Pastas da Arena ou abra um console",v->show(2));
+   for(String key:all){String[] d=prefs.getString(key,"").split(":",2);libraryItem(key,d[1],Integer.parseInt(d[0]),canPlay(Integer.parseInt(d[0]),d[1]));}
    return;
   }
   add(signature(i));
@@ -296,8 +332,9 @@ public class Main extends Activity {
    if(known)libraryItem(recent,prefs.getString(recent,"").split(":",2)[1],i,true);
    else card("Escolher jogo",games.isEmpty()?"Vincule uma pasta ou abra um arquivo":"Abrir coleção   ›",v->browse(i));
    TextView lib=label("BIBLIOTECA",12,Identity.ink[i]);lib.setLetterSpacing(.14f);add(lib);
-   consolePair(i,"Carregar jogo",games.size()+" na coleção",()->browse(i),"Diretório de jogos",folderName(Folders.game(i)),()->directory(70+i));
-   consolePair(i,"Abrir arquivo",formats[i],()->choose(i),"Atualizar pasta",folder==null?"Vincular pasta":"Procurar novos jogos",()->{if(folder==null)directory(70+i);else{msg("Lendo pasta…");refresh(70+i);}});
+   consolePair(i,"Carregar jogo",games.size()+" na coleção",()->browse(i),"Abrir arquivo",formats[i],()->choose(i));
+   if(folder==null)card("Vincular pasta de jogos","A coleção entra sozinha e atualiza",v->directory(70+i));
+   else consolePair(i,"Diretório de jogos",folderName(Folders.game(i)),()->directory(70+i),"Atualizar pasta","Procurar novos jogos",()->{msg("Lendo pasta…");refresh(70+i);});
    TextView adj=label("AJUSTES",12,Identity.ink[i]);adj.setLetterSpacing(.14f);add(adj);
    add(label(Lang.t("Motor da Arena")+"   /   "+Engines.label(this,i),14,SOFT));
    if(i==10)add(label(Lang.t("Um Atari só: 2600, 5200, 7800, 800/XL/XE, Lynx, Jaguar e ST. O app reconhece a máquina pelo arquivo. Lynx pede lynxboot.img; as outras rodam com sistema livre embutido."),13,SOFT));
@@ -310,15 +347,16 @@ public class Main extends Activity {
    if(Identity.hasBios(i))card("Selecionar BIOS",biosDetail(i),v->biosMenu(i));
    {
    if(Performance.gc(i))card("Perfis de compatibilidade",prefs.getBoolean("mmjr."+i,false)?"Ativos   •   Correções por jogo":"Desativados   •   Vídeo e CPU por jogo",v->openModule(i,"Perfis de compatibilidade"));
-   consolePair(i,"Controles","Toque e gamepad",()->openModule(i,"Controles"),"Geral","Todos os ajustes",()->profile(i));
-   consolePair(i,"Gráficos",Performance.gc(i)?"Filtros e shaders":"Filtros de tela",()->openModule(i,"Gráficos"),"Áudio","Motor e latência",()->openModule(i,"Áudio"));
+   consolePair(i,"Controles","Toque e gamepad",()->openModule(i,"Controles"),"Gráficos",Performance.gc(i)?"Filtros e shaders":"Filtros de tela",()->openModule(i,"Gráficos"));
+   consolePair(i,"Áudio","Motor e latência",()->openModule(i,"Áudio"),"Sistema","Processamento do console",()->openModule(i,"Sistema"));
+   consolePair(i,"Interface","Indicadores da partida",()->openModule(i,"Interface"),"Capas","Buscar e gerenciar",()->openModule(i,"Capas dos jogos"));
    }
-   consolePair(i,"Capas","Buscar e gerenciar",()->openModule(i,"Capas dos jogos"),"Ferramentas","Gerenciar coleção",()->openModule(i,"Ferramentas"));
+   if(Performance.gc(i))consolePair(i,"Pastas e arquivos","Busca em subpastas",()->openModule(i,"Pastas e arquivos"),"Avançado","Quadros e profundidade",()->openModule(i,"Avançado"));
+   else card("Pastas e arquivos","Busca em subpastas",v->openModule(i,"Pastas e arquivos"));
    return;
   }
   card("‹  Menu do console",consoles[i],v->systemMenu(i));
-  if(games.isEmpty())card("Escolher diretório de jogos",formats[i],v->directory(70+i));
-  card("Abrir arquivo",formats[i],v->choose(i));
+  if(games.isEmpty()){card("Escolher diretório de jogos",formats[i],v->directory(70+i));card("Abrir arquivo",formats[i],v->choose(i));}
   add(label( "JOGOS    /    "+games.size(),14,Identity.ink[i]));
   if(!games.isEmpty())card("Buscar capas ausentes",Covers.active.contains(i)?"Buscando…":prefs.getString("lastArt."+i,"Consultar o catálogo agora"),v->Covers.fetch(this,i,true));
   Shelf.render(this,i,games);
@@ -391,6 +429,8 @@ public class Main extends Activity {
    banner.setOnClickListener(v->launch(games[5]));ArenaUI.pressable(banner);add(banner);
    TextView score=label("OFFLINE     /     Recorde   "+getSharedPreferences("records",0).getInt("blocks",0),12,SOFT);score.setGravity(17);add(score);
    if(n==0){
+    favoritesSection(3);
+    recents();
     section("Clássicos",1);tiles(0);
     section("Consoles",2);tiles(3);
     add(label("8 clássicos   •   19 plataformas",13,SOFT));
@@ -401,8 +441,6 @@ public class Main extends Activity {
    if(systems==null)systems=atlas("systems");
    if(finalpads==null)finalpads=atlas("finalpads");
    add(label("Consoles",30,WHITE));
-   card("Pastas da Arena","Jogos, save, snaps e capas",v->manage());
-   card("Perfis da Arena","Configurar vídeo, áudio e desempenho   ›",v->profiles());
    add(label("Cartuchos",13,BLUE));
    systemRow(0,0);systemRow(8,1);systemRow(9,2);systemRow(10,3);systemRow(1,8);
    if(next==null)next=atlas("next");
@@ -546,11 +584,6 @@ public class Main extends Activity {
  void brandDialog(AlertDialog d){
   if(d.getWindow()!=null)d.getWindow().setBackgroundDrawable(ArenaUI.skin(this,0xff0d2138,0xff05080d,0xff2c5178,24));
  }
- void profiles(){
-
-  new AlertDialog.Builder(this).setTitle("Perfis da Arena").setItems(consoles,(d,i)->profile(i)).setNegativeButton(Lang.t("Fechar"),null).show();
- }
- void profile(int i){new Performance(this,i);}
  void internal(int system,String key,String name){
   startActivity(new Intent(this,Nes.class).putExtra("name",name).putExtra("system",system).setData(Uri.parse(key)));
  }
@@ -587,9 +620,14 @@ public class Main extends Activity {
     .setMessage("O arquivo original e o estado salvo serão preservados.")
     .setNegativeButton(Lang.t("Cancelar"),null).setPositiveButton(Lang.t("Remover"),(dd,ww)->{
       try{getContentResolver().releasePersistableUriPermission(Uri.parse(key),1);}catch(SecurityException ignored){}
-      prefs.edit().remove(key).apply();show(3);
+      prefs.edit().remove(key).remove("fav."+key).apply();show(3);
     }).show());
   LinearLayout settings=box(false);
+  TextView fav=label(isFav(key)?"★  Favorito — toque pra desfavoritar":"☆  Favoritar este jogo",16,isFav(key)?0xffffc94d:BLUE);
+  fav.setGravity(17);fav.setMinHeight(dp(52));ArenaUI.pressable(fav);
+  fav.setOnClickListener(v->{boolean on=!isFav(key);prefs.edit().putBoolean("fav."+key,on).apply();
+   fav.setText(Lang.t(on?"★  Favorito — toque pra desfavoritar":"☆  Favoritar este jogo"));fav.setTextColor(on?0xffffc94d:BLUE);});
+  settings.addView(fav);dialog.setView(settings);
   if(Identity.gpu(system)){
    String pref="per."+system+"."+key;
    String[] modes=getPackageManager().hasSystemFeature("android.hardware.vulkan.version")?
@@ -599,7 +637,7 @@ public class Main extends Activity {
    Runnable sync=()->choice.setText("Perfil deste jogo    /    "+modes[Math.min(prefs.getInt(pref,0),modes.length-1)]);
    sync.run();choice.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("Perfil deste jogo").setSingleChoiceItems(modes,prefs.getInt(pref,0),(d,n)->{
     prefs.edit().putInt(pref,n).apply();sync.run();d.dismiss();
-   }).show());settings.addView(choice);dialog.setView(settings);
+   }).show());settings.addView(choice);
   }
   if(system==4){
    Switch nc=new Switch(this);nc.setPadding(dp(20),dp(12),dp(20),dp(12));

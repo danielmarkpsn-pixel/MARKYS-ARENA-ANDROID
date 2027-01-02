@@ -165,49 +165,75 @@ public class Nes extends Activity {
           .setPositiveButton(Lang.t("Salvar e sair"),(d,w)->{exiting=true;requests.offer(3);})
           .setOnDismissListener(d->{if(!exiting)paused=false;}).show();
     }
+    // Ícones do menu lateral da pausa: traço profissional na cor do console.
+    class RailIcon extends View{
+        final int kind;int color;
+        RailIcon(int kind,int color){super(Nes.this);this.kind=kind;this.color=color;}
+        protected void onDraw(Canvas c){
+            Paint pen=new Paint(Paint.ANTI_ALIAS_FLAG);pen.setColor(color);pen.setStrokeWidth(dp(2));
+            pen.setStyle(Paint.Style.STROKE);pen.setStrokeCap(Paint.Cap.ROUND);pen.setStrokeJoin(Paint.Join.ROUND);
+            float u=Math.min(getWidth(),getHeight())/24f;c.translate(getWidth()/2f,getHeight()/2f);c.scale(u,u);c.translate(-12,-12);
+            if(kind==0){ // partida: play dentro de moldura
+                c.drawRoundRect(3,4,21,20,3,3,pen);Path play=new Path();play.moveTo(10,8);play.lineTo(16,12);play.lineTo(10,16);play.close();
+                pen.setStyle(Paint.Style.FILL);c.drawPath(play,pen);
+            }else if(kind==1){ // controles: gamepad
+                Path g=new Path();g.moveTo(7,7);g.lineTo(17,7);g.cubicTo(21,7,22.5f,18,19,16.5f);g.lineTo(15.5f,14);g.lineTo(8.5f,14);g.lineTo(5,16.5f);
+                g.cubicTo(1.5f,18,3,7,7,7);c.drawPath(g,pen);
+                c.drawLine(7,10.5f,10,10.5f,pen);c.drawLine(8.5f,9,8.5f,12,pen);
+                pen.setStyle(Paint.Style.FILL);c.drawCircle(15.5f,10,1.1f,pen);c.drawCircle(18,12,1.1f,pen);
+            }else{ // vídeo e áudio: tela + onda
+                c.drawRoundRect(2.5f,5,16,17,2,2,pen);c.drawLine(7,20.5f,12,20.5f,pen);
+                Path wave=new Path();wave.moveTo(18.5f,9);wave.quadTo(21,12,18.5f,15);c.drawPath(wave,pen);
+            }
+        }
+    }
+    TextView menuButton(String name,boolean primary,Runnable action){
+        TextView b=key(name,action);ArenaUI.style(b,primary);b.setTextSize(15);
+        b.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);b.setPadding(dp(16),dp(8),dp(16),dp(8));
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(52));lp.bottomMargin=dp(8);b.setLayoutParams(lp);
+        return b;
+    }
+    TextView paneTitle(String name,int ink){
+        TextView t=caption(name,13,ink);t.setLetterSpacing(.12f);t.setTypeface(ArenaUI.font(this));
+        t.setPadding(0,dp(4),0,dp(10));return t;
+    }
+    // Menu dentro do jogo: lateral por botão, uma categoria por vez.
+    // Pausa de verdade antes de abrir; abrir/fechar não roda o motor.
     void toggle(){
         if(paused||done)return;
         paused=true;axesMask=physical=0;releasePads();
         int ink=Identity.ink[id];
         android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this).create();
-        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(22),dp(18),dp(22),dp(18));
-        android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable(
-            android.graphics.drawable.GradientDrawable.Orientation.TL_BR,new int[]{Identity.tint(id,23),Main.BG});
-        bg.setCornerRadius(dp(24));bg.setStroke(dp(1),Identity.tint(id,44));panel.setBackground(bg);
-        panel.addView(caption("MARKYS   /   ARENA      •      "+Lang.t("PAUSA"),12,ink));
-        LinearLayout header=new LinearLayout(this);header.setGravity(Gravity.CENTER_VERTICAL);
-        ImageView icon=new ImageView(this);
-        icon.setImageResource(getResources().getIdentifier("console_"+id,"drawable",getPackageName()));
-        header.addView(icon,dp(60),dp(60));
-        TextView title=caption("  "+Identity.title[id],24,Main.WHITE);title.setTypeface(ArenaUI.font(this));title.setSingleLine();title.setAutoSizeTextTypeUniformWithConfiguration(12,24,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-        header.addView(title);panel.addView(header);
-        TextView game=caption(getIntent().getStringExtra("name"),14,Main.SOFT);
-        game.setMaxLines(2);game.setEllipsize(android.text.TextUtils.TruncateAt.END);panel.addView(game);
-        panel.addView(caption((id==6?"16∶9":id==16?"3∶2":id>=17?"10∶9":"4∶3")+"    •    "+(vulkan?"Vulkan":Identity.gpu(id)?"OpenGL ES":"Imagem original")+"    •    Estéreo",13,ink));
-        TextView level=caption("Volume   "+volume+"%",15,Main.WHITE);panel.addView(level);
-        SeekBar slider=new SeekBar(this);slider.setMax(100);slider.setProgress(volume);
-        android.content.res.ColorStateList accent=android.content.res.ColorStateList.valueOf(ink);
-        slider.setProgressTintList(accent);slider.setThumbTintList(accent);
-        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
-            public void onProgressChanged(SeekBar b,int v,boolean fromUser){volume=v;level.setText("Volume   "+v+"%");}
-            public void onStartTrackingTouch(SeekBar b){}
-            public void onStopTrackingTouch(SeekBar b){}
-        });
-        panel.addView(slider,-1,dp(42));
-        Switch controls=new Switch(this);
-        panel.addView(key("Salvar partida",()->{requests.offer(1);dialog.dismiss();}),-1,dp(48));
-        panel.addView(key("Carregar partida",()->{requests.offer(2);dialog.dismiss();}),-1,dp(48));
+        // Controles da partida (estado aplicado ao fechar, como antes).
+        Switch controls=new Switch(this),flip=new Switch(this),feedback=new Switch(this),analog=new Switch(this);
+        controls.setText(Lang.t("Mostrar controles  •  desligue para tela cheia"));controls.setChecked(pad.getVisibility()==View.VISIBLE);
+        flip.setText(Lang.t("Direcional à direita"));flip.setChecked(swap);
+        feedback.setText(Lang.t("Resposta tátil"));feedback.setChecked(haptics);
+        analog.setText(Lang.t("Usar manche no lugar da cruz"));analog.setChecked(pad.stick);
+        boolean canStick=id==2||id==6||id==10||id==12||id==13||id==15||Identity.gpu(id);
+        analog.setVisibility(canStick?View.VISIBLE:View.GONE);
+        // Painel Partida
+        LinearLayout game=new LinearLayout(this);game.setOrientation(LinearLayout.VERTICAL);
+        game.setPadding(dp(18),dp(16),dp(18),dp(16));
+        game.addView(paneTitle("PARTIDA",ink));
+        TextView gameName=caption(getIntent().getStringExtra("name"),17,Main.WHITE);
+        gameName.setTypeface(ArenaUI.font(this));gameName.setMaxLines(2);
+        gameName.setEllipsize(android.text.TextUtils.TruncateAt.END);game.addView(gameName);
+        game.addView(caption(Identity.title[id]+"    •    "+(id==6?"16∶9":id==16?"3∶2":id>=17?"10∶9":"4∶3")+"    •    "+(vulkan?"Vulkan":Identity.gpu(id)?"OpenGL ES":"Imagem original"),13,ink));
+        TextView resume=menuButton("▶   Retomar partida",true,dialog::dismiss);game.addView(resume);
+        game.addView(menuButton("Salvar partida",false,()->{requests.offer(1);dialog.dismiss();}));
+        game.addView(menuButton("Carregar partida",false,()->{requests.offer(2);dialog.dismiss();}));
         if(id==0){
-            TextView slots=caption("ESPAÇO DE SAVE   •   "+Lang.t("atual")+" "+(slot+1),13,ink);slots.setLetterSpacing(.09f);panel.addView(slots);
+            TextView slots=caption("ESPAÇO DE SAVE   •   "+Lang.t("atual")+" "+(slot+1),13,ink);slots.setLetterSpacing(.09f);game.addView(slots);
             LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);
             for(int s=0;s<4;s++){final int chosen=s;
                 TextView b=key(String.valueOf(s+1),()->{slot=chosen;slots.setText("ESPAÇO DE SAVE   •   "+Lang.t("atual")+" "+(slot+1));note("Espaço de save "+(slot+1));});
-                if(s==slot)b.setTextColor(ink);
-                row.addView(b,new LinearLayout.LayoutParams(0,dp(48),1));
+                ArenaUI.style(b,s==slot);b.setTextSize(15);
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(48),1);lp.setMargins(s==0?0:dp(4),dp(4),s==3?0:dp(4),dp(8));
+                row.addView(b,lp);
             }
-            panel.addView(row);
-            panel.addView(key("Códigos (cheats) deste jogo   ›",()->{
+            game.addView(row);
+            game.addView(menuButton("Códigos (cheats) deste jogo   ›",false,()->{
                 String cheatKey="cheat."+getIntent().getDataString();
                 EditText input=new EditText(this);input.setMinLines(4);input.setGravity(Gravity.TOP);
                 input.setHint("XXXX-XXXX");input.setText(prefs.getString(cheatKey,""));
@@ -220,32 +246,23 @@ public class Nes extends Activity {
                       prefs.edit().putString(cheatKey,input.getText().toString()).apply();
                       requests.offer(6);
                   }).show();
-            }),-1,dp(48));
+            }));
         }
-        panel.addView(key("Sair do jogo",()->{dialog.dismiss();screen.postDelayed(this::askExit,120);}),-1,dp(48));
-        controls.setText(Lang.t("Mostrar controles  •  desligue para tela cheia"));controls.setChecked(pad.getVisibility()==View.VISIBLE);
-        for(Switch sw:new Switch[]{controls}){sw.setTextColor(Main.WHITE);sw.setMinHeight(dp(48));panel.addView(sw);}
-        if(!stats.isEmpty())panel.addView(caption(stats,14,ink));
-        TextView perf=key("Configurar vídeo e áudio   ›",()->new Performance(this,id,controls));perf.setTextColor(ink);panel.addView(perf,-1,dp(48));
-        TextView capture=key("Capturar tela   •   PNG",()->{
+        game.addView(menuButton("Capturar tela   •   PNG",false,()->{
             if(!prefs.contains(Folders.ROOT)){note("Escolha a pasta da Arena em Biblioteca > Pastas da Arena.");return;}
             requests.offer(4);
-        });
-        capture.setTextColor(ink);panel.addView(capture,-1,dp(48));
-        TextView heading=caption("CONTROLES   /   "+Identity.title[id],13,ink);
-        heading.setLetterSpacing(.09f);panel.addView(heading);
-        LinearLayout settings=new LinearLayout(this);settings.setOrientation(LinearLayout.VERTICAL);panel.addView(settings);
+        }));
+        TextView exit=menuButton("Sair do jogo",false,()->{dialog.dismiss();screen.postDelayed(this::askExit,120);});
+        exit.setTextColor(0xffff8a8a);game.addView(exit);
+        // Painel Controles
+        LinearLayout padPane=new LinearLayout(this);padPane.setOrientation(LinearLayout.VERTICAL);
+        padPane.setPadding(dp(18),dp(16),dp(18),dp(16));
+        padPane.addView(paneTitle("CONTROLES",ink));
+        LinearLayout settings=new LinearLayout(this);settings.setOrientation(LinearLayout.VERTICAL);
+        for(Switch sw:new Switch[]{controls,flip,feedback,analog}){sw.setTextColor(Main.WHITE);sw.setMinHeight(dp(52));padPane.addView(sw);}
+        padPane.addView(settings);
         settings.setVisibility(controls.isChecked()?View.VISIBLE:View.GONE);
         controls.setOnCheckedChangeListener((b,v)->settings.setVisibility(v?View.VISIBLE:View.GONE));
-        Switch flip=new Switch(this),feedback=new Switch(this),analog=new Switch(this);
-        flip.setText(Lang.t("Direcional à direita"));flip.setChecked(swap);
-        feedback.setText(Lang.t("Resposta tátil"));feedback.setChecked(haptics);
-        analog.setText(Lang.t("Usar manche no lugar da cruz"));analog.setChecked(pad.stick);
-        for(Switch setting:new Switch[]{flip,feedback,analog}){
-            setting.setTextColor(Main.WHITE);setting.setMinHeight(dp(48));settings.addView(setting);
-        }
-        boolean canStick=id==2||id==6||id==10||id==12||id==13||id==15||Identity.gpu(id);
-        analog.setVisibility(canStick?View.VISIBLE:View.GONE);
         SeekBar sizing=adjustment(settings,"Tamanho",80,120,deckSize);
         SeekBar vertical=adjustment(settings,"Posição vertical",0,100,reach);
         preview=new Preview(sizing,vertical,flip);
@@ -254,17 +271,71 @@ public class Nes extends Activity {
         SeekBar neutral=adjustment(settings,"Zona neutra do manche",10,45,dead);
         neutral.setVisibility(canStick?View.VISIBLE:View.GONE);
         settings.getChildAt(settings.getChildCount()-2).setVisibility(canStick?View.VISIBLE:View.GONE);
-        TextView reset=key("Restaurar padrão",()->{slider.setProgress(100);controls.setChecked(true);analog.setChecked(true);flip.setChecked(false);feedback.setChecked(false);sizing.setProgress(100);vertical.setProgress(60);neutral.setProgress(24);});
-        reset.setTextColor(ink);panel.addView(reset,-1,dp(46));
-        TextView resume=key("Retomar partida",dialog::dismiss);
-        android.graphics.drawable.GradientDrawable button=new android.graphics.drawable.GradientDrawable();
-        button.setCornerRadius(dp(14));button.setColor(ink);resume.setBackground(button);
-        resume.setTextColor(Main.BG);resume.setTypeface(Typeface.DEFAULT_BOLD);panel.addView(resume,-1,dp(50));
-        panel.removeView(resume);
-        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
-        LinearLayout shell=new LinearLayout(this);shell.setOrientation(LinearLayout.VERTICAL);
-        panel.setBackground(null);shell.setBackground(bg);shell.setPadding(dp(8),dp(6),dp(8),dp(10));
-        shell.addView(scroll,new LinearLayout.LayoutParams(-1,-2,1));shell.addView(resume,-1,dp(48));
+        padPane.addView(menuButton("Restaurar padrão",false,()->{controls.setChecked(true);analog.setChecked(true);flip.setChecked(false);feedback.setChecked(false);sizing.setProgress(100);vertical.setProgress(60);neutral.setProgress(24);}));
+        // Painel Vídeo e áudio (volume aqui; módulos abrem só eles, sem geral repetido)
+        LinearLayout media=new LinearLayout(this);media.setOrientation(LinearLayout.VERTICAL);
+        media.setPadding(dp(18),dp(16),dp(18),dp(16));
+        media.addView(paneTitle("VÍDEO E ÁUDIO",ink));
+        TextView level=caption("Volume   "+volume+"%",15,Main.WHITE);media.addView(level);
+        SeekBar slider=new SeekBar(this);slider.setMax(100);slider.setProgress(volume);
+        android.content.res.ColorStateList accent=android.content.res.ColorStateList.valueOf(ink);
+        slider.setProgressTintList(accent);slider.setThumbTintList(accent);
+        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onProgressChanged(SeekBar b,int v,boolean fromUser){volume=v;level.setText("Volume   "+v+"%");}
+            public void onStartTrackingTouch(SeekBar b){}
+            public void onStopTrackingTouch(SeekBar b){}
+        });
+        media.addView(slider,-1,dp(48));
+        if(!stats.isEmpty())media.addView(caption(stats,14,ink));
+        media.addView(menuButton("Gráficos   ›",false,()->new Performance(this,id,controls,"Gráficos")));
+        media.addView(menuButton("Áudio   ›",false,()->new Performance(this,id,controls,"Áudio")));
+        media.addView(caption("Filtro, renderer e latência valem ao reabrir o jogo. O volume vale na hora.",13,Main.SOFT));
+        // Lateral + conteúdo
+        LinearLayout[] panes={game,padPane,media};
+        String[] names={"Partida","Controles","Vídeo e áudio"};
+        FrameLayout content=new FrameLayout(this);
+        for(LinearLayout pane:panes){
+            ScrollView scroll=new ScrollView(this);scroll.addView(pane);
+            scroll.setVisibility(pane==game?View.VISIBLE:View.GONE);content.addView(scroll,-1,-1);
+        }
+        LinearLayout rail=new LinearLayout(this);rail.setOrientation(LinearLayout.VERTICAL);
+        rail.setBackgroundColor(Identity.tint(id,14));rail.setPadding(dp(8),dp(14),dp(8),dp(14));
+        ImageView icon=new ImageView(this);
+        icon.setImageResource(getResources().getIdentifier("console_"+id,"drawable",getPackageName()));
+        icon.setContentDescription(Identity.title[id]);
+        LinearLayout.LayoutParams iconLp=new LinearLayout.LayoutParams(dp(52),dp(52));iconLp.gravity=Gravity.CENTER_HORIZONTAL;
+        rail.addView(icon,iconLp);
+        TextView pauseLabel=caption(Lang.t("PAUSA"),11,ink);pauseLabel.setGravity(17);pauseLabel.setLetterSpacing(.14f);
+        rail.addView(pauseLabel,-1,dp(28));
+        LinearLayout[] railButtons=new LinearLayout[3];
+        for(int k=0;k<3;k++){final int chosen=k;
+            LinearLayout button=new LinearLayout(this);button.setOrientation(LinearLayout.VERTICAL);button.setGravity(17);
+            button.setPadding(dp(4),dp(10),dp(4),dp(10));button.setMinimumHeight(dp(76));
+            RailIcon glyph=new RailIcon(k,ink);button.addView(glyph,dp(30),dp(30));
+            TextView label=caption(names[k],12,Main.WHITE);label.setGravity(17);label.setTypeface(ArenaUI.font(this));
+            button.addView(label);
+            button.setContentDescription(Lang.t(names[k]));ArenaUI.pressable(button);
+            button.setOnClickListener(v->{
+                for(int j=0;j<3;j++){
+                    content.getChildAt(j).setVisibility(j==chosen?View.VISIBLE:View.GONE);
+                    android.graphics.drawable.GradientDrawable pill=new android.graphics.drawable.GradientDrawable();
+                    pill.setCornerRadius(dp(14));
+                    pill.setColor(j==chosen?Identity.tint(id,42):Color.TRANSPARENT);
+                    if(j==chosen)pill.setStroke(dp(1),ink);
+                    railButtons[j].setBackground(pill);railButtons[j].setSelected(j==chosen);
+                }
+            });
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(8);
+            rail.addView(button,lp);railButtons[k]=button;
+        }
+        railButtons[0].performClick();
+        LinearLayout shell=new LinearLayout(this);shell.setOrientation(LinearLayout.HORIZONTAL);
+        android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TL_BR,new int[]{Identity.tint(id,20),Main.BG});
+        bg.setCornerRadius(dp(24));bg.setStroke(dp(1),Identity.tint(id,44));shell.setBackground(bg);
+        shell.setClipToOutline(true);
+        shell.addView(rail,new LinearLayout.LayoutParams(dp(104),-1));
+        shell.addView(content,new LinearLayout.LayoutParams(0,-1,1));
         dialog.setView(shell);
         dialog.setOnDismissListener(d->{
             preview=null;setFull(!controls.isChecked());pad.setVisibility(controls.isChecked()?View.VISIBLE:View.GONE);
@@ -280,9 +351,10 @@ public class Nes extends Activity {
         });
         dialog.show();
         Window side=dialog.getWindow();side.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
-        side.setLayout(Math.min(dp(385),getResources().getDisplayMetrics().widthPixels-dp(12)),WindowManager.LayoutParams.MATCH_PARENT);
+        side.setLayout(Math.min(dp(620),getResources().getDisplayMetrics().widthPixels-dp(12)),WindowManager.LayoutParams.MATCH_PARENT);
         side.setDimAmount(.46f);shell.setTranslationX(dp(96));shell.animate().translationX(0).setDuration(180).start();
         dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+        resume.requestFocus();
     }
     public void onCreate(Bundle bundle){
         super.onCreate(bundle);Lang.init(this);id=getIntent().getIntExtra("system",1);multi=id!=1;machine=id==10?Math.max(0,Atari.byName(getIntent().getStringExtra("name"))):0;
