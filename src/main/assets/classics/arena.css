@@ -1,6 +1,6 @@
-:root{--rail:56px;--trim:#337aae;--ice:#66d9ff;--electric:#009dff;--night:#05080d;--panel:#101a28;--soft:#acc1d7;--r-tile:12px;--r-btn:14px;--r-card:16px}
+:root{--rail:56px;--mission:46px;--trim:#337aae;--ice:#66d9ff;--electric:#009dff;--night:#05080d;--panel:#101a28;--soft:#acc1d7;--r-tile:12px;--r-btn:14px;--r-card:16px}
 body{background:#040c18!important;color:#f7fbff}
-body .game-screen{height:calc(100dvh - var(--rail))!important;background:radial-gradient(ellipse at 50% 25%,#12345b,#07172d 56%,#030b16);--gold:#66d9ff;--gold-border:#397ab4;--gold-border-soft:#275780}
+body .game-screen{height:calc(100dvh - var(--rail) - var(--mission))!important;background:radial-gradient(ellipse at 50% 25%,#12345b,#07172d 56%,#030b16);--gold:#66d9ff;--gold-border:#397ab4;--gold-border-soft:#275780}
 .arena-rail{display:flex;align-items:center;height:var(--rail);padding:0 12px;gap:8px;background:linear-gradient(110deg,#071223,#102e54 65%,#091a32);border-bottom:1px solid #337aae;font:700 16px/1.15 system-ui;color:white}
 .arena-rail small{display:block;color:#c9e9ff;font-size:9px;letter-spacing:2.4px;margin-bottom:2px}
 .arena-rail b{color:var(--ice)}
@@ -18,8 +18,9 @@ body :is(.xad-cell,.damas-cell).selected{box-shadow:inset 0 0 0 3px #74dcff,inse
 body .dom-chain-wrap{background:radial-gradient(ellipse,#155569,#062a40)!important}
 body .dom-back{background:linear-gradient(145deg,#1c6195,#081d40)!important}
 body .dom-tile:not(:disabled):active,body .game-hud button:active,.arena-rail button:active{transform:scale(.93);filter:brightness(1.3)}
-body[data-game="0"] canvas{filter:hue-rotate(58deg);border-radius:9px}
-@media(max-height:560px){:root{--rail:0px}.arena-rail,.arena-tip{display:none}.game-hud{background:linear-gradient(103deg,#071427,#114277)!important}}
+body .snake{--snk-field-a:#0e2f52;--snk-field-b:#0a2340;--snk-frame-a:#1b5b96;--snk-frame-b:#071c33;--snk-accent:#66d9ff}
+body .snake-canvas{border-radius:9px;outline:1px solid #449aff88;outline-offset:-1px}
+@media(max-height:560px){:root{--rail:0px;--mission:0px}.arena-rail,.arena-tip,.arena-mission{display:none}.game-hud{background:linear-gradient(103deg,#071427,#114277)!important}}
 body .dom2-table{background:radial-gradient(ellipse at center,#17647b,#083048 78%)!important;box-shadow:inset 0 0 0 5px #12263e,inset 0 0 0 7px #337aae,inset 0 0 38px #020b18!important}
 body .dom2-hand-rack,body .sin2-controls{background:linear-gradient(145deg,#163a5e,#07152a)!important;border-color:#396894!important}
 body .dom2-tile.last{outline:2px solid var(--ice);outline-offset:2px}
@@ -85,4 +86,49 @@ body .arena-rail button:focus-visible{outline-offset:3px}
  body *{transition:none!important;animation:none!important}
  body .dom-tile:not(:disabled):active,body .game-hud button:active,.arena-rail button:active,
  body .game-hud .hud-btn:active,body .snake-table button:active,body .sin2-controls button:active{transform:none}
+}
+
+
+/* ===== Clássicos repaginados: missão, feedback, movimento (Electric Blue) =====
+   Design Motion: ease-out 180-240ms, cascata curta. Emil: press scale .97,
+   animação invisível (nada bloqueia o toque). UI UX Pro Max: alvo >=44px. */
+.arena-mission{display:flex;align-items:center;gap:10px;height:var(--mission);padding:0 12px;
+ background:linear-gradient(100deg,#08182e,#0d2c50 60%,#08182e);border-bottom:1px solid #234672;
+ font:700 13px/1.2 Arena,system-ui,sans-serif;color:#e6f3ff;overflow:hidden}
+.arena-mission .m-goal{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arena-mission .m-goal small{display:block;color:#8fc6f2;font-size:9px;letter-spacing:2px}
+.arena-mission .m-bar{flex:0 1 150px;height:8px;border-radius:99px;background:#0a1d34;border:1px solid #2b5581;overflow:hidden}
+.arena-mission .m-bar i{display:block;height:100%;width:0;border-radius:99px;
+ background:linear-gradient(90deg,#009dff,#66d9ff);transition:width .24s cubic-bezier(.22,1,.36,1)}
+.arena-mission .m-count{flex:none;color:#66d9ff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.arena-mission.done{border-bottom-color:#2ace92}
+.arena-mission.done .m-bar i{background:linear-gradient(90deg,#2ace92,#7dffce)}
+.arena-mission.pulse{animation:missionPulse .36s cubic-bezier(.22,1,.36,1)}
+@keyframes missionPulse{0%{filter:brightness(1.7)}100%{filter:brightness(1)}}
+.arena-rail button.sfx{width:auto;min-width:52px;border-radius:12px;font-size:12px;letter-spacing:1px;padding:0 8px}
+.arena-rail button.sfx[aria-pressed="false"]{opacity:.55;filter:saturate(.3)}
+#arena-fx{position:fixed;inset:0;z-index:600;pointer-events:none}
+/* Entrada em cascata: só transform/opacity, 220ms, sem travar o jogo */
+body .game-hud{animation:arenaIn .22s cubic-bezier(.22,1,.36,1) both}
+body .game-screen>:not(.game-hud){animation:arenaIn .24s cubic-bezier(.22,1,.36,1) .05s both}
+@keyframes arenaIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* Press .97 (Emil) em tudo que é tocável do clássico */
+body :is(.hud-btn,.level,.dom2-tile,.xad-cell,.damas-cell,.snake-pad button,.sin2-controls button,.dom2-actions button):active{transform:scale(.97)}
+body :is(.xad-cell,.damas-cell){transition:box-shadow .18s ease-out,background-color .18s ease-out}
+body :is(.damas-dot,.xad-ring){animation:destPulse 1s ease-in-out infinite}
+body .xad-cell.check{box-shadow:inset 0 0 0 3px #ff5068,inset 0 0 22px #ff506866}
+@keyframes destPulse{0%,100%{opacity:.55;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+body :is(.xad-cell,.damas-cell).last{box-shadow:inset 0 0 0 2px #66d9ff88,inset 0 0 18px #009dff55}
+body .damas-piece.movable{filter:drop-shadow(0 0 5px #66d9ff99)}
+body .hud-status.winner{color:#7dffce;text-shadow:0 0 12px #2ace9288}
+body .dom2-tile.last{animation:tilePop .24s cubic-bezier(.22,1,.36,1)}
+@keyframes tilePop{0%{transform:scale(.82)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+body .dom2-tile.playable{box-shadow:0 0 0 2px #009dff,0 6px 14px #0008}
+body .sinuca-event{animation:arenaIn .22s cubic-bezier(.22,1,.36,1) both;color:#c9e9ff}
+body .snake-pad button{min-width:54px;min-height:48px}
+body .level-switch button{min-height:44px}
+@media(prefers-reduced-motion:reduce){
+ body .game-hud,body .game-screen>:not(.game-hud),body .dom2-tile.last,body .sinuca-event{animation:none}
+ body :is(.damas-dot,.xad-ring){animation:none}
+ .arena-mission .m-bar i{transition:none}
 }
