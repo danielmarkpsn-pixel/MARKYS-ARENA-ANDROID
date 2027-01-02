@@ -6,7 +6,7 @@ class FileArtTest {
  static FileArt db(int id)throws Exception{return new FileArt(new FileInputStream("src/main/assets/identify/"+id+".gz"));}
  static ByteArrayInputStream stream(byte[] b){return new ByteArrayInputStream(b);}
  public static void main(String[] args)throws Exception{
-  for(int i=0;i<16;i++)assert !db(i).links.isEmpty();
+  for(int i=0;i<19;i++)assert !db(i).links.isEmpty();
   byte[] b=new byte[1024];
   byte[] cart=new byte[1024];
   System.arraycopy("ATIJ".getBytes("US-ASCII"),0,cart,12,4);assert db(14).identify(14,stream(cart))!=null;
@@ -30,6 +30,6 @@ class FileArtTest {
   assert snes.identify(0,stream(header)).equals("test.png");
   assert Disc.supported(12,"x.chd")&&Disc.supported(12,"x.gdi")&&Disc.supported(12,"x.cue");
   assert Disc.supported(13,"x.3ds")&&Disc.supported(14,"x.nds");
-  System.out.println("16 local indexes, disc IDs, serials and cartridge CRC OK");
+  System.out.println("19 local indexes, disc IDs, serials and cartridge CRC OK");
  }
 }

@@ -16,7 +16,7 @@ class DeckTest {
    nc|=k.mask;
   }
   assert nc==0x3f03;
-  for(int id=0;id<16;id++){
+  for(int id=0;id<19;id++){
    int expected=0,actual=0;
    for(Multi.Key k:Multi.layout(id))expected|=k.mask;
    for(boolean action:new boolean[]{false,true}){

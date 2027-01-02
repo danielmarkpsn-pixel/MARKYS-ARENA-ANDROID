@@ -65,6 +65,25 @@ class DiscTest {
         int arcadeMask=0;for(Multi.Key k:Multi.layout(15))arcadeMask|=k.mask;
         assert (arcadeMask&0x0c0f)==0x0c0f&&(arcadeMask&4)!=0&&(arcadeMask&8)!=0:arcadeMask;
         assert Disc.siblingRank(12,"game.gdi","track01.bin",false)==1;
+        // Game Boy: GBA/GB/GBC por logo Nintendo e tamanho de cartucho.
+        assert Disc.supported(16,"game.gba")&&Disc.supported(17,"game.gb")&&Disc.supported(18,"game.gbc")&&Disc.supported(18,"game.gb");
+        assert !Disc.supported(16,"game.gb")&&!Disc.supported(17,"game.gbc")&&!Disc.supported(18,"game.gba");
+        byte[] gba=new byte[32768];int[] gbaLogo={0x24,0xff,0xae,0x51,0x69,0x9a,0xa2,0x21,0x3d,0x84,0x82,0x0a};
+        for(int i=0;i<gbaLogo.length;i++)gba[4+i]=(byte)gbaLogo[i];
+        assert Multi.cartridge(16,gba)==gba;
+        Disc.validate(16,"gba",java.util.Arrays.copyOf(gba,32),32768);
+        invalid(16,"gba",new byte[32],32768);
+        byte[] gb=new byte[32768];int[] gbLogo={0xce,0xed,0x66,0x66,0xcc,0x0d,0x00,0x0b,0x03,0x73,0x00,0x83};
+        for(int i=0;i<gbLogo.length;i++)gb[260+i]=(byte)gbLogo[i];
+        assert Multi.cartridge(17,gb)==gb;
+        try{Multi.cartridge(18,gb);throw new AssertionError();}catch(IOException ok){}
+        gb[323]=(byte)0x80;assert Multi.cartridge(18,gb)==gb;
+        Disc.validate(17,"gb",new byte[32],32768);Disc.validate(18,"gbc",new byte[32],32768);
+        invalid(17,"gb",new byte[32],16384);
+        int gbMask=0;for(Multi.Key k:Multi.layout(16))gbMask|=k.mask;
+        assert (gbMask&0x0d0d)==0x0d0d:gbMask; // A B L R + SELECT START
+        int dmgMask=0;for(Multi.Key k:Multi.layout(17))dmgMask|=k.mask;
+        assert (dmgMask&0x010d)==0x010d&& (dmgMask&0x0c00)==0:dmgMask;
         // Layouts dos consoles 12-15 respondem no centro de cada tecla.
         for(int id=12;id<16;id++){
             Multi.Key[] keys=Multi.layout(id);
