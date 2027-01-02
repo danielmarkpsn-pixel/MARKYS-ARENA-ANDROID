@@ -278,14 +278,9 @@ Arena Neo Geo|Arena Neo Geo|Arena Neo Geo
 Arena GD-ROM|Arena GD-ROM|Arena GD-ROM
 Arena 3D Duplo|Arena Dual 3D|Arena 3D Doble
 Arena Dupla Tela|Arena Dual Screen|Arena Doble Pantalla
-Arena Arcade|Arena Arcade|Arena Arcade
-Arena Arcade direto|Arena Arcade direct|Arena Arcade directo
-Arena Arcade com salvar e carregar|Arena Arcade with save and load|Arena Arcade con guardar y cargar
-Escolher como jogar o arcade|Choose how to play arcade|Elige cómo jugar arcade
-Arcade MAME   /   Motor da Arena|Arcade MAME   /   Arena engine|Arcade MAME   /   Motor de Arena
-Direto   •   conjunto 0.139, sem salvar estado|Direct   •   0.139 set, no save states|Directo   •   conjunto 0.139, sin guardar estado
-Com salvar e carregar   •   conjunto 0.139|With save and load   •   0.139 set|Con guardar y cargar   •   conjunto 0.139
-Falha ao iniciar o arcade direto. Confira o ZIP do conjunto 0.139 com o nome curto original.|Could not start direct arcade. Check the 0.139 set ZIP with its original short name.|No se pudo iniciar el arcade directo. Revisa el ZIP del conjunto 0.139 con su nombre corto original.
+Arena Fliperama|Arena Arcade|Arena Arcade
+Conjunto atual 0.289 em ZIP/7Z com o nome curto original. Pai, BIOS, samples e CHD na mesma pasta entram juntos. Conjunto antigo (0.139) não abre.|Current 0.289 set in ZIP/7Z with its original short name. Parent, BIOS, samples and CHD in the same folder come along. Old sets (0.139) do not open.|Conjunto actual 0.289 en ZIP/7Z con su nombre corto original. Padre, BIOS, samples y CHD en la misma carpeta entran juntos. El conjunto antiguo (0.139) no abre.
+Não abriu este conjunto. O Arena Fliperama usa conjuntos atuais (0.289): confira o nome curto original do ZIP/7Z e se pai, BIOS, samples e CHD estão na mesma pasta. Conjunto antigo (0.139) não abre aqui — nada foi apagado.|This set did not open. Arena Arcade uses current sets (0.289): check the original short name of the ZIP/7Z and that parent, BIOS, samples and CHD are in the same folder. Old sets (0.139) do not open here — nothing was deleted.|Este conjunto no abrió. Arena Arcade usa conjuntos actuales (0.289): revisa el nombre corto original del ZIP/7Z y que padre, BIOS, samples y CHD estén en la misma carpeta. El conjunto antiguo (0.139) no abre aquí — no se borró nada.
 Mostrar controles|Show controls|Mostrar controles
 Tela cheia|Full screen|Pantalla completa
 Sair da partida|Leave game|Salir de la partida
@@ -308,7 +303,7 @@ Perfis e índices de jogos|Game profiles and indexes|Perfiles e índices de jueg
 Use CHD ou CDI.|Use CHD or CDI.|Usa CHD o CDI.
 Use 3DS ou 3DSX compatível. Requer OpenGL ES 3.2.|Use a compatible 3DS or 3DSX. Requires OpenGL ES 3.2.|Usa un 3DS o 3DSX compatible. Requiere OpenGL ES 3.2.
 Toque na tela inferior para usar a caneta.|Touch the lower screen to use the stylus.|Toca la pantalla inferior para usar el lápiz.
-Use ZIP do conjunto 0.139 com o nome curto original. Prefira conjuntos completos.|Use a 0.139 set ZIP with its original short name. Prefer complete sets.|Usa un ZIP del conjunto 0.139 con su nombre corto original. Prefiere conjuntos completos.
+Use ZIP/7Z do conjunto atual (0.289) com o nome curto original. Pai, BIOS, samples e CHD na mesma pasta.|Use a current set (0.289) ZIP/7Z with its original short name. Parent, BIOS, samples and CHD in the same folder.|Usa ZIP/7Z del conjunto actual (0.289) con su nombre corto original. Padre, BIOS, samples y CHD en la misma carpeta.
 Use CHD, CDI, GDI ou CUE.|Use CHD, CDI, GDI or CUE.|Usa CHD, CDI, GDI o CUE.
 Use 3DS ou 3DSX compatível. Requer OpenGL ES 3.1.|Use a compatible 3DS or 3DSX. Requires OpenGL ES 3.1.|Usa un 3DS o 3DSX compatible. Requiere OpenGL ES 3.1.
 Buscando capas no catálogo…|Searching covers in the catalog…|Buscando portadas en el catálogo…
