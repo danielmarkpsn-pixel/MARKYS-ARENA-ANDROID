@@ -307,3 +307,9 @@ Use ZIP/7Z do conjunto atual (0.289) com o nome curto original. Pai, BIOS, sampl
 Use CHD, CDI, GDI ou CUE.|Use CHD, CDI, GDI or CUE.|Usa CHD, CDI, GDI o CUE.
 Use 3DS ou 3DSX compatível. Requer OpenGL ES 3.1.|Use a compatible 3DS or 3DSX. Requires OpenGL ES 3.1.|Usa un 3DS o 3DSX compatible. Requiere OpenGL ES 3.1.
 Buscando capas no catálogo…|Searching covers in the catalog…|Buscando portadas en el catálogo…
+Use cartucho GBA. Save do jogo e relógio guardados no aparelho.|Use a GBA cartridge. Game save and clock kept on the device.|Usa un cartucho GBA. Partida y reloj guardados en el dispositivo.
+Use cartucho GB. Save do jogo guardado no aparelho.|Use a GB cartridge. Game save kept on the device.|Usa un cartucho GB. Partida guardada en el dispositivo.
+Use cartucho GBC ou GB compatível com cor. Save do jogo e relógio guardados no aparelho.|Use a GBC or color-compatible GB cartridge. Game save and clock kept on the device.|Usa un cartucho GBC o GB compatible con color. Partida y reloj guardados en el dispositivo.
+Arena Portátil Advance|Arena Portable Advance|Arena Portátil Advance
+Arena Portátil Clássico|Arena Portable Classic|Arena Portátil Clásico
+Arena Portátil Cor|Arena Portable Color|Arena Portátil Color
