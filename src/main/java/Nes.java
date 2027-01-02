@@ -15,6 +15,7 @@ import java.util.concurrent.locks.LockSupport;
 
 public class Nes extends Activity {
     static native int open(byte[] rom,String dir);
+    static native void configureAudio(boolean filter,boolean pop);
     static native int frame(int mask,int[] rgb,short[] sound);
     static native byte[] save();
     static native boolean load(byte[] data);
@@ -27,9 +28,21 @@ public class Nes extends Activity {
     boolean vulkan;
     int vkGeneration;
     void fallback(){
+        // Vulkan falhou no meio: grava OpenGL ES e reabre o mesmo jogo
+        // sozinho — nunca volta silencioso ao menu nem fecha o app.
         prefs.edit().remove("per."+id+"."+getIntent().getDataString()).putBoolean("vk."+id,false).remove("vk.pending."+id).commit();
-        note("Falha no Vulkan. Reabra o jogo com OpenGL ES.");
-        runOnUiThread(this::finish);
+        note("Vulkan falhou neste aparelho. Reabrindo com OpenGL ES.");
+        runOnUiThread(()->{if(!done){startActivity(getIntent());finish();}});
+    }
+    void failDialog(String message){
+        runOnUiThread(()->{
+            if(done)return;
+            new android.app.AlertDialog.Builder(this)
+              .setTitle(Identity.title[id])
+              .setMessage(Lang.t(message))
+              .setPositiveButton(Lang.t("Voltar"),(d,w)->finish())
+              .setOnCancelListener(d->finish()).show();
+        });
     }
     SurfaceView screen;
     Pad pad;
@@ -351,13 +364,21 @@ public class Nes extends Activity {
         });
         dialog.show();
         Window side=dialog.getWindow();side.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
-        side.setLayout(Math.min(dp(620),getResources().getDisplayMetrics().widthPixels-dp(12)),WindowManager.LayoutParams.MATCH_PARENT);
-        side.setDimAmount(.46f);shell.setTranslationX(dp(96));shell.animate().translationX(0).setDuration(180).start();
+        // Celular na horizontal: menu em tela cheia de verdade.
+        android.util.DisplayMetrics dm=getResources().getDisplayMetrics();
+        boolean landscape=dm.widthPixels>dm.heightPixels;
+        side.setLayout(landscape?WindowManager.LayoutParams.MATCH_PARENT:Math.min(dp(620),dm.widthPixels-dp(12)),WindowManager.LayoutParams.MATCH_PARENT);
+        side.setDimAmount(landscape?0f:.46f);shell.setTranslationX(dp(96));shell.animate().translationX(0).setDuration(180).start();
         dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
         resume.requestFocus();
     }
     public void onCreate(Bundle bundle){
         super.onCreate(bundle);Lang.init(this);id=getIntent().getIntExtra("system",1);multi=id!=1;machine=id==10?Math.max(0,Atari.byName(getIntent().getStringExtra("name"))):0;
+        // Console de TV (e PSP) abre em paisagem: tela e controles giram
+        // juntos. Portáteis de tela dupla/vertical seguem o sensor.
+        boolean tv=id==0||id==2||id==3||id==4||id==5||id==6||id==7||id==8||id==9||id==11||id==12||id==15||(id==10&&machine!=Atari.LYNX);
+        setRequestedOrientation(tv?android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            :android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR);
         prefs=getSharedPreferences("arena",0);smooth=false;nc=id==4&&prefs.getBoolean("wii."+getIntent().getDataString(),false);
         swap=prefs.getBoolean("swap."+id,false);haptics=prefs.getBoolean("haptic."+id,false);
         deckSize=prefs.getInt("size."+id,100);reach=prefs.getInt("reach."+id,60);dead=prefs.getInt("dead."+id,24);
@@ -412,7 +433,7 @@ public class Nes extends Activity {
         worker.execute(this::play);
     }
     void layoutStage(){stage.requestLayout();}
-    public void onConfigurationChanged(Configuration cfg){super.onConfigurationChanged(cfg);releasePads();layoutStage();}
+    public void onConfigurationChanged(Configuration cfg){super.onConfigurationChanged(cfg);generation++;releasePads();layoutStage();}
     protected void onResume(){super.onResume();background=false;}
     protected void onPause(){penX=penY=-32768;background=true;axesMask=physical=triggerMask=0;releasePads();if(ready&&!done)requests.offer(5);super.onPause();}
     protected void onDestroy(){done=true;super.onDestroy();}
@@ -786,7 +807,7 @@ public class Nes extends Activity {
             gameProfile=Identity.gpu(id)?prefs.getInt("per."+id+"."+getIntent().getDataString(),0):0;
             vulkan=multi&&gameProfile!=2&&(gameProfile==3||Performance.vulkan(prefs,id))&&getPackageManager().hasSystemFeature("android.hardware.vulkan.version");
             String gameName=getIntent().getStringExtra("name");String gameExt=gameName==null?"":Disc.ext(gameName);
-            if(multi)Multi.configure(Performance.flags(prefs,id)|(vulkan?4096:0)|(id==7?Performance.upscale(prefs)<<13:0)|(id==4?(nc?128:64):0)
+            int flags=Performance.flags(prefs,id)|(id==7?Performance.upscale(prefs)<<13:0)|(id==4?(nc?128:64):0)
                 |((Performance.gc(id)||id==6||id==13)?Performance.scale(prefs,id)<<15:0)
                 |(id==0&&prefs.getBoolean("snes.lle",false)?131072:0)
                 |(id==0?Math.max(0,Math.min(2,prefs.getInt("snes.motor",0)))<<21:0)
@@ -796,12 +817,25 @@ public class Nes extends Activity {
                 |(id==0&&prefs.getBoolean("snes.crop",false)?1<<28:0)
                 |(id==0&&prefs.getBoolean("snes.mouse",false)?1<<29:0)
                 |(id==9?(gameExt.equals("gg")?1<<18:gameExt.equals("sg")?2<<18:0):0)
-                |(id==6&&prefs.getBoolean("psp.software",false)?1048576:0));
+                |(id==6&&prefs.getBoolean("psp.software",false)?1048576:0);
+            if(multi){Multi.configure(flags|(vulkan?4096:0));Multi.options(Performance.optionsText(prefs,id));}else configureAudio(prefs.getBoolean("nes.audioFilter",true),prefs.getBoolean("nes.dmcPop",true));
             boolean direct=vulkan||gameProfile==1||(gameProfile==0&&Performance.direct(prefs,id)),meter=prefs.getBoolean("meter."+id,Performance.gc(id));
             int bound=-1,frames=0,shown=0;long start=0;
-            int timing=(Identity.gpu(id)||id==2||id==5||id==6||id==10||(id>=11&&id<=15)||(id==8&&(gameExt.equals("cue")||gameExt.equals("chd")||gameExt.equals("iso"))))?mount():multi?Multi.open(id,read(),cartDir.getAbsolutePath()):open(read(),cartDir.getAbsolutePath());
-            if(vulkan){bound=vkGeneration;if(timing==0){if(!done)fallback();return;}}
-            if(timing==0&&Identity.gpu(id)){note("Motor experimental indisponível. Confira o disco e o suporte OpenGL ES.");runOnUiThread(this::finish);return;}
+            boolean disc=Identity.gpu(id)||id==2||id==5||id==6||id==10||(id>=11&&id<=15)||(id==8&&(gameExt.equals("cue")||gameExt.equals("chd")||gameExt.equals("iso")));
+            int timing=disc?mount():multi?Multi.open(id,read(),cartDir.getAbsolutePath()):open(read(),cartDir.getAbsolutePath());
+            if(vulkan&&timing==0&&!done){
+                // Vulkan não subiu neste aparelho: tenta OpenGL ES na
+                // mesma abertura, sem voltar ao menu. Fica gravado.
+                prefs.edit().putBoolean("vk."+id,false).remove("vk.pending."+id).commit();
+                vulkan=false;direct=gameProfile==1||(gameProfile==0&&Performance.direct(prefs,id));
+                note("Vulkan não abriu neste aparelho. Tentando OpenGL ES.");
+                if(multi)Multi.configure(flags);
+                timing=disc?mount():0;
+            }
+            if(vulkan)bound=vkGeneration;
+            if(timing==0&&Identity.gpu(id)){failDialog(Performance.gc(id)
+                ?"Não abriu este jogo. Confira o disco (iso/gcm/rvz no GameCube, iso/wbfs/rvz no Wii) e o espaço livre. Nada foi apagado."
+                :"Não abriu este jogo. Confira o disco, a BIOS vinculada e o espaço livre. Nada foi apagado.");return;}
             if(timing==0)throw new IOException();
             ready=true;runOnUiThread(()->{loading.setText(Lang.t("Iniciando…"));loading.setVisibility(meter&&!full?View.VISIBLE:View.GONE);});
             if(id==0&&!prefs.getString("cheat."+getIntent().getDataString(),"").trim().isEmpty())requests.offer(6);
@@ -812,7 +846,7 @@ public class Nes extends Activity {
             SurfaceHolder holder=screen.getHolder();int appliedVolume=-1;
             Paint brush=new Paint(smooth?Paint.FILTER_BITMAP_FLAG:0);
             Rect src=new Rect(),dst=new Rect();
-            boolean useAA=gameProfile!=2&&prefs.getBoolean("aa."+id,false);
+            boolean useAA=gameProfile!=2&&prefs.getBoolean("aa."+id,true); // AAudio com ritmo dinâmico é o padrão de todos os motores
             if(useAA&&!multi)System.loadLibrary("arena_multi");
             if(!useAA)sound=audio(rate);
             short[] lead=new short[2*(rate*latency()/2000)];

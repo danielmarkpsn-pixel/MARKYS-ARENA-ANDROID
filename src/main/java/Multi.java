@@ -2,6 +2,7 @@ package com.markys.arena;
 
 final class Multi {
     static native void configure(int flags);
+    static native void options(String text);
     static native boolean attach(Object surface);
     static native boolean snapshot(int[] rgb);
     static native boolean state(String path,boolean write);

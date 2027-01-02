@@ -9,12 +9,92 @@ import android.graphics.drawable.GradientDrawable;
 final class Performance {
  // PS2: Vulkan é o padrão (como no padrão que o dan enviou); OpenGL ES é a
  // alternativa selecionável e o retorno automático se o Vulkan falhar.
- static boolean vulkan(SharedPreferences p,int i){return (gc(i)||i==6||i==7||i==13)&&p.getBoolean("vk."+i,true);}
+ // GameCube/Wii: OpenGL ES é o padrão — no aparelho do dan o Vulkan do
+ // Dolphin fechava o app/voltava ao menu (2027-01-02). Vulkan segue
+ // selecionável em Gráficos; PSP/PS2/3DS mantêm Vulkan padrão.
+ static boolean vulkan(SharedPreferences p,int i){return (gc(i)||i==6||i==7||i==13)&&p.getBoolean("vk."+i,!gc(i));}
  static int scale(SharedPreferences p,int i){return Math.max(0,Math.min(2,p.getInt("scale."+i,i==6||i==13?1:0)));}
  static int upscale(SharedPreferences p){return Math.max(0,Math.min(3,p.getInt("ps2.upscale",0)));}
  static boolean gc(int id){return id==3||id==4;}
  // Clamp: preferência corrompida não pode virar buffer de áudio gigante/overflow.
- static int latency(SharedPreferences p,int i){return Math.max(20,Math.min(250,p.getInt("latency."+i,gc(i)?110:60)));}
+ // Reserva de áudio por motor: núcleo leve não precisa da reserva do
+ // Dolphin/PS2, e os pesados cortavam com a reserva genérica de 60 ms.
+ static final int[] LATENCY={50,50,70,110,110,60,80,90,50,50,50,60,80,80,70,80,50,50,50};
+ static int latency(SharedPreferences p,int i){return Math.max(20,Math.min(250,p.getInt("latency."+i,LATENCY[i])));}
+ // Opções REAIS de áudio de cada motor (chave do núcleo, valores que ele
+ // aceita). Motor sem opção própria não ganha botão fingido: mostra o
+ // que ele faz. Guardadas em opt.<chave> e enviadas ao núcleo na abertura.
+ static final String[][][] AUDIO={
+  {}, // SNES: DSP original, sem opção no núcleo
+  {}, // NES: filtro/pop próprios (toggles abaixo)
+  {{"parallel-n64-enhanced-hle-audio","Áudio HLE melhorado","disabled","enabled"}},
+  {},{}, // GC/Wii: DSP HLE/LLE + método (abaixo)
+  {{"pcsx_rearmed_spu_interpolation","Interpolação do SPU","gaussian","cubic","simple"},
+   {"pcsx_rearmed_spu_reverb","Reverb do SPU","off","on"}},
+  {{"ppsspp_force_lag_sync","Sincronizar áudio e vídeo (lag sync)","disabled","enabled"}},
+  {}, // PS2: SPU2 do motor, sem chave libretro de áudio
+  {{"clownmdemu_lowpass_filter","Filtro passa-baixa (som da TV)","enabled","disabled"}},
+  {{"gearsystem_fm_volume","Volume do FM (YM2413)","100%","75%","50%","125%"},
+   {"gearsystem_psg_volume","Volume do PSG","100%","75%","50%","125%"}},
+  {{"stella2014_low_pass_filter","2600: filtro passa-baixa","enabled","disabled"},
+   {"prosystem_low_pass_filter","7800: filtro passa-baixa","enabled","disabled"},
+   {"atari800_pokey_stereo","800/5200: POKEY estéreo","disabled","enabled"}},
+  {}, // Neo Geo: YM2610 original
+  {{"reicast_enable_dsp","DSP de áudio","enabled","disabled"},
+   {"reicast_vmu_sound","Som do VMU","enabled","disabled"}},
+  {{"citra_audio_emulation","Emulação de áudio do DSP","hle","lle"}},
+  {{"melonds_audio_interpolation","Interpolação de áudio","enabled","disabled"},
+   {"melonds_audio_bitdepth","Profundidade de áudio","Auto","16bit"}},
+  {}, // Arcade: som da placa, sem chave
+  {{"mgba_audio_low_pass_filter","Filtro passa-baixa","disabled","enabled"}},
+  {{"mgba_audio_low_pass_filter","Filtro passa-baixa","disabled","enabled"}},
+  {{"mgba_audio_low_pass_filter","Filtro passa-baixa","disabled","enabled"}}};
+ static final String[] AUDIO_NOTE={
+  "Som do DSP original do Super Nintendo, sem filtro por cima.",
+  "Som original do NES com filtro e redutor de estalo do canal DMC.",
+  "Áudio do RSP; o HLE melhorado troca precisão por desempenho.",
+  "DSP do GameCube: HLE rápido ou LLE fiel (mais pesado).",
+  "DSP do Wii: HLE rápido ou LLE fiel (mais pesado).",
+  "SPU original com interpolação e reverb do próprio motor.",
+  "Áudio do PSP sincronizado com o vídeo pelo motor.",
+  "SPU2 do PlayStation 2 pelo motor, com a reserva maior dele.",
+  "YM2612 + PSG com o filtro passa-baixa da época.",
+  "PSG e FM (YM2413) com volumes próprios do motor.",
+  "Cada máquina Atari com o som dela: TIA, POKEY, Mikey, Jerry e YM2149.",
+  "YM2610 original do Neo Geo, sem filtro por cima.",
+  "AICA do Dreamcast com DSP e som do VMU.",
+  "DSP do 3DS em HLE (rápido) ou LLE (fiel, mais pesado).",
+  "Áudio do DS com interpolação do próprio motor.",
+  "Som original de cada placa, como no fliperama.",
+  "Áudio do Game Boy Advance; filtro passa-baixa opcional.",
+  "Áudio do Game Boy; filtro passa-baixa opcional.",
+  "Áudio do Game Boy Color; filtro passa-baixa opcional."};
+ static final String[] SYSTEM_NOTE={
+  "Motor escolhível em Gráficos: desempenho, equilibrado ou precisão máxima, com chips especiais e Super FX.",
+  "Processador e PPU do NES com mapper automático pelo cartucho.",
+  "CPU com dynarec e RSP paralelo; gráficos GLideN64.",
+  "JIT ARM64 do GameCube; interpretador só pra diagnóstico.",
+  "JIT ARM64 do Wii; interpretador só pra diagnóstico.",
+  "CPU do PlayStation com GPU por thread e dithering original.",
+  "JIT do PSP com memória rápida; software só como último recurso.",
+  "EE/VU do PlayStation 2 com ajustes por jogo da base do motor.",
+  "68000 + Z80 do Mega Drive; Mega CD com a sua BIOS.",
+  "Z80 do Master System/Game Gear/SG-1000 detectado pelo arquivo.",
+  "A máquina é detectada pelo arquivo: 2600, 5200, 7800, 800/XL/XE, Lynx, Jaguar/CD ou ST.",
+  "68000 + Z80 do Neo Geo em MVS, AES ou CD conforme a BIOS vinculada.",
+  "SH4 do Dreamcast com VMU por jogo; BIOS sua desliga o HLE.",
+  "CPU do 3DS com JIT, cache de shader em disco e SD virtual.",
+  "ARM9/ARM7 do DS com JIT e modo DSi automático.",
+  "Placas de fliperama do conjunto atual, com estado do próprio jogo.",
+  "ARM do Game Boy Advance no modelo Advance.",
+  "CPU do Game Boy no modelo clássico.",
+  "CPU do Game Boy Color no modelo Color."};
+ static String optionsText(SharedPreferences p,int i){
+  StringBuilder out=new StringBuilder();
+  for(String[] o:AUDIO[i])out.append(o[0]).append('=')
+   .append(p.getString("opt."+o[0],o[2])).append(';');
+  return out.toString();
+ }
  static int flags(SharedPreferences p,int i){return p.getInt("gpu.flags."+i,21);}
  static boolean direct(SharedPreferences p,int i){return Identity.gpu(i)&&p.getBoolean("direct."+i,true);}
  final Activity a;final int id,ink;final SharedPreferences prefs;LinearLayout rows;
@@ -129,7 +209,7 @@ final class Performance {
   LinearLayout graphics=rows;
   boolean available=(gc(i)||i==6||i==7||i==13)&&a.getPackageManager().hasSystemFeature("android.hardware.vulkan.version");
   if(available)title("MOTOR GRÁFICO");
-  RadioGroup renderer=available?options(new String[]{"OpenGL ES  •  alternativa","Vulkan  •  padrão"},vulkan(prefs,i)?1:0):null;
+  RadioGroup renderer=available?options(gc(i)?new String[]{"OpenGL ES  •  padrão","Vulkan  •  alternativo"}:new String[]{"OpenGL ES  •  alternativa","Vulkan  •  padrão"},vulkan(prefs,i)?1:0):null;
   if(available)label("Vulkan usa saída direta na GPU. A alteração vale na próxima partida interna.",13,Main.SOFT);
   title("VÍDEO   /   FILTRO DE TELA");
   RadioGroup fx=i==0?options(new String[]{"Nítido  •  sem suavização","CRT  •  linhas horizontais","LCD  •  grade fina","Suave  •  alta qualidade","HQ  •  suave com linhas leves"},clamp(prefs.getInt("fx."+i,0),4))
@@ -139,7 +219,7 @@ final class Performance {
   rows=general;
   title("CPU   /   EMULAÇÃO");
   RadioGroup cpu=gc(i)?options(new String[]{"JIT ARM64  •  desempenho","Interpretador com cache  •  diagnóstico lento"},(flags(prefs,i)&256)==0?0:1):null;
-  if(i==7){title("MOTOR DA ARENA   •   ARENA DISCO 64");label("BIOS do seu PS2 obrigatória em Consoles > PlayStation 2 > Selecionar BIOS. Ajustes por jogo da base de compatibilidade entram automaticamente; memory cards ficam no aparelho.",14,Main.SOFT);}else if(cpu==null)label("Processador definido pelo núcleo integrado.",14,Main.SOFT);
+  if(i==7){title("MOTOR DA ARENA   •   ARENA DISCO 64");label("BIOS do seu PS2 obrigatória em Consoles > PlayStation 2 > Selecionar BIOS. Ajustes por jogo da base de compatibilidade entram automaticamente; memory cards ficam no aparelho.",14,Main.SOFT);}else if(cpu==null){title("MOTOR   /   "+Engines.names[i].toUpperCase(java.util.Locale.ROOT));label(SYSTEM_NOTE[i],14,Main.SOFT);}
   rows=graphics;
   RadioGroup output=null,compilation=null;Switch[] tuning=new Switch[6];
   module("Áudio","Volume, motor de saída e latência");
@@ -198,6 +278,18 @@ final class Performance {
    rows=graphics;label("A compilação assíncrona pode ocultar efeitos durante o preparo.",13,Main.SOFT);
   }
   rows=audio;
+  title("MOTOR   /   "+Engines.names[i].toUpperCase(java.util.Locale.ROOT));
+  label(AUDIO_NOTE[i],14,Main.SOFT);
+  java.util.List<RadioGroup> audioOpts=new java.util.ArrayList<>();
+  for(String[] o:AUDIO[i]){
+   title(o[1].toUpperCase(java.util.Locale.ROOT));
+   String[] labels=new String[o.length-2];
+   int sel=0;String saved=prefs.getString("opt."+o[0],o[2]);
+   for(int k=2;k<o.length;k++){labels[k-2]=o[k];if(o[k].equals(saved))sel=k-2;}
+   audioOpts.add(options(labels,sel));
+  }
+  Switch nesFilter=i==1?toggle("Filtro de áudio do NES",prefs.getBoolean("nes.audioFilter",true)):null;
+  Switch nesPop=i==1?toggle("Redutor de estalo do DMC",prefs.getBoolean("nes.dmcPop",true)):null;
   SeekBar volume=new SeekBar(a);volume.setMax(100);volume.setProgress(prefs.getInt("volume."+i,100));
   if(sync==null){
    TextView level=label("Volume   "+volume.getProgress()+"%",16,ink);
@@ -208,13 +300,15 @@ final class Performance {
    });rows.addView(volume,-1,dp(48));
   }else label("Ajuste o volume no menu de pausa.",14,ink);
   title("ÁUDIO   /   MOTOR");
-  RadioGroup engine=options(new String[]{"AudioTrack","AAudio  •  nativo"},prefs.getBoolean("aa."+i,false)?1:0);
+  RadioGroup engine=options(new String[]{"AudioTrack  •  reserva","AAudio  •  nativo com ritmo dinâmico (padrão)"},prefs.getBoolean("aa."+i,true)?1:0);
   Switch push=gc(i)?toggle("Enviar áudio em blocos em vez de por quadro",(flags(prefs,i)&512)!=0):null;
   title("ÁUDIO   /   RESERVA");
-  int[] values={40,60,110,160};int pos=0;
+  int[] values={40,50,60,70,80,90,110,160};int pos=0;
   for(int k=0;k<values.length;k++)if(values[k]==latency(prefs,i))pos=k;
-  RadioGroup buffer=options(new String[]{"40 ms  •  baixa latência","60 ms  •  equilibrado","110 ms  •  estabilidade","160 ms  •  maior proteção contra cortes"},pos);
-  label("Uma reserva maior ajuda em oscilações breves e pode atrasar o som.",13,Main.SOFT);
+  String[] bufLabels=new String[values.length];
+  for(int k=0;k<values.length;k++)bufLabels[k]=values[k]+" ms"+(values[k]==LATENCY[i]?"  •  recomendado pra este motor":"");
+  RadioGroup buffer=options(bufLabels,pos);
+  label("Reserva do "+Engines.names[i]+": o recomendado é "+LATENCY[i]+" ms. Maior protege contra cortes e atrasa o som; menor responde mais rápido.",13,Main.SOFT);
   if(host instanceof Main)tools((Main)host,i);
   rows=home;
   Switch useFork=fork;
@@ -231,6 +325,8 @@ final class Performance {
     .putBoolean("snes.gamma",gamma.isChecked()).putBoolean("snes.crop",crop.isChecked())
     .putBoolean("snes.mouse",mouse.isChecked()).putBoolean("snes.rewind",rewind.isChecked());
    if(soft!=null)edit.putBoolean("psp.software",soft.isChecked());
+   for(int k=0;k<AUDIO[i].length;k++)edit.putString("opt."+AUDIO[i][k][0],AUDIO[i][k][2+option(audioOpts.get(k))]);
+   if(nesFilter!=null)edit.putBoolean("nes.audioFilter",nesFilter.isChecked()).putBoolean("nes.dmcPop",nesPop.isChecked());
    edit.putBoolean("mark."+i,logo.isChecked());
    if(sync==null)edit.putInt("volume."+i,volume.getProgress());
    edit.putInt("fx."+i,option(fx)).putBoolean("aa."+i,option(engine)==1).putBoolean("pad."+i,option(input)==0);
@@ -242,13 +338,16 @@ final class Performance {
     edit.putInt("gpu.flags."+i,bits);
    }
    if(sync!=null)sync.setChecked(option(input)==0);edit.apply();
-  }).setNeutralButton(Lang.t("Padrão"),(d,w)->prefs.edit().remove("mmjr."+i).remove("vk."+i).remove("mark."+i).remove("aa."+i).remove("fx."+i).remove("pad."+i).remove("direct."+i).remove("gpu.flags."+i).remove("latency."+i).remove("meter."+i).remove("volume."+i).remove("ps2.upscale").remove("scale."+i).remove("snes.lle").remove("snes.motor").remove("snes.superfx").remove("snes.region").remove("snes.gamma").remove("snes.crop").remove("snes.mouse").remove("snes.rewind").remove("psp.software").apply()).setNegativeButton(Lang.t("Cancelar"),null).create();
+  }).setNeutralButton(Lang.t("Padrão"),(d,w)->{SharedPreferences.Editor edit2=prefs.edit().remove("mmjr."+i).remove("vk."+i).remove("mark."+i).remove("aa."+i).remove("fx."+i).remove("pad."+i).remove("direct."+i).remove("gpu.flags."+i).remove("latency."+i).remove("meter."+i).remove("volume."+i).remove("ps2.upscale").remove("scale."+i).remove("snes.lle").remove("snes.motor").remove("snes.superfx").remove("snes.region").remove("snes.gamma").remove("snes.crop").remove("snes.mouse").remove("snes.rewind").remove("psp.software");for(String[] o:AUDIO[i])edit2.remove("opt."+o[0]);edit2.apply();}).setNegativeButton(Lang.t("Cancelar"),null).create();
   dialog.setOnKeyListener((d,key,event)->{
    if(key!=KeyEvent.KEYCODE_BACK||body==home||!only.isEmpty())return false;
    if(event.getAction()==KeyEvent.ACTION_UP)open(home);
    return true;
   });
   dialog.show();
-  dialog.getWindow().setLayout(Math.min(dp(520),a.getResources().getDisplayMetrics().widthPixels),-2);
+  // Horizontal: menu em tela cheia, sem faixa cortada.
+  android.util.DisplayMetrics dm=a.getResources().getDisplayMetrics();
+  if(dm.widthPixels>dm.heightPixels)dialog.getWindow().setLayout(-1,-1);
+  else dialog.getWindow().setLayout(Math.min(dp(520),dm.widthPixels),-2);
  }
 }
