@@ -6,7 +6,7 @@ class RoutesTest {
         for(int i=0;i<19;i++){
             assert names.add(Identity.title[i])&&colors.add(Identity.ink[i]);
             assert new java.io.File("src/main/res/drawable-nodpi/console_"+i+".webp").isFile();
-            assert Identity.hasBios(i)==(i==5||i==11);
+            assert Identity.hasBios(i)==(i==5||i==10||i==11);
             assert Identity.accepts(i,"NEOGEO.ZIP")==(i==11);
             assert Identity.accepts(i,"scph1001.bin")==(i==5);
             assert Identity.accepts(i,"SCPH1001.ZIP")==(i==5);
