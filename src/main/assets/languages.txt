@@ -394,3 +394,17 @@ Processamento do console|Console processing|Procesamiento de la consola
 Indicadores da partida|In-game indicators|Indicadores de la partida
 Quadros e profundidade|Frames and depth|Cuadros y profundidad
 Diretório de jogos, BIOS e Pastas da Arena ficam no menu do console e na Biblioteca — aqui só a busca em subpastas.|Games folder, BIOS and Arena folders live in the console menu and Library — here only subfolder search.|Carpeta de juegos, BIOS y carpetas de Arena están en el menú de consola y Biblioteca — aquí solo buscar en subcarpetas.
+GUARDIÃO DO SETOR|SECTOR GUARDIAN|GUARDIÁN DEL SECTOR
+CRISTAIS LIMPOS!|CRYSTALS CLEARED!|¡CRISTALES LIMPIOS!
+DAMA!|KINGED!|¡DAMA!
+Meta da partida: 100 pts no placar|Match goal: 100 pts on the scoreboard|Meta de la partida: 100 pts en el marcador
+Escolha uma pedra e toque na ponta. Meta da partida: 100 pts no placar.|Choose a tile and tap an end. Match goal: 100 pts on the scoreboard.|Elige una ficha y toca un extremo. Meta de la partida: 100 pts en el marcador.
+Dois jogadores • Toque na peça e no destino. Meta: xeque-mate.|Two players • Tap a piece, then its destination. Goal: checkmate.|Dos jugadores • Toca una pieza y luego su destino. Meta: jaque mate.
+Capturas|Captures|Capturas
+Placar|Score|Marcador
+Peças|Pieces|Piezas
+Combo|Combo|Combo
+Meta|Goal|Meta
+Fácil|Easy|Fácil
+Médio|Medium|Medio
+Difícil|Hard|Difícil
