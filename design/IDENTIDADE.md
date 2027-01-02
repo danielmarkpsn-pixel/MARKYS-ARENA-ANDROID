@@ -13,3 +13,11 @@
   azul/ciano/violeta/verde-água; nenhum logo/marca de console copiado.
 - Abertura: fade-in, "toque para continuar" pulsante, progresso dos 2,1s,
   reserva de marca se o pôster falhar. Splash de lançamento com marca.
+- Motores: nome de motor da Arena por console na interface (`Engines.java`),
+  nunca nome do projeto de origem; upstream só em Consoles > Créditos e
+  licenças, `notices/creditos.txt` e `THIRD-PARTY.md`. Arcade: "direto" vs
+  "com salvar e carregar". Perfis de GameCube/Wii: "Perfis de
+  compatibilidade". Pausa do arcade no mesmo painel Electric Blue/Oxanium
+  dos outros consoles. Diálogos de motor/créditos com fundo noite e borda
+  azul (`Main.brandDialog`). PT/EN/ES de todas essas telas via `Lang` +
+  `languages.txt`.
