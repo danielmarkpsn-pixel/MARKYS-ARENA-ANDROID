@@ -15,5 +15,5 @@ with zipfile.ZipFile(sys.argv[1]) as apk, tempfile.TemporaryDirectory() as td:
         missing=['retro_'+fn for fn in expected if 'retro_'+fn not in exports]
         assert not missing,(name,missing)
         print(name,len(expected),'API symbols OK')
-    for i in range(16):assert apk.getinfo('assets/identify/%s.gz'%i).file_size>0
-    print('16 identify OK')
+    for i in range(19):assert apk.getinfo('assets/identify/%s.gz'%i).file_size>0
+    print('19 identify OK')
